@@ -41,7 +41,8 @@ jobs:
         run: |
           git config user.name "smart-invest-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.enc docs/status.json state/state.enc 2>/dev/null || true
+          git add -A docs/ state/
           if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
           git commit -q -m "data: pembaruan otomatis"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

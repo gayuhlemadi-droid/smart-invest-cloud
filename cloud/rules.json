@@ -1,0 +1,18 @@
+[
+  {"market": "crypto", "symbol": "BTC", "kind": "ema_cross", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "BTC", "kind": "breakout", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "BTC", "kind": "rsi_extreme", "timeframe": "1d", "threshold": {"high": 70, "low": 30}},
+  {"market": "crypto", "symbol": "BTC", "kind": "entry_zone", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "BTC", "kind": "funding_extreme", "timeframe": "1d", "threshold": {"abs_pct": 0.05}},
+  {"market": "crypto", "symbol": "BTC", "kind": "oi_spike", "timeframe": "1d", "threshold": {"pct": 15}},
+  {"market": "crypto", "symbol": "ETH", "kind": "ema_cross", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "ETH", "kind": "breakout", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "ETH", "kind": "rsi_extreme", "timeframe": "1d", "threshold": {"high": 70, "low": 30}},
+  {"market": "crypto", "symbol": "SOL", "kind": "ema_cross", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "SOL", "kind": "breakout", "timeframe": "1d"},
+  {"market": "crypto", "symbol": "*", "kind": "rec_change", "timeframe": "1d"},
+  {"market": "idx", "symbol": "BBCA", "kind": "ema_cross", "timeframe": "1d"},
+  {"market": "idx", "symbol": "BBCA", "kind": "breakout", "timeframe": "1d"},
+  {"market": "idx", "symbol": "BBRI", "kind": "ema_cross", "timeframe": "1d"},
+  {"market": "idx", "symbol": "BBRI", "kind": "breakout", "timeframe": "1d"}
+]

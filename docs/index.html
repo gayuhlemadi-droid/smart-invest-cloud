@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0f14">
+<title>Smart Invest Cloud</title>
+<style>
+:root{--bg:#0b0f14;--panel:#111821;--line:#1e2a36;--ink:#e6edf3;--mute:#8b98a5;--up:#22c55e;--down:#ef4444;--warn:#eab308;--acc:#38bdf8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mute{color:var(--mute)}.small{font-size:12.5px}.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.big{font-size:30px;font-weight:700}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:6px;background:#1a2430;border-radius:4px;overflow:hidden;flex:1;max-width:160px}.bar i{display:block;height:100%}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px;border:1px solid}
+.b-BUY{color:var(--up);border-color:#14532d;background:#052e16}.b-SELL,.b-AVOID{color:var(--down);border-color:#7f1d1d;background:#2a0a0a}
+.b-WAIT,.b-HOLD,.b-INSUFFICIENT_DATA{color:var(--warn);border-color:#713f12;background:#2a1a05}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{background:#0f1620;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.lock{max-width:380px;margin:12vh auto;text-align:center}.lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f1620;color:var(--ink);font:inherit;margin:14px 0 8px}
+.btn{width:100%;padding:12px;border-radius:10px;border:0;background:var(--acc);color:#04121c;font-weight:700;font:inherit;cursor:pointer}
+.err{color:var(--down);min-height:20px}.ev{padding:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;background:#162130;color:var(--mute);margin:2px 3px 0 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="lock" class="lock card">
+    <h1>Smart Invest Cloud</h1>
+    <p class="mute small">Data terenkripsi. Masukkan kata sandi dashboard.</p>
+    <form id="f" autocomplete="on">
+      <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+      <label class="small mute" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px">
+        <input id="rem" type="checkbox" style="width:auto;margin:0"> Ingat di perangkat ini (HP pribadi saja)</label>
+      <button class="btn" type="submit">Buka</button>
+    </form>
+    <p id="err" class="err small"></p>
+  </div>
+  <div id="app" hidden></div>
+</div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const LS = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
+
+async function decrypt(env, pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  let bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv) }, key, b64(env.ct)));
+  if (env.gzip) {
+    const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    bytes = new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+const nf = (v, d = 2) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("id-ID", { maximumFractionDigits: d });
+const px = (v) => v == null ? "–" : Math.abs(v) >= 1000 ? nf(v, 0) : Math.abs(v) >= 1 ? nf(v, 2) : nf(v, 6);
+const pct = (v, d = 2, sign = true) => v == null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${sign && v > 0 ? "+" : ""}${nf(v, d)}%</span>`;
+const usd = (v) => { if (v == null) return "–"; const a = Math.abs(v); return a >= 1e12 ? "$" + nf(v / 1e12, 2) + " T" : a >= 1e9 ? "$" + nf(v / 1e9, 1) + " miliar" : a >= 1e6 ? "$" + nf(v / 1e6, 1) + " juta" : "$" + nf(v, 0); };
+const col = (s) => s == null ? "#334155" : s >= 70 ? "var(--up)" : s >= 45 ? "var(--warn)" : "var(--down)";
+const badge = (r) => `<span class="badge b-${esc(r)}">${esc(r ?? "–")}</span>`;
+const wib = (iso) => { try { return new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " WIB"; } catch { return esc(iso); } };
+const FLAG = { unusual_volume: "Volume tak biasa", momentum_rising: "Momentum naik", near_breakout: "Dekat breakout", breakout: "Breakout", accumulation: "Akumulasi", reversal_potential: "Potensi berbalik" };
+
+function regime(title, r) {
+  if (!r) return `<div class="card"><h2>${title}</h2><p class="mute">Data belum tersedia.</p></div>`;
+  const comps = Object.entries(r.components || {}).map(([k, c]) =>
+    `<div class="row small"><span class="mute">${esc(k)}</span><span class="bar"><i style="width:${c.score ?? 0}%;background:${col(c.score)}"></i></span><span class="mono" style="width:38px;text-align:right">${c.score == null ? "–" : nf(c.score, 1)}</span></div>`).join("");
+  return `<div class="card"><h2>${title}</h2><div class="row"><div><div class="big" style="color:${col(r.score)}">${esc(r.label)}</div>
+    <div class="small">${esc(r.advice || "")}</div></div><div class="big mono" style="color:${col(r.score)}">${nf(r.score, 1)}</div></div>
+    <div style="margin-top:10px;display:grid;gap:6px">${comps}</div></div>`;
+}
+
+function tile(label, value, sub) { return `<div class="card"><div class="small mute">${label}</div><div class="mono" style="font-size:20px;font-weight:700">${value}</div><div class="small mute">${sub || ""}</div></div>`; }
+
+function render(d) {
+  const s = d.sentiment || {}, t = d.trends || {};
+  const age = (Date.now() - new Date(d.generated_at)) / 60000;
+  const fg = s.fear_greed || s.cmc_fear_greed;
+  const trendTiles = [["Bitcoin", t.btc], ["Ethereum", t.eth], ["IHSG", t.ihsg], ["S&P 500", t.spx]].map(([n, x]) =>
+    tile(n, x ? px(x.price) : "–", x ? `${badge(x.recommendation)} tren ${esc(x.trend)} · skor ${nf(x.score, 1)}` : "tidak tersedia")).join("");
+  const sentiment = [
+    tile("Fear & Greed", fg ? fg.value : "–", fg ? esc(fg.label) : ""),
+    tile("Altcoin Season", s.altseason ? s.altseason.value : "–", s.altseason ? esc(s.altseason.label) : ""),
+    tile("Pasar kripto", s.global ? usd(s.global.total_market_cap_usd) : "–", s.global ? `BTC dom ${nf(s.global.btc_dominance_pct, 1)}% · 24j ${pct(s.global.market_cap_change_24h_pct)}` : ""),
+    tile("Stablecoin", s.stablecoins ? usd(s.stablecoins.total_usd) : "–", s.stablecoins ? `7 hari ${pct(s.stablecoins.change_7d_pct)}` : ""),
+    tile("Funding BTC", s.btc_derivatives ? nf(s.btc_derivatives.funding_rate_pct, 4) + "%" : "–", s.btc_derivatives ? `OI ${usd(s.btc_derivatives.open_interest_usd)} · 24j ${pct(s.btc_derivatives.oi_change_24h_pct, 1)}` : ""),
+    tile("CMC100", s.cmc100 ? nf(s.cmc100.value, 2) : "–", s.cmc100 ? `24j ${pct(s.cmc100.change_24h_pct)}` : ""),
+  ].join("");
+  const notes = ((d.regime || {}).notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+  const wl = (d.watchlist || []).map((r) => `<tr><td><b>${esc(r.asset?.symbol)}</b><div class="small mute">${esc(r.asset?.market)}</div></td>
+    <td class="mono">${px(r.price?.value)}</td><td>${badge(r.recommendation)}<div class="small mute mono">skor ${nf(r.score, 1)} · yakin ${nf(r.confidence_pct, 0)}%</div></td>
+    <td class="small">${esc(r.decision_reason)}${r.recommendation === "BUY" && r.entry_area ? `<div class="mono">entry ${px(r.entry_area[0])}–${px(r.entry_area[1])} · SL ${px(r.stop_loss)} · TP1 ${px(r.tp1)}</div>` : ""}
+    ${r.previous ? `<div class="mute">sebelumnya ${esc(r.previous.recommendation)}</div>` : ""}</td></tr>`).join("");
+  const scan = d.screener || {};
+  const scanTable = (m) => {
+    const rows = (scan[m] || []).slice(0, 15);
+    if (!rows.length) return `<p class="mute">Data screener ${m} belum tersedia.</p>`;
+    return `<div class="scroll"><table><tr><th>Aset</th><th>Harga</th><th>Skor</th><th>Sinyal</th></tr>${rows.map((r) =>
+      `<tr><td><b>${esc(r.symbol)}</b><div class="small mute">${esc(r.sector || "")}</div></td><td class="mono">${px(r.price)}</td>
+       <td><span class="mono" style="color:${col(r.score)}">${nf(r.score, 1)}</span><div>${badge(r.recommendation)}</div></td>
+       <td class="small">${esc(r.category)} · tren ${esc(r.trend)}<div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${esc(FLAG[f])}</span>`).join("")}</div></td></tr>`).join("")}</table></div>`;
+  };
+  const unl = (d.unlocks || []).map((u) => `<tr><td><b>${esc(u.symbol)}</b></td><td class="small">${wib(u.date)}<div class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</div></td>
+    <td class="mono">${nf(u.pct_circulating, 2)}%</td><td class="mono small">${usd(u.usd)}</td><td class="small mute">${esc((u.recipients || []).slice(0, 2).join(", "))}</td></tr>`).join("");
+  const ev = (d.events || []).slice(0, 15).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}</span>\n${esc(e.message)}</div>`).join("");
+  const daily = d.daily ? (d.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
+
+  $("#app").innerHTML = `
+  <div class="top"><div><h1>Smart Invest Cloud</h1><div class="small mute">Diperbarui ${wib(d.generated_at)}
+    ${age > 90 ? `<span class="warn"> · data sudah ${nf(age / 60, 1)} jam, jadwal GitHub mungkin tertunda</span>` : ""}${d.is_demo ? ' · <b class="warn">DEMO</b>' : ""}</div></div>
+    <button id="out" class="tabs" style="background:none;border:0;color:var(--mute);font:inherit;text-decoration:underline">Kunci</button></div>
+  <div class="grid g2">${regime("Kondisi pasar kripto", d.regime?.crypto)}${regime("Kondisi pasar saham", d.regime?.stocks)}</div>
+  ${notes ? `<div class="card" style="margin-top:12px"><h2>Catatan pasar</h2><ul style="margin:0;padding-left:18px">${notes}</ul></div>` : ""}
+  <div class="grid g4" style="margin-top:12px">${trendTiles}</div>
+  <div class="grid g4" style="margin-top:12px">${sentiment}</div>
+  <div class="card" style="margin-top:12px"><h2>Watchlist & rekomendasi</h2><div class="scroll"><table><tr><th>Aset</th><th>Harga</th><th>Status</th><th>Alasan</th></tr>${wl || '<tr><td colspan="4" class="mute">Belum ada data.</td></tr>'}</table></div></div>
+  ${daily ? `<div class="card" style="margin-top:12px"><h2>Ringkasan harian</h2><ul style="margin:0;padding-left:18px">${daily}</ul></div>` : ""}
+  <div class="card" style="margin-top:12px"><h2>Pemindai peluang</h2><div class="tabs">${["crypto", "idx", "us"].map((m, i) => `<button data-m="${m}" class="${i ? "" : "on"}">${{ crypto: "Kripto", idx: "IDX", us: "AS" }[m]}</button>`).join("")}</div><div id="scan">${scanTable("crypto")}</div></div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h2>Token unlock 30 hari</h2>${unl ? `<div class="scroll"><table><tr><th>Token</th><th>Waktu</th><th>% beredar</th><th>Nilai</th><th>Penerima</th></tr>${unl}</table></div>` : '<p class="mute">Tidak ada unlock besar.</p>'}</div>
+    <div class="card"><h2>Alert terbaru</h2>${ev || '<p class="mute">Belum ada alert.</p>'}</div>
+  </div>
+  ${(d.errors || []).length ? `<details class="card small mute" style="margin-top:12px"><summary>Sumber data yang gagal (${d.errors.length})</summary><ul>${d.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}
+  <p class="small mute" style="margin-top:16px">Analisis berbasis aturan dan data publik (Binance/Kraken, Yahoo Finance, CoinGecko, DefiLlama, alternative.me, CoinMarketCap). Bukan nasihat keuangan dan bukan jaminan keuntungan.</p>`;
+  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("on", x === b)); $("#scan").innerHTML = scanTable(b.dataset.m);
+  });
+  $("#out").onclick = () => { LS.del("si_pw"); sessionStorage.removeItem("si_pw"); location.reload(); };
+}
+
+async function load(pw) {
+  const r = await fetch("data.enc?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("Data belum tersedia (jalankan pembaruan pertama dulu).");
+  const d = await decrypt(await r.json(), pw);
+  $("#lock").hidden = true; $("#app").hidden = false; render(d);
+}
+
+async function open_(pw, remember) {
+  try {
+    await load(pw);
+    sessionStorage.setItem("si_pw", pw);
+    if (remember) LS.set("si_pw", pw);
+    setInterval(() => load(pw).catch(() => {}), 5 * 60 * 1000);
+  } catch (e) {
+    $("#err").textContent = e.name === "OperationError" ? "Kata sandi salah." : (e.message || "Gagal membuka data.");
+    LS.del("si_pw");
+  }
+}
+
+$("#f").onsubmit = (e) => { e.preventDefault(); $("#err").textContent = "Membuka…"; open_($("#pw").value, $("#rem").checked); };
+const saved = sessionStorage.getItem("si_pw") || LS.get("si_pw");
+if (saved) open_(saved, false);
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+ "generated_at": "2026-12-10T06:56:56+07:00",
+ "dash_password_set": false,
+ "telegram_set": false,
+ "errors": [
+  "DASH_PASSWORD belum diisi di GitHub Secrets: data dashboard tidak ditulis."
+ ],
+ "steps": {
+  "probe": {
+   "ok": true,
+   "sec": 2.4
+  },
+  "alerts": {
+   "ok": true,
+   "sec": 0.9
+  },
+  "rec:crypto:BTC": {
+   "ok": true,
+   "sec": 1.2
+  },
+  "rec:crypto:ETH": {
+   "ok": true,
+   "sec": 1.4
+  },
+  "rec:crypto:SOL": {
+   "ok": true,
+   "sec": 2.8
+  },
+  "rec:idx:BBCA": {
+   "ok": true,
+   "sec": 0.3
+  },
+  "rec:idx:BBRI": {
+   "ok": true,
+   "sec": 0.3
+  },
+  "dashboard": {
+   "ok": true,
+   "sec": 0.7
+  },
+  "screener:crypto": {
+   "ok": true,
+   "sec": 1.5
+  },
+  "screener:idx": {
+   "ok": true,
+   "sec": 2.7
+  },
+  "screener:us": {
+   "ok": true,
+   "sec": 2.7
+  }
+ },
+ "sources": {
+  "harga_kripto": {
+   "ok": true,
+   "source": "Binance Spot API"
+  },
+  "harga_idx": {
+   "ok": true,
+   "source": "Yahoo Finance (tidak resmi, delayed)"
+  },
+  "harga_us": {
+   "ok": true,
+   "source": "Yahoo Finance (tidak resmi, delayed)"
+  },
+  "coingecko": {
+   "ok": true,
+   "source": "ok"
+  },
+  "defillama": {
+   "ok": true,
+   "source": "DefiLlama"
+  },
+  "fear_greed": {
+   "ok": true,
+   "source": "alternative.me Crypto Fear & Greed Index"
+  },
+  "derivatif_btc": {
+   "ok": true,
+   "source": "OKX API (publik)"
+  }
+ },
+ "alerts": {
+  "fired": 2,
+  "errors": 0
+ },
+ "new_events": 2,
+ "duration_sec": 18.1
+}

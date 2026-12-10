@@ -72,6 +72,7 @@ a{color:var(--acc)}
 .es>div{background:var(--panel2);border-radius:10px;padding:9px 10px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .kt{width:100%;border-collapse:collapse;table-layout:fixed}.kt th:first-child{width:21%}.kt th{font-size:11px;color:var(--mute);font-weight:700;text-align:center;padding:4px 2px}.kt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}.kt td:first-child{text-align:left;padding-right:6px}.kt tr{cursor:pointer}.kt .badge{font-size:9.5px;padding:1px 3px;letter-spacing:0}
+.tb1{color:#052e16;background:#22c55e;border-color:#22c55e}.tb2{color:#261802;background:#f5b400;border-color:#f5b400}.tb3{color:#fff;background:#7f1d1d;border-color:#b91c1c}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
 </style>
 </head>
@@ -141,6 +142,14 @@ const INFO = {
   score: ["Skor peluang (0–100)", "Gabungan analisis teknikal (tren EMA 20/50/200, RSI, MACD, struktur harga, breakout, volume) dan faktor pendukung (likuiditas, kapitalisasi). <b>85–100</b> Strong Opportunity, <b>70–84</b> Buy Watchlist, <b>50–69</b> Wait/Neutral, <b>30–49</b> Weak, <b>0–29</b> Avoid.<br><br>Skor tinggi bukan jaminan untung; selalu perhatikan stop loss."],
   rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
   es: ["Kalimasada: EMA 13/21 + Stochastic 5,3,3", "Sinyal Kalimasada memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>6 timeframe</b>: 15 menit, 30 menit, 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Aset watchlist dihitung di keenamnya; aset lain di harian & mingguan (kripto juga 4 jam).<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam/30 menit/15 menit) untuk waktu masuk. Sinyal 15 & 30 menit cepat berubah dan lebih banyak sinyal palsu, jadi pakai hanya bila searah dengan timeframe besar. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah penerapan baku; bila rincian aturan Kalimasada Anda berbeda (mis. ambang 20/80), bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 15 menit, 30 menit, 4 jam, harian, atau mingguan; semua perubahan dalam satu pembaruan (±30 menit) digabung menjadi satu pesan."],
+  sop: ["Screening SOP futures", "Alur otomatis sesuai SOP Anda (Coinglass screening + Technical Research Modul 1–5 + Deep Understanding):<br><b>1 Volume</b> → <b>2 Funding</b> → <b>3 OI</b> → <b>4 Likuiditas</b> → <b>5 Struktur</b> 4 jam (arah) & harian → <b>6 Trigger</b> 1 jam → <b>7 Risk</b> (R:R & ukuran posisi).<br><br><b>Tier 1 · Prime</b>: semua kriteria inti lolos (volume, funding sehat, OI searah, struktur 4 jam valid, R:R ≥ 1:2) — pasang alert di zona, entry setelah trigger. <b>🎯 Trigger</b> = harga sudah di zona dan muncul trigger 1 jam.<br><b>Tier 2 · On watch</b>: struktur valid tapi 1–2 kriteria inti belum terpenuhi (mis. funding mulai tinggi, OI datar).<br><b>Tier 3 · Radar/skip</b>: volume tipis, struktur tidak jelas, funding overheated, atau banyak kriteria gagal.<br><br>Diperbarui ±30 menit; ringkasan dikirim ke Telegram sekali sehari setelah 07.30 WIB, plus alert saat koin masuk Tier 1 atau trigger entry muncul. Bukan perintah transaksi."],
+  sop_vol: ["1 · Volume", "Koin perpetual diurutkan menurut volume futures 24 jam (gabungan bursa utama: Binance, Bybit, OKX, Bitget, dll. via CoinGecko Derivatives). Lolos bila ≥ ambang (default $10 juta). <b>Volume / market cap &gt; 10%</b> = koin sedang ramai diperdagangkan. Volume tipis = gerakan mudah dimanipulasi."],
+  sop_fund: ["2 · Funding rate", "Per 8 jam. <b>&gt; +0,03%</b> NO NEW LONG · <b>+0,01–0,03%</b> agak tinggi · <b>−0,01 s/d +0,01%</b> NETRAL (paling sehat) · <b>&lt; −0,02%</b> POTENTIAL LONG (short dominan, peluang short squeeze setelah konfirmasi).<br><br>Skala risiko: <b>normal</b> −0,05..+0,05% · <b>elevated</b> +0,05..+0,10% (perkecil posisi) · <b>tinggi</b> +0,10..+0,20% · <b>overheated</b> &gt; +0,20% (hindari long baru) · <b>negatif</b> &lt; −0,05%.<br>Funding = sentimen positioning, bukan sinyal arah; selalu cek bersama OI & struktur."],
+  sop_oi: ["3 · Open interest (OI)", "OI = komitmen uang di futures. Bandingkan arah OI 24 jam dengan harga:<br><b>1. Harga naik + OI naik</b> → tren kuat & sehat (ikuti, cari continuation).<br><b>2. Harga naik + OI turun</b> → short squeeze, pump bisa gagal (jangan FOMO).<br><b>3. Harga turun + OI naik</b> → seller baru agresif, downtrend berlanjut (jangan counter-trend long).<br><b>4. Harga turun + OI turun</b> → long unwinding, seller mulai habis, potensi reversal (cari demand).<br>OI berubah &lt; 2% dianggap datar. Sumber: snapshot OI gabungan per jam (setelah 24 jam data) atau riwayat OI OKX."],
+  sop_liq: ["4 · Likuiditas", "Heatmap likuidasi Coinglass berbayar, jadi tidak tersedia di sini. Sebagai gantinya dashboard memperkirakan <b>kluster likuiditas</b> dari equal high / equal low (≥ 2 swing di level hampir sama). Di sana biasanya menumpuk stop loss & likuidasi, jadi harga sering 'menyapu' area itu (The Grab). Pakai sebagai <b>liquidity target / awareness</b>, bukan target profit pasti. Untuk akurasi, cek heatmap Coinglass 3D/7D secara manual."],
+  sop_struct: ["5 · Struktur market", "Dari swing high/low (fraktal 3 candle) di 4 jam (arah) dan harian (konteks):<br><b>HH + HL</b> = bullish · <b>LH + LL</b> = bearish · lainnya/equal high-low = sideways.<br><b>BOS</b> = close menembus swing searah tren (konfirmasi tren lanjut). <b>CHoCH</b> = close menembus HL (dalam uptrend) atau LH (dalam downtrend) — awal pembalikan, <b>belum entry</b>.<br>Zona demand = candle swing low terakhir (supply = swing high terakhir). Fib 0,5–0,618 dan EMA 13/21 = 'money magnet' tempat harga sering memantul."],
+  sop_trig: ["6 · Trigger entry", "Dicek di candle 1 jam yang sudah tutup (3 terakhir):<br>• <b>Rejection candle</b>: wick ≥ 2× body di zona demand/supply.<br>• <b>Engulfing</b> searah.<br>• <b>BoS minor</b>: close keluar dari konsolidasi 12 candle.<br>• <b>Volume spike</b> ≥ 2× rata-rata 20.<br>• <b>The Grab</b>: sapu likuiditas di bawah low/di atas high 20 candle lalu close kembali; <b>snake</b> = candle momentum sesudahnya (peluang lanjutan lebih tinggi).<br>Jangan entry saat candle masih berjalan. Alert 'sentuh' dipasang sedikit di atas zona demand (di bawah zona supply)."],
+  sop_risk: ["7 · Risk & ukuran posisi", "Risiko per trade 0,5–2% modal (golden rule 1–2%). <b>Ukuran posisi = (modal × risiko%) ÷ (entry − stop loss)</b>. Nominal = ukuran × entry; leverage efektif = nominal ÷ modal (maks 3–5×).<br>R:R minimal 1:2 (&lt; 1:2 skip). SL di luar swing low/high + buffer 0,3× ATR agar tidak kena stop hunt; invalidasi = close 4 jam di luar zona. Ambil sebagian di TP1 lalu geser SL ke harga beli.<br>Altcoin: utamakan spot / tanpa leverage (Deep Understanding)."],
   entry: ["Area entry", "Rentang harga yang dinilai wajar untuk mulai membeli menurut analisis teknikal (dekat support/EMA). Membeli jauh di atas area ini memperbesar risiko dan memperburuk risk:reward."],
   sl: ["Stop loss (SL)", "Harga batas rugi. Jika harga menutup di bawah level ini, analisis dianggap gagal dan posisi sebaiknya ditutup untuk melindungi modal. Ukuran posisi dihitung dari jarak entry ke SL."],
   tp: ["Target (TP1/TP2)", "Perkiraan area ambil untung berdasarkan resistance dan kelipatan risiko. Banyak trader mengambil sebagian keuntungan di TP1 lalu memindahkan stop loss ke harga beli (impas)."],
@@ -394,17 +403,103 @@ async function openDetail(key) {
 }
 $("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
 
+/* ---------- Screening SOP futures ---------- */
+const SF = { tier: 0 };
+const TIERN = { 1: "TIER 1 · PRIME", 2: "TIER 2 · ON WATCH", 3: "TIER 3 · RADAR" };
+const tierB = (t) => `<span class="badge tb${t}">${TIERN[t] || "–"}</span>`;
+const sideB = (s) => s === "bullish" ? '<span class="badge b-BELI">LONG</span>' : s === "bearish" ? '<span class="badge b-JUAL">SHORT</span>' : '<span class="badge b-HINDARI">TIDAK JELAS</span>';
+const FCOL = { nolong: "down", potlong: "up", netral: "up", agak: "warn", agakneg: "warn" };
+const ck = (ok) => ok === true ? '<b class="up">✓</b>' : ok === false ? '<b class="down">✗</b>' : '<b class="mute">–</b>';
+function sopPage() {
+  const S = D.sop; if (!S) return `<div class="card empty">Data screening belum tersedia — tunggu pembaruan berikutnya (±30 menit).</div>`;
+  let rows = S.rows.slice();
+  if (SF.tier === "ready") rows = rows.filter((r) => r.ready); else if (SF.tier) rows = rows.filter((r) => r.tier === SF.tier);
+  const steps = [["Volume", "sop_vol"], ["Funding", "sop_fund"], ["OI", "sop_oi"], ["Likuiditas", "sop_liq"], ["Struktur", "sop_struct"], ["Trigger", "sop_trig"], ["Risk", "sop_risk"]];
+  const b = S.btc;
+  const head = `<div class="card"><h2>Screening SOP futures ${ii("sop")}</h2>
+    <div class="small">${S.rows.length} koin perpetual dengan volume terbesar · ${esc(S.source)} · ${wib(S.generated_at)}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px">${steps.map(([n, k], i) => `<button class="chip" data-info="${k}"><b>${i + 1}</b> ${n}</button>`).join("")}</div>
+    ${b ? `<div class="small" style="margin-top:6px">BTC ${pct(b.chg24)} 24j · funding <b>${b.funding == null ? "–" : nf(b.funding, 4) + "%"}</b> · volume futures ${usd(b.vol24)} · OI ${usd(b.oi)}</div>` : ""}</div>
+  <div class="toolbar" style="margin-top:12px">${[[0, `Semua ${S.rows.length}`], ["ready", `🎯 Siap entry ${S.rows.filter((r) => r.ready).length}`], [1, `Tier 1 ${S.counts[1] ?? 0}`], [2, `Tier 2 ${S.counts[2] ?? 0}`], [3, `Tier 3 ${S.counts[3] ?? 0}`]].map(([k, n]) => `<button class="chip ${SF.tier === k ? "on" : ""}" data-tierf="${k}">${n}</button>`).join("")}</div>`;
+  const list = rows.map((r) => { const fs = r.funding_status || {}, sc = r.scenario;
+    return `<div class="item" data-sop="${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> ${sideB(r.side)} ${r.ready ? '<span class="badge b-BELI">🎯 TRIGGER</span>' : ""}
+    <div class="small"><span class="mono">${px(r.price)}</span> · ${pct(r.chg24)} · vol ${usd(r.vol24)}</div>
+    <div class="tiny" style="margin-top:3px">Funding <b class="${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"} ${esc(fs.label || "")}</b> · OI 24j ${pct(r.oi_c24, 1)}${sc ? ` · <span class="mute">${esc(sc.label)}</span>` : ""}</div>
+    <div class="tiny mute">Struktur 4J ${r.st4 ? esc(r.st4.labels.join("+") + " " + r.st4.trend) + (r.st4.event ? " · " + esc(r.st4.event) : "") : "–"}</div>
+    <div class="tiny" style="margin-top:3px">${esc(r.action)}</div></div>
+    <div style="text-align:right">${tierB(r.tier)}${r.plan ? `<div class="tiny mono" style="margin-top:6px">R:R 1:${nf(r.plan.rr, 2)}</div>` : ""}</div></div>`; }).join("");
+  return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
+  <p class="tiny mute" style="margin-top:12px">Heatmap likuidasi Coinglass berbayar, jadi zona likuiditas di sini adalah perkiraan dari equal high/low. Untuk altcoin, utamakan spot/tanpa leverage. Bukan perintah transaksi.</p>`;
+}
+let SOPCH = "4h";
+async function openSop(sym) {
+  const r = (D.sop?.rows || []).find((x) => x.symbol === sym); if (!r) return;
+  const pl = r.plan, fs = r.funding_status || {}, sc = r.scenario, lv = r.levels || {};
+  const lvl = (a) => (a || []).map((v) => px(v)).join(" · ") || "–";
+  const liq = (a) => (a || []).map((c) => `${px(c.lo)}–${px(c.hi)} (${c.n}×)`).join(" · ") || "–";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(sym)}</div><div class="small mute">Perpetual · ${esc(r.funding_src || "")}</div></div><div style="text-align:right">${tierB(r.tier)}<div style="margin-top:4px">${sideB(r.side)}</div></div></div>
+  <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800">${px(r.price)}</span><span class="small">${pct(r.chg24)} 24j · vol ${usd(r.vol24)} · OI ${usd(r.oi)}</span></div>
+  <div class="explain"><b>${r.ready ? "🎯 " : ""}Keputusan</b><p>${esc(r.tier_why)}</p><p><b>${esc(r.action)}</b></p>${r.quant ? `<p class="tiny mute">${esc(r.quant)} (quant trigger: harga + OI + funding).</p>` : ""}</div>
+  <div class="row" style="flex-wrap:wrap"><div class="seg" id="sopr">${[["4h", "4J"], ["1h", "1J"], ["1d", "Harian"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+  <div id="sopchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
+  <div class="legend tiny mute"><span><i style="background:#22c55e"></i>zona ${r.side === "bearish" ? "supply" : "demand"}</span><span><i style="background:#f04444"></i>SL</span><span><i style="background:#a3e635"></i>TP</span><span><i style="background:#38bdf8"></i>EMA 13</span><span><i style="background:#f59e0b"></i>EMA 21</span></div>
+  <h2 style="margin-top:14px">Checklist SOP ${ii("sop")}</h2>
+  <div>${r.checks.map((c) => `<div class="row small" style="align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)"><span style="width:18px">${ck(c.ok)}</span><span style="flex:1"><b>${esc(c.title)}</b>${c.core ? "" : ' <span class="tiny mute">(pendukung)</span>'}<br><span class="mute">${esc(c.detail)}</span></span></div>`).join("")}</div>
+  ${pl ? `<h2 style="margin-top:14px">Rencana setup ${ii("sop_risk")}</h2><div class="kv">
+    <div data-info="entry">Zona ${r.side === "bearish" ? "supply" : "demand"}<b class="mono">${px(pl.zone_lo)}–${px(pl.zone_hi)}</b></div><div data-info="sop_trig">Alert sentuh<b class="mono">${px(pl.alert)}</b></div>
+    <div data-info="sl">Invalidasi (close 4J)<b class="mono down">${px(pl.invalidation)}</b></div><div data-info="entry">Entry (limit)<b class="mono">${px(pl.entry)}</b></div>
+    <div data-info="sl">Stop loss<b class="mono down">${px(pl.sl)} <span class="tiny">(${nf(pl.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(pl.tp1)}</b></div>
+    <div data-info="tp">TP2<b class="mono up">${px(pl.tp2)}</b></div><div data-info="rr">Risk : Reward<b class="mono ${pl.rr_ok ? "up" : "down"}">1 : ${nf(pl.rr, 2)}</b></div></div>
+    <p class="tiny mute">Target dari ${esc(pl.tp_from)}. SL di luar swing + buffer 0,3× ATR (anti stop hunt).</p>
+    <div class="card" style="margin-top:6px"><h2>Ukuran posisi ${ii("sop_risk")}</h2><div class="row" style="gap:8px"><label class="f" style="flex:1;margin:0">Modal (USD)<input id="sz_cap" inputmode="decimal" value="${esc(LS.get("si_capusd") || "")}" placeholder="mis. 5000"></label><label class="f" style="width:90px;margin:0">Risiko %<input id="sz_r" inputmode="decimal" value="${esc(LS.get("si_riskp") || "1")}"></label></div><div id="sz_out" class="kv"></div></div>` : ""}
+  <h2 style="margin-top:14px">Data futures</h2><div class="kv">
+    <div data-info="sop_fund">Funding /8 jam<b class="mono ${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"}</b><span class="tiny">${esc(fs.label || "")} · risiko ${esc(r.funding_risk || "–")}</span></div>
+    <div data-info="sop_oi">OI 4 jam<b class="mono">${pct(r.oi_c4, 1)}</b></div><div data-info="sop_oi">OI 24 jam<b class="mono">${pct(r.oi_c24, 1)}</b></div>
+    <div data-info="sop_vol">Volume / M.cap<b class="mono">${r.vol_mcap == null ? "–" : nf(r.vol_mcap, 1) + "%"}</b></div></div>
+  ${sc ? `<p class="small"><b>${esc(sc.label)}</b> — ${esc(sc.read)} <span class="tiny mute">(${esc(r.oi_src || "")})</span></p>` : ""}
+  <p class="small mute">${esc(fs.note || "")}</p>
+  <h2 style="margin-top:14px">Struktur & area ${ii("sop_struct")}</h2>
+  <ul class="clean small"><li>4 jam: <b>${r.st4 ? esc(r.st4.labels.join(" + ") + " → " + r.st4.trend) : "–"}</b>${r.st4?.event ? ` · ${esc(r.st4.event)} (${r.st4.event_bars_ago} candle lalu)` : ""}</li>
+  <li>Harian: <b>${r.std ? esc(r.std.labels.join(" + ") + " → " + r.std.trend) : "–"}</b>${r.std?.event ? ` · ${esc(r.std.event)}` : ""}</li>
+  ${r.es4 ? `<li>Kalimasada 4 jam: ${badge(r.es4)}</li>` : ""}
+  <li>Resistance: <span class="mono">${lvl(lv.resistance)}</span></li><li>Support: <span class="mono">${lvl(lv.support)}</span></li>
+  <li>Likuiditas atas (perkiraan): <span class="mono">${liq(lv.liq_above)}</span> ${ii("sop_liq")}</li><li>Likuiditas bawah (perkiraan): <span class="mono">${liq(lv.liq_below)}</span></li>
+  ${r.fib ? `<li>Fib 0,5–0,618 (money magnet): <span class="mono">${px(r.fib.lo)}–${px(r.fib.hi)}</span></li>` : ""}
+  ${r.st4 ? `<li>ATR 4 jam: ${nf(r.st4.atr_pct, 2)}% · EMA 21 4J: <span class="mono">${px(r.st4.ema21)}</span></li>` : ""}</ul>
+  <h2 style="margin-top:14px">Trigger entry 1 jam ${ii("sop_trig")}</h2>
+  ${r.triggers.length ? `<ul class="clean small">${r.triggers.map((t) => `<li>${esc(t.name)} — ${t.ago ? t.ago + " candle lalu" : "candle terakhir"}</li>`).join("")}</ul>` : '<p class="small mute">Belum ada. Tunggu rejection candle, engulfing, break konsolidasi, volume spike, atau The Grab di zona.</p>'}
+  <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true);
+  const size = () => { const o = $("#sz_out"); if (!o || !pl) return; const num = (v) => parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+    const cap = num($("#sz_cap").value), rk = num($("#sz_r").value); LS.set("si_capusd", $("#sz_cap").value); LS.set("si_riskp", $("#sz_r").value);
+    if (!(cap > 0 && rk > 0)) { o.innerHTML = '<div class="small mute">Isi modal untuk menghitung.</div>'; return; }
+    const per = Math.abs(pl.entry - pl.sl), risk = cap * rk / 100, qty = risk / per, nom = qty * pl.entry, lev = nom / cap;
+    o.innerHTML = `<div>Risiko maks<b class="mono">$${nf(risk, 2)}</b></div><div>Jumlah<b class="mono">${nf(qty, 6)} ${esc(sym)}</b></div><div>Nominal posisi<b class="mono">$${nf(nom, 2)}</b></div>
+    <div>Leverage efektif<b class="mono ${lev > 5 ? "down" : lev > 3 ? "warn" : "up"}">${nf(lev, 2)}×</b></div><div>Potensi TP1<b class="mono up">$${nf(qty * Math.abs(pl.tp1 - pl.entry), 2)}</b></div>
+    ${rk > 2 ? '<div class="warn">Risiko di atas 2% per trade — melebihi golden rule SOP.</div>' : ""}${lev > 5 ? '<div class="warn">Leverage efektif > 5× — perkecil posisi.</div>' : ""}`; };
+  if (pl) { $("#sz_cap").oninput = $("#sz_r").oninput = size; size(); }
+  const paint = () => { const w = $("#sopchart"); if (!w) return; const cs = (C?.[`crypto:${sym}`] || {})[SOPCH] || (C?.[`sop:${sym}`] || {})[SOPCH];
+    if (!cs) { w.innerHTML = `<div class="empty small">Grafik ${SOPCH === "4h" ? "4 jam" : SOPCH === "1h" ? "1 jam" : "harian"} untuk ${esc(sym)} belum tersedia.</div>`; return; }
+    w.innerHTML = '<canvas id="sopc"></canvas>'; const n = { "4h": 120, "1h": 150, "1d": 120 }[SOPCH];
+    const lv2 = pl ? [{ n: "zona", v: pl.zone_hi, c: "#22c55e" }, { n: "", v: pl.zone_lo, c: "#22c55e" }, { n: "SL", v: pl.sl, c: "#f04444" }, { n: "TP1", v: pl.tp1, c: "#a3e635" }, { n: "TP2", v: pl.tp2, c: "#84cc16" }] : [];
+    candles($("#sopc"), cs, Math.max(0, cs.c.length - n), lv2, SOPCH !== "1d"); };
+  document.querySelectorAll("#sopr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#sopr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  try { await loadCharts(); paint(); } catch (err) { const w = $("#sopchart"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }
+}
+
 /* ---------- navigasi ---------- */
-const TABS = [["home", "Beranda"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
+const TABS = [["home", "Beranda"], ["sop", "Screening"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
 function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
 function render() {
   const age = (Date.now() - new Date(D.generated_at)) / 60000;
   $("#upd").innerHTML = `${wib(D.generated_at)}${age > 90 ? ` <span class="warn">· ${nf(age / 60, 1)} jam lalu</span>` : ""}${D.is_demo ? ' <b class="warn">DEMO</b>' : ""}`;
   $("#tabs").innerHTML = TABS.map(([k, n]) => `<button class="${TAB === k ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : marketPage(TAB);
+  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : marketPage(TAB);
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
   document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = F.flag === b.dataset.flag && b.dataset.flag ? "" : b.dataset.flag; render(); }));
+  document.querySelectorAll("[data-sop]").forEach((el) => (el.onclick = () => openSop(el.dataset.sop)));
+  document.querySelectorAll("[data-tierf]").forEach((b) => (b.onclick = () => { const v = b.dataset.tierf; SF.tier = v === "ready" ? "ready" : +v; render(); }));
   document.querySelectorAll("[data-estf]").forEach((b) => (b.onclick = () => { F.estf = b.dataset.estf; render(); }));
   const q = $("#q"); if (q) { q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); }; $("#sort").value = F.sort; $("#sort").onchange = (e) => { F.sort = e.target.value; render(); }; }
   if (TAB === "tools") { document.querySelectorAll("#main input, #main select").forEach((el) => (el.oninput = el.onchange = calc)); const c = LS.get("si_cap"); if (c) $("#t_cap").value = c; $("#t_cap").addEventListener("change", (e) => LS.set("si_cap", e.target.value)); calc(); }

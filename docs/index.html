@@ -47,7 +47,7 @@ h3{margin:22px 2px 10px;font-size:16px;display:flex;align-items:center;gap:6px}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mute);cursor:pointer;font-size:13px}
 .chip.on{color:var(--ink);border-color:var(--acc2);background:#1a1530}
 select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
-.seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{white-space:nowrap;flex:none;background:none;border:0;border-radius:8px;padding:5px 11px;color:var(--mute);cursor:pointer;font-size:13px;font-weight:600}
 .seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
@@ -125,7 +125,8 @@ const wib = (iso) => { try { return new Date(iso).toLocaleString("id-ID", { time
 const ii = (k) => `<span class="i" data-info="${k}" title="Penjelasan">i</span>`;
 const FLAG = { unusual_volume: "Volume tak biasa", momentum_rising: "Momentum naik", near_breakout: "Dekat breakout", breakout: "Breakout", accumulation: "Akumulasi", reversal_potential: "Potensi berbalik" };
 const MK = { crypto: "Kripto", idx: "Saham IDX", us: "Saham AS", gold: "Emas" };
-const TFS = [["1h", "1 jam", "1J"], ["4h", "4 jam", "4J"], ["1d", "Harian", "H"], ["1w", "Mingguan", "M"]];
+const TFS = [["15m", "15 menit", "15m"], ["30m", "30 menit", "30m"], ["1h", "1 jam", "1J"], ["4h", "4 jam", "4J"], ["1d", "Harian", "H"], ["1w", "Mingguan", "Mg"]];
+const INTRA = new Set(["15m", "30m", "1h", "4h"]);
 const TFN = Object.fromEntries(TFS.map(([k, n]) => [k, n]));
 const lastC = (key) => { const c = D.series?.[key]?.c; return c && c.length ? c[c.length - 1] : null; };
 let D = null, C = null, CLOAD = null, TAB = LS.get("si_tab") || "home", PW = null;
@@ -139,14 +140,14 @@ const INFO = {
   deriv: ["Derivatif BTC", "<b>Funding rate</b>: biaya yang dibayar posisi long ke short (atau sebaliknya) tiap 8 jam. Positif tinggi = terlalu banyak posisi long (rawan dilikuidasi turun). Negatif = dominan short.<br><b>Open interest (OI)</b>: total nilai kontrak berjangka yang terbuka. Harga naik + OI naik = tren didukung dana baru; harga turun + OI naik = tekanan jual bertambah."],
   score: ["Skor peluang (0–100)", "Gabungan analisis teknikal (tren EMA 20/50/200, RSI, MACD, struktur harga, breakout, volume) dan faktor pendukung (likuiditas, kapitalisasi). <b>85–100</b> Strong Opportunity, <b>70–84</b> Buy Watchlist, <b>50–69</b> Wait/Neutral, <b>30–49</b> Weak, <b>0–29</b> Avoid.<br><br>Skor tinggi bukan jaminan untung; selalu perhatikan stop loss."],
   rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
-  es: ["Kalimasada: EMA 13/21 + Stochastic 5,3,3", "Sinyal Kalimasada memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>4 timeframe</b>: 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Aset watchlist dihitung di keempatnya; aset lain di harian & mingguan (kripto juga 4 jam).<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam) untuk waktu masuk. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah penerapan baku; bila rincian aturan Kalimasada Anda berbeda (mis. ambang 20/80), bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 4 jam, harian, atau mingguan."],
+  es: ["Kalimasada: EMA 13/21 + Stochastic 5,3,3", "Sinyal Kalimasada memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>6 timeframe</b>: 15 menit, 30 menit, 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Aset watchlist dihitung di keenamnya; aset lain di harian & mingguan (kripto juga 4 jam).<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam/30 menit/15 menit) untuk waktu masuk. Sinyal 15 & 30 menit cepat berubah dan lebih banyak sinyal palsu, jadi pakai hanya bila searah dengan timeframe besar. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah penerapan baku; bila rincian aturan Kalimasada Anda berbeda (mis. ambang 20/80), bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 15 menit, 30 menit, 4 jam, harian, atau mingguan; semua perubahan dalam satu pembaruan (±30 menit) digabung menjadi satu pesan."],
   entry: ["Area entry", "Rentang harga yang dinilai wajar untuk mulai membeli menurut analisis teknikal (dekat support/EMA). Membeli jauh di atas area ini memperbesar risiko dan memperburuk risk:reward."],
   sl: ["Stop loss (SL)", "Harga batas rugi. Jika harga menutup di bawah level ini, analisis dianggap gagal dan posisi sebaiknya ditutup untuk melindungi modal. Ukuran posisi dihitung dari jarak entry ke SL."],
   tp: ["Target (TP1/TP2)", "Perkiraan area ambil untung berdasarkan resistance dan kelipatan risiko. Banyak trader mengambil sebagian keuntungan di TP1 lalu memindahkan stop loss ke harga beli (impas)."],
   rr: ["Risk : Reward", "Perbandingan potensi rugi (entry ke SL) dengan potensi untung (entry ke TP1). 1 : 2 berarti potensi untung 2× potensi rugi. Umumnya cari minimal 1 : 1,5."],
   conf: ["Keyakinan", "Seberapa lengkap data dan seberapa jelas sinyalnya (0–100%). Rendah bila data kurang lengkap atau skor dekat 50 (sinyal tidak tegas)."],
   trend: ["Tren", "Arah harga berdasarkan susunan EMA 20/50/200 dan struktur higher-high/higher-low. <b>Naik</b>: harga di atas EMA dan EMA tersusun bullish. <b>Turun</b>: sebaliknya. <b>Tidak jelas</b>: campuran / sideways."],
-  chart: ["Membaca grafik", "Candle hijau = harga tutup lebih tinggi dari buka; merah = sebaliknya. Garis <b style='color:#38bdf8'>EMA 13</b> dan <b style='color:#f59e0b'>EMA 21</b> menunjukkan tren jangka pendek. Panel bawah = Stochastic 5,3,3 (%K putih, %D ungu) dengan batas 20/80. Segitiga ▲ hijau = pemicu beli, ▼ merah = pemicu jual menurut aturan Kalimasada. Garis putus-putus = area entry, SL, dan TP1 (hanya pada timeframe harian). Pilih timeframe di atas grafik: 1 jam, 4 jam, harian (1B/3B/6B/1T), atau mingguan."],
+  chart: ["Membaca grafik", "Candle hijau = harga tutup lebih tinggi dari buka; merah = sebaliknya. Garis <b style='color:#38bdf8'>EMA 13</b> dan <b style='color:#f59e0b'>EMA 21</b> menunjukkan tren jangka pendek. Panel bawah = Stochastic 5,3,3 (%K putih, %D ungu) dengan batas 20/80. Segitiga ▲ hijau = pemicu beli, ▼ merah = pemicu jual menurut aturan Kalimasada. Garis putus-putus = area entry, SL, dan TP1 (hanya pada timeframe harian). Pilih timeframe di atas grafik: 15 menit, 30 menit, 1 jam, 4 jam, harian (1B/3B/6B/1T), atau mingguan."],
   flags: ["Sinyal tambahan", "<b>Breakout</b>: harga menembus titik tertinggi 20 candle dengan volume. <b>Dekat breakout</b>: < 2% di bawah titik tertinggi. <b>Volume tak biasa</b>: volume > 2× rata-rata. <b>Momentum naik</b>: RSI/MACD menguat. <b>Akumulasi</b>: volume naik saat harga sideways. <b>Potensi berbalik</b>: jenuh jual dengan tanda pembalikan."],
   unlock: ["Token unlock", "Jadwal pelepasan token yang sebelumnya terkunci (tim, investor, insentif). Unlock ≥ 1% dari suplai beredar dalam waktu dekat bisa menambah tekanan jual. Sumber: DefiLlama."],
   calc: ["Kalkulator ukuran posisi", "Menghitung berapa banyak yang dibeli agar kerugian bila kena stop loss tetap sesuai batas risiko Anda. Contoh: modal Rp50 juta, risiko 1% = maksimal rugi Rp500 ribu. Jumlah = Rp500 ribu ÷ (entry − stop loss). Untuk saham IDX dibulatkan ke lot (100 lembar)."],
@@ -198,7 +199,7 @@ function candles(cv, full, from, levels, intraday) {
   const sy0 = PH + 22, sy = (v) => sy0 + (1 - v / 100) * SH;
   g.fillStyle = "#0b131c"; g.fillRect(4, sy0, W - axisW - 4, SH); g.strokeStyle = "#2a3a4c"; g.setLineDash([3, 3]); [20, 80].forEach((v) => { g.beginPath(); g.moveTo(4, sy(v)); g.lineTo(W - axisW, sy(v)); g.stroke(); g.fillStyle = "#6b7c8f"; g.fillText(v, W - axisW + 4, sy(v) + 3); }); g.setLineDash([]);
   line(K, "#e8eef5", sy, 1.2); line(Dd, "#a78bfa", sy, 1.2); g.fillStyle = "#8696a7"; g.fillText("Stoch 5,3,3", 8, sy0 + 12);
-  const fmt = (t) => new Date(t * 1000).toLocaleString("id-ID", intraday ? { day: "2-digit", month: "short", hour: "2-digit" } : { day: "2-digit", month: "short", year: "2-digit" });
+  const fmt = (t) => new Date(t * 1000).toLocaleString("id-ID", intraday ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" } : { day: "2-digit", month: "short", year: "2-digit" });
   g.fillStyle = "#6b7c8f"; g.fillText(fmt(o.t[0]), 4, H - 2); const lt = fmt(o.t[n - 1]); g.fillText(lt, W - axisW - g.measureText(lt).width, H - 2);
 }
 
@@ -242,7 +243,7 @@ function kalimasadaTable() {
   const th = TFS.map(([, n, ab]) => `<th title="${n}">${ab}</th>`).join("");
   const rows = keys.map((k) => { const [m, s] = k.split(":"), e = D.es[k]; return `<tr data-open="${esc(k)}"><td><b>${esc(m === "gold" ? "Emas" : s)}</b><div class="tiny mute">${{ crypto: "Kripto", idx: "IDX", us: "AS", gold: "XAU" }[m] || ""}</div></td>${TFS.map(([tf]) => `<td>${e[tf] ? badge(e[tf].signal) : '<span class="mute">–</span>'}</td>`).join("")}</tr>`; }).join("");
   return `<div class="card" style="margin-top:12px"><h2>Kalimasada · watchlist ${ii("es")}</h2><div style="overflow-x:auto"><table class="kt"><thead><tr><th></th>${th}</tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="tiny mute" style="margin:8px 0 0">1J = 1 jam · 4J = 4 jam · H = harian · M = mingguan. Ketuk baris untuk grafik & penjelasan.</p></div>`;
+  <p class="tiny mute" style="margin:8px 0 0">15m = 15 menit · 30m = 30 menit · 1J = 1 jam · 4J = 4 jam · H = harian · Mg = mingguan. Ketuk baris untuk grafik & penjelasan.</p></div>`;
 }
 function home() {
   const s = D.sentiment || {}, t = D.trends || {}, fg = s.fear_greed || s.cmc_fear_greed;
@@ -284,7 +285,7 @@ function marketPage(m) {
     esBox = `<div class="card" style="margin-bottom:12px"><h2>Sinyal Kalimasada (EMA 13/21 + Stoch 5,3,3) ${ii("es")}</h2>
     <div class="row" style="flex-wrap:wrap"><div class="seg">${TFS.map(([k, n]) => `<button data-estf="${k}" class="${F.estf === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <div>${["BELI", "PANTAU", "TAHAN", "WASPADA", "HINDARI", "JUAL"].map((s) => `<button class="chip ${F.flag === "es:" + s ? "on" : ""}" data-flag="es:${s}" style="margin:3px 2px">${s} <b>${cnt[s] || 0}</b></button>`).join("")}</div></div>
-    <p class="tiny mute" style="margin:8px 0 0">Ketuk status untuk menyaring. 1 jam/4 jam hanya untuk aset watchlist${m === "crypto" ? " (4 jam: semua kripto)" : ""}. Ketuk <b>i</b> untuk aturan lengkapnya.</p></div>`;
+    <p class="tiny mute" style="margin:8px 0 0">Ketuk status untuk menyaring. 15 menit–4 jam hanya untuk aset watchlist${m === "crypto" ? " (4 jam: semua kripto)" : ""}. Ketuk <b>i</b> untuk aturan lengkapnya.</p></div>`;
   }
   return `${esBox}<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option><option value="es">Urut: sinyal Kalimasada</option><option value="az">Urut: A–Z</option></select></div>
   <div class="toolbar">${chips.map(([k, n]) => `<button class="chip ${F.flag === k ? "on" : ""}" data-flag="${k}">${n}</button>`).join("")} ${ii("flags")}</div>
@@ -357,7 +358,7 @@ async function openDetail(key) {
   const e = esOf(m, s);
   CH = { key, tf: CH.key === key ? CH.tf : "1d", range: CH.key === key ? CH.range : 90 };
   const has = (tf) => e && e[tf];
-  const ranges = [["1h", 0, "1 jam"], ["4h", 0, "4 jam"]].filter(([tf]) => has(tf)).concat([["1d", 30, "1B"], ["1d", 90, "3B"], ["1d", 180, "6B"], ["1d", 365, "1T"]], has("1w") ? [["1w", 0, "Mingguan"]] : []);
+  const ranges = [["15m", 0, "15m"], ["30m", 0, "30m"], ["1h", 0, "1J"], ["4h", 0, "4J"]].filter(([tf]) => has(tf)).concat([["1d", 30, "1B"], ["1d", 90, "3B"], ["1d", 180, "6B"], ["1d", 365, "1T"]], has("1w") ? [["1w", 0, "Mg"]] : []);
   if (CH.tf !== "1d" && !has(CH.tf)) CH.tf = "1d";
   $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
     ${score != null ? `<div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div>` : ""}</div>
@@ -384,7 +385,7 @@ async function openDetail(key) {
     if (!cs) { wrap.innerHTML = `<div class="empty small">Grafik ${(TFN[CH.tf] || CH.tf).toLowerCase()} untuk ${esc(s)} belum tersedia.</div>`; return; }
     wrap.innerHTML = '<canvas id="dchart"></canvas>';
     const from = CH.tf === "1d" ? cs.c.length - CH.range : 0;
-    candles($("#dchart"), cs, from, CH.tf === "1d" ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }] : [], CH.tf === "1h" || CH.tf === "4h");
+    candles($("#dchart"), cs, from, CH.tf === "1d" ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }] : [], INTRA.has(CH.tf));
   };
   document.querySelectorAll("#ranges button").forEach((b) => (b.onclick = () => { CH.tf = b.dataset.tf; CH.range = +b.dataset.r || CH.range; document.querySelectorAll("#ranges button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
   try { await loadCharts(); paint(); } catch (err) { const w = $("#chartwrap"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }

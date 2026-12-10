@@ -43,7 +43,8 @@ jobs:
         run: python cloud/run.py
       - name: Terbitkan dashboard ke branch site (satu commit, tanpa riwayat)
         run: |
-          cp docs/index.html out/index.html
+          cp -r docs/. out/
+          python cloud/pwa.py out
           touch out/.nojekyll
           git config user.name "smart-invest-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

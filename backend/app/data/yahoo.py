@@ -11,7 +11,7 @@ from .http import get_json
 BASE = "https://query1.finance.yahoo.com/v8/finance/chart"
 SOURCE = "Yahoo Finance (tidak resmi, delayed)"
 INDEX_MAP = {"IHSG": "^JKSE", "JKSE": "^JKSE", "SPX": "^GSPC", "SP500": "^GSPC", "NASDAQ": "^IXIC", "IXIC": "^IXIC", "DJI": "^DJI", "LQ45": "^JKLQ45"}
-TF_MAP = {"15m": ("15m", "60d"), "1h": ("60m", "730d"), "4h": ("60m", "730d"), "1d": ("1d", "5y"), "1w": ("1wk", "10y")}
+TF_MAP = {"15m": ("15m", "60d"), "30m": ("30m", "60d"), "1h": ("60m", "730d"), "4h": ("60m", "730d"), "1d": ("1d", "5y"), "1w": ("1wk", "10y")}
 
 
 def yahoo_symbol(market: str, symbol: str) -> str:

@@ -6,164 +6,309 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b0f14">
-<title>Smart Invest Cloud</title>
+<meta name="theme-color" content="#070b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smart Invest</title>
 <style>
-:root{--bg:#0b0f14;--panel:#111821;--line:#1e2a36;--ink:#e6edf3;--mute:#8b98a5;--up:#22c55e;--down:#ef4444;--warn:#eab308;--acc:#38bdf8}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
-h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+:root{--bg:#070b10;--panel:#0e151e;--panel2:#121b26;--line:#1c2835;--ink:#e8eef5;--mute:#8696a7;--up:#22c55e;--down:#f04444;--warn:#f5b400;--acc:#38bdf8;--acc2:#a78bfa}
+[hidden]{display:none!important}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .mute{color:var(--mute)}.small{font-size:12.5px}.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
-.big{font-size:30px;font-weight:700}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bar{height:6px;background:#1a2430;border-radius:4px;overflow:hidden;flex:1;max-width:160px}.bar i{display:block;height:100%}
-.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px;border:1px solid}
-.b-BUY{color:var(--up);border-color:#14532d;background:#052e16}.b-SELL,.b-AVOID{color:var(--down);border-color:#7f1d1d;background:#2a0a0a}
-.b-WAIT,.b-HOLD,.b-INSUFFICIENT_DATA{color:var(--warn);border-color:#713f12;background:#2a1a05}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
-.scroll{overflow-x:auto}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{background:#0f1620;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit}
-.tabs button.on{color:var(--ink);border-color:var(--acc)}
-.lock{max-width:380px;margin:12vh auto;text-align:center}.lock input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f1620;color:var(--ink);font:inherit;margin:14px 0 8px}
-.btn{width:100%;padding:12px;border-radius:10px;border:0;background:var(--acc);color:#04121c;font-weight:700;font:inherit;cursor:pointer}
-.err{color:var(--down);min-height:20px}.ev{padding:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
-.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;background:#162130;color:var(--mute);margin:2px 3px 0 0}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5;background:rgba(7,11,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;letter-spacing:.02em}.logo b{color:var(--acc)}
+.hbar .sp{flex:1}.ib{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer}
+nav.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;background:none;border:1px solid transparent;border-radius:999px;padding:6px 13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:var(--panel2);border-color:var(--acc);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:14px 12px 90px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel),#0b1219);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:12.5px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+h3{margin:18px 2px 10px;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:26px;font-weight:800;line-height:1.1}
+.bar{height:6px;background:#17212c;border-radius:4px;overflow:hidden;flex:1}.bar i{display:block;height:100%;border-radius:4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11.5px;letter-spacing:.03em;border:1px solid}
+.b-BUY{color:var(--up);border-color:#166534;background:#052e16}.b-SELL,.b-AVOID{color:var(--down);border-color:#7f1d1d;background:#2a0a0a}
+.b-WAIT,.b-HOLD,.b-INSUFFICIENT_DATA{color:var(--warn);border-color:#713f12;background:#261802}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:#15202c;color:#a9b8c8;margin:3px 4px 0 0}
+.tile{cursor:pointer}.tile .val{font-size:20px;font-weight:800}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.item:active{border-color:var(--acc)}
+.sym{font-weight:800}.score{font-weight:800;font-size:18px;text-align:right}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mute);cursor:pointer;font-size:13px}
+.chip.on{color:var(--ink);border-color:var(--acc2);background:#1a1530}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:16px 16px 30px}
+@media(min-width:800px){.sheet{align-items:center}.sheet>div{border-radius:18px}}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.kv div{background:var(--panel2);border-radius:10px;padding:8px 10px}.kv b{display:block;font-size:15px}
+ul.clean{margin:6px 0;padding-left:18px}ul.clean li{margin:3px 0}
+.ev{padding:10px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.lock{max-width:380px;margin:14vh auto;text-align:center}
+.lock input[type=password]{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0b1219;margin:14px 0 8px}
+.btn{width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#04121c;font-weight:800;cursor:pointer}
+.err{color:var(--down);min-height:20px}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin-top:10px}label.f input,label.f select{width:100%;margin-top:4px;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:10px}
+canvas{width:100%;display:block}
 a{color:var(--acc)}
+.empty{padding:20px;text-align:center;color:var(--mute)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="lock" class="lock card">
-    <h1>Smart Invest Cloud</h1>
-    <p class="mute small">Data terenkripsi. Masukkan kata sandi dashboard.</p>
-    <form id="f" autocomplete="on">
-      <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
-      <label class="small mute" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px">
-        <input id="rem" type="checkbox" style="width:auto;margin:0"> Ingat di perangkat ini (HP pribadi saja)</label>
-      <button class="btn" type="submit">Buka</button>
-    </form>
-    <p id="err" class="err small"></p>
-  </div>
-  <div id="app" hidden></div>
+<div id="lock" class="lock card" style="margin-left:auto;margin-right:auto">
+  <div class="logo" style="font-size:22px">Smart <b>Invest</b> Cloud</div>
+  <p class="mute small">Data terenkripsi. Masukkan kata sandi dashboard.</p>
+  <form id="f" autocomplete="on">
+    <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+    <label class="small mute" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px">
+      <input id="rem" type="checkbox"> Ingat di perangkat ini (HP pribadi saja)</label>
+    <button class="btn" type="submit">Buka dashboard</button>
+  </form>
+  <p id="err" class="err small"></p>
 </div>
+<div id="appwrap" hidden>
+  <header>
+    <div class="hbar"><div class="logo">Smart <b>Invest</b></div><span id="upd" class="small mute"></span><span class="sp"></span>
+      <button class="ib small" id="reload" title="Muat ulang">⟳</button><button class="ib small" id="out">Kunci</button></div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="sheet" class="sheet" hidden><div id="sheetbody"></div></div>
 <script>
 "use strict";
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const LS = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
 
 async function decrypt(env, pw) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   let bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv) }, key, b64(env.ct)));
   if (env.gzip) {
-    const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    bytes = new Uint8Array(await new Response(s).arrayBuffer());
+    if (typeof DecompressionStream === "undefined") throw new Error("Browser terlalu lama. Perbarui Chrome/Safari lalu coba lagi.");
+    bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
 const nf = (v, d = 2) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("id-ID", { maximumFractionDigits: d });
 const px = (v) => v == null ? "–" : Math.abs(v) >= 1000 ? nf(v, 0) : Math.abs(v) >= 1 ? nf(v, 2) : nf(v, 6);
-const pct = (v, d = 2, sign = true) => v == null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${sign && v > 0 ? "+" : ""}${nf(v, d)}%</span>`;
-const usd = (v) => { if (v == null) return "–"; const a = Math.abs(v); return a >= 1e12 ? "$" + nf(v / 1e12, 2) + " T" : a >= 1e9 ? "$" + nf(v / 1e9, 1) + " miliar" : a >= 1e6 ? "$" + nf(v / 1e6, 1) + " juta" : "$" + nf(v, 0); };
+const pct = (v, d = 2) => v == null || isNaN(v) ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${nf(v, d)}%</span>`;
+const usd = (v) => { if (v == null) return "–"; const a = Math.abs(v); return a >= 1e12 ? "$" + nf(v / 1e12, 2) + " T" : a >= 1e9 ? "$" + nf(v / 1e9, 1) + " M" : a >= 1e6 ? "$" + nf(v / 1e6, 1) + " jt" : "$" + nf(v, 0); };
 const col = (s) => s == null ? "#334155" : s >= 70 ? "var(--up)" : s >= 45 ? "var(--warn)" : "var(--down)";
 const badge = (r) => `<span class="badge b-${esc(r)}">${esc(r ?? "–")}</span>`;
 const wib = (iso) => { try { return new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " WIB"; } catch { return esc(iso); } };
 const FLAG = { unusual_volume: "Volume tak biasa", momentum_rising: "Momentum naik", near_breakout: "Dekat breakout", breakout: "Breakout", accumulation: "Akumulasi", reversal_potential: "Potensi berbalik" };
+const MK = { crypto: "Kripto", idx: "Saham IDX", us: "Saham AS" };
+let D = null, TAB = LS.get("si_tab") || "home", PW = null;
 
-function regime(title, r) {
+/* ---------- grafik (canvas, tanpa pustaka luar) ---------- */
+function ema(a, n) { const k = 2 / (n + 1); let e = null; return a.map((v) => (e = e == null ? v : v * k + e * (1 - k))); }
+function changeOf(s, days) { if (!s || s.c.length < 2) return null; const c = s.c, i = Math.max(0, c.length - 1 - days); return (c[c.length - 1] / c[i] - 1) * 100; }
+function draw(cv, s, opt = {}) {
+  if (!s || !s.c || s.c.length < 2) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = opt.h || 60;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const c = s.c, lv = opt.levels || [], all = c.concat(lv.map((l) => l.v).filter((v) => v != null));
+  let lo = Math.min(...all), hi = Math.max(...all); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
+  const pad = opt.axis ? 8 : 2, x = (i) => pad + (i / (c.length - 1)) * (W - pad * 2 - (opt.axis ? 54 : 0)), y = (v) => pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2);
+  const up = c[c.length - 1] >= c[0], lc = up ? "#22c55e" : "#f04444";
+  const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, up ? "rgba(34,197,94,.28)" : "rgba(240,68,68,.28)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.beginPath(); c.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)))); g.lineTo(x(c.length - 1), H); g.lineTo(x(0), H); g.closePath(); g.fillStyle = grad; g.fill();
+  const line = (arr, color, w) => { g.beginPath(); arr.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)))); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
+  if (opt.ema) { line(ema(c, 20), "rgba(56,189,248,.9)", 1.2); line(ema(c, 50), "rgba(167,139,250,.9)", 1.2); }
+  line(c, lc, opt.axis ? 2 : 1.6);
+  g.font = "11px system-ui"; g.setLineDash([4, 4]);
+  lv.forEach((l) => { if (l.v == null) return; g.strokeStyle = l.c; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, y(l.v)); g.lineTo(W - pad - 54, y(l.v)); g.stroke(); g.fillStyle = l.c; g.fillText(l.n, W - 52, y(l.v) + 4); });
+  g.setLineDash([]);
+  if (opt.axis) { g.fillStyle = "#8696a7"; g.fillText(px(hi), pad + 2, 12); g.fillText(px(lo), pad + 2, H - 4); }
+}
+function paintCharts() { document.querySelectorAll("canvas[data-s]").forEach((cv) => draw(cv, D.series?.[cv.dataset.s], { h: +cv.dataset.h || 46 })); }
+
+/* ---------- data bantu ---------- */
+function allAssets() {
+  const out = [];
+  for (const m of ["crypto", "idx", "us"]) for (const r of D.screener?.[m] || []) out.push({ ...r, market: m });
+  return out;
+}
+function findAsset(m, s) { return (D.screener?.[m] || []).find((r) => r.symbol === s); }
+function findRec(m, s) { return (D.watchlist || []).find((r) => r.asset?.market === m && r.asset?.symbol === s); }
+
+/* ---------- komponen ---------- */
+function gauge(v, label) {
+  const a = Math.PI * (1 - (v ?? 0) / 100), r = 46, cx = 56, cy = 54, x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+  return `<svg viewBox="0 0 112 64" width="112" height="64"><path d="M10 54 A46 46 0 0 1 102 54" fill="none" stroke="#17212c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M10 54 A46 46 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col(v)}" stroke-width="10" stroke-linecap="round"/>
+  <text x="56" y="50" text-anchor="middle" fill="#e8eef5" font-size="18" font-weight="800">${v ?? "–"}</text></svg><div class="small mute">${esc(label || "")}</div>`;
+}
+function regimeCard(title, r) {
   if (!r) return `<div class="card"><h2>${title}</h2><p class="mute">Data belum tersedia.</p></div>`;
-  const comps = Object.entries(r.components || {}).map(([k, c]) =>
-    `<div class="row small"><span class="mute">${esc(k)}</span><span class="bar"><i style="width:${c.score ?? 0}%;background:${col(c.score)}"></i></span><span class="mono" style="width:38px;text-align:right">${c.score == null ? "–" : nf(c.score, 1)}</span></div>`).join("");
-  return `<div class="card"><h2>${title}</h2><div class="row"><div><div class="big" style="color:${col(r.score)}">${esc(r.label)}</div>
-    <div class="small">${esc(r.advice || "")}</div></div><div class="big mono" style="color:${col(r.score)}">${nf(r.score, 1)}</div></div>
-    <div style="margin-top:10px;display:grid;gap:6px">${comps}</div></div>`;
+  const comps = Object.entries(r.components || {}).map(([k, c]) => `<div class="row small" style="margin-top:6px"><span class="mute" style="flex:1.4">${esc(k)}</span><span class="bar"><i style="width:${c.score ?? 0}%;background:${col(c.score)}"></i></span><span class="mono" style="width:38px;text-align:right">${c.score == null ? "–" : nf(c.score, 0)}</span></div>`).join("");
+  return `<div class="card"><h2>${title}</h2><div class="row"><div><div class="big" style="color:${col(r.score)}">${esc(r.label)}</div><div class="small" style="margin-top:4px">${esc(r.advice || "")}</div></div>
+  <div style="text-align:center">${gauge(Math.round(r.score))}</div></div>${comps}</div>`;
+}
+function marketTile(name, m, s, x) {
+  const ser = D.series?.[`${m}:${s}`];
+  return `<div class="card tile" data-open="${m}:${s}"><div class="row"><span class="small mute">${name}</span>${x ? badge(x.recommendation) : ""}</div>
+  <div class="val mono">${x ? px(x.price) : "–"}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
+  <canvas data-s="${m}:${s}" data-h="44"></canvas></div>`;
+}
+function assetItem(r, m) {
+  return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
+  <div class="small"><span class="mono">${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
+  <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div></div>
+  <div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}<canvas data-s="${m}:${esc(r.symbol)}" data-h="30" style="width:90px;margin-top:4px"></canvas></div></div>`;
 }
 
-function tile(label, value, sub) { return `<div class="card"><div class="small mute">${label}</div><div class="mono" style="font-size:20px;font-weight:700">${value}</div><div class="small mute">${sub || ""}</div></div>`; }
-
-function render(d) {
-  const s = d.sentiment || {}, t = d.trends || {};
-  const age = (Date.now() - new Date(d.generated_at)) / 60000;
-  const fg = s.fear_greed || s.cmc_fear_greed;
-  const trendTiles = [["Bitcoin", t.btc], ["Ethereum", t.eth], ["IHSG", t.ihsg], ["S&P 500", t.spx]].map(([n, x]) =>
-    tile(n, x ? px(x.price) : "–", x ? `${badge(x.recommendation)} tren ${esc(x.trend)} · skor ${nf(x.score, 1)}` : "tidak tersedia")).join("");
-  const sentiment = [
-    tile("Fear & Greed", fg ? fg.value : "–", fg ? esc(fg.label) : ""),
-    tile("Altcoin Season", s.altseason ? s.altseason.value : "–", s.altseason ? esc(s.altseason.label) : ""),
-    tile("Pasar kripto", s.global ? usd(s.global.total_market_cap_usd) : "–", s.global ? `BTC dom ${nf(s.global.btc_dominance_pct, 1)}% · 24j ${pct(s.global.market_cap_change_24h_pct)}` : ""),
-    tile("Stablecoin", s.stablecoins ? usd(s.stablecoins.total_usd) : "–", s.stablecoins ? `7 hari ${pct(s.stablecoins.change_7d_pct)}` : ""),
-    tile("Funding BTC", s.btc_derivatives ? nf(s.btc_derivatives.funding_rate_pct, 4) + "%" : "–", s.btc_derivatives ? `OI ${usd(s.btc_derivatives.open_interest_usd)} · 24j ${pct(s.btc_derivatives.oi_change_24h_pct, 1)}` : ""),
-    tile("CMC100", s.cmc100 ? nf(s.cmc100.value, 2) : "–", s.cmc100 ? `24j ${pct(s.cmc100.change_24h_pct)}` : ""),
-  ].join("");
-  const notes = ((d.regime || {}).notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
-  const wl = (d.watchlist || []).map((r) => `<tr><td><b>${esc(r.asset?.symbol)}</b><div class="small mute">${esc(r.asset?.market)}</div></td>
-    <td class="mono">${px(r.price?.value)}</td><td>${badge(r.recommendation)}<div class="small mute mono">skor ${nf(r.score, 1)} · yakin ${nf(r.confidence_pct, 0)}%</div></td>
-    <td class="small">${esc(r.decision_reason)}${r.recommendation === "BUY" && r.entry_area ? `<div class="mono">entry ${px(r.entry_area[0])}–${px(r.entry_area[1])} · SL ${px(r.stop_loss)} · TP1 ${px(r.tp1)}</div>` : ""}
-    ${r.previous ? `<div class="mute">sebelumnya ${esc(r.previous.recommendation)}</div>` : ""}</td></tr>`).join("");
-  const scan = d.screener || {};
-  const scanTable = (m) => {
-    const rows = (scan[m] || []).slice(0, 15);
-    if (!rows.length) return `<p class="mute">Data screener ${m} belum tersedia.</p>`;
-    return `<div class="scroll"><table><tr><th>Aset</th><th>Harga</th><th>Skor</th><th>Sinyal</th></tr>${rows.map((r) =>
-      `<tr><td><b>${esc(r.symbol)}</b><div class="small mute">${esc(r.sector || "")}</div></td><td class="mono">${px(r.price)}</td>
-       <td><span class="mono" style="color:${col(r.score)}">${nf(r.score, 1)}</span><div>${badge(r.recommendation)}</div></td>
-       <td class="small">${esc(r.category)} · tren ${esc(r.trend)}<div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${esc(FLAG[f])}</span>`).join("")}</div></td></tr>`).join("")}</table></div>`;
-  };
-  const unl = (d.unlocks || []).map((u) => `<tr><td><b>${esc(u.symbol)}</b></td><td class="small">${wib(u.date)}<div class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</div></td>
-    <td class="mono">${nf(u.pct_circulating, 2)}%</td><td class="mono small">${usd(u.usd)}</td><td class="small mute">${esc((u.recipients || []).slice(0, 2).join(", "))}</td></tr>`).join("");
-  const ev = (d.events || []).slice(0, 15).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}</span>\n${esc(e.message)}</div>`).join("");
-  const daily = d.daily ? (d.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
-
-  $("#app").innerHTML = `
-  <div class="top"><div><h1>Smart Invest Cloud</h1><div class="small mute">Diperbarui ${wib(d.generated_at)}
-    ${age > 90 ? `<span class="warn"> · data sudah ${nf(age / 60, 1)} jam, jadwal GitHub mungkin tertunda</span>` : ""}${d.is_demo ? ' · <b class="warn">DEMO</b>' : ""}</div></div>
-    <button id="out" class="tabs" style="background:none;border:0;color:var(--mute);font:inherit;text-decoration:underline">Kunci</button></div>
-  <div class="grid g2">${regime("Kondisi pasar kripto", d.regime?.crypto)}${regime("Kondisi pasar saham", d.regime?.stocks)}</div>
-  ${notes ? `<div class="card" style="margin-top:12px"><h2>Catatan pasar</h2><ul style="margin:0;padding-left:18px">${notes}</ul></div>` : ""}
-  <div class="grid g4" style="margin-top:12px">${trendTiles}</div>
-  <div class="grid g4" style="margin-top:12px">${sentiment}</div>
-  <div class="card" style="margin-top:12px"><h2>Watchlist & rekomendasi</h2><div class="scroll"><table><tr><th>Aset</th><th>Harga</th><th>Status</th><th>Alasan</th></tr>${wl || '<tr><td colspan="4" class="mute">Belum ada data.</td></tr>'}</table></div></div>
-  ${daily ? `<div class="card" style="margin-top:12px"><h2>Ringkasan harian</h2><ul style="margin:0;padding-left:18px">${daily}</ul></div>` : ""}
-  <div class="card" style="margin-top:12px"><h2>Pemindai peluang</h2><div class="tabs">${["crypto", "idx", "us"].map((m, i) => `<button data-m="${m}" class="${i ? "" : "on"}">${{ crypto: "Kripto", idx: "IDX", us: "AS" }[m]}</button>`).join("")}</div><div id="scan">${scanTable("crypto")}</div></div>
-  <div class="grid g2" style="margin-top:12px">
-    <div class="card"><h2>Token unlock 30 hari</h2>${unl ? `<div class="scroll"><table><tr><th>Token</th><th>Waktu</th><th>% beredar</th><th>Nilai</th><th>Penerima</th></tr>${unl}</table></div>` : '<p class="mute">Tidak ada unlock besar.</p>'}</div>
-    <div class="card"><h2>Alert terbaru</h2>${ev || '<p class="mute">Belum ada alert.</p>'}</div>
+/* ---------- halaman ---------- */
+function home() {
+  const s = D.sentiment || {}, t = D.trends || {}, fg = s.fear_greed || s.cmc_fear_greed;
+  const notes = (D.regime?.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+  const wl = (D.watchlist || []).map((r) => `<div class="item" data-open="${esc(r.asset?.market)}:${esc(r.asset?.symbol)}"><div><span class="sym">${esc(r.asset?.symbol)}</span> <span class="small mute">${MK[r.asset?.market] || ""}</span>
+    <div class="small"><span class="mono">${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div></div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
+  const top = allAssets().sort((a, b) => b.score - a.score).slice(0, 5).map((r) => assetItem(r, r.market)).join("");
+  const unl = (D.unlocks || []).slice(0, 6).map((u) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(u.symbol)}</b> <span class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</span></span><span class="mono">${nf(u.pct_circulating, 2)}% · ${usd(u.usd)}</span></div>`).join("");
+  const daily = D.daily ? (D.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
+  return `<div class="grid g2">${regimeCard("Kondisi pasar kripto", D.regime?.crypto)}${regimeCard("Kondisi pasar saham", D.regime?.stocks)}</div>
+  <div class="grid g4" style="margin-top:12px">${marketTile("Bitcoin", "crypto", "BTC", t.btc)}${marketTile("Ethereum", "crypto", "ETH", t.eth)}${marketTile("IHSG", "idx", "IHSG", t.ihsg)}${marketTile("S&P 500", "us", "SPX", t.spx)}</div>
+  <div class="grid g4" style="margin-top:12px">
+    <div class="card" style="text-align:center"><h2>Fear & Greed</h2>${gauge(fg?.value, fg?.label)}</div>
+    <div class="card" style="text-align:center"><h2>Altcoin Season</h2>${gauge(s.altseason?.value, s.altseason?.label || "belum tersedia")}</div>
+    <div class="card"><h2>Pasar kripto</h2><div class="val mono" style="font-size:20px;font-weight:800">${usd(s.global?.total_market_cap_usd)}</div><div class="small">24j ${pct(s.global?.market_cap_change_24h_pct)}<br>Dominasi BTC ${nf(s.global?.btc_dominance_pct, 1)}%<br>Stablecoin ${usd(s.stablecoins?.total_usd)} (7h ${pct(s.stablecoins?.change_7d_pct)})</div></div>
+    <div class="card"><h2>Derivatif BTC</h2><div class="val mono" style="font-size:20px;font-weight:800">${s.btc_derivatives ? nf(s.btc_derivatives.funding_rate_pct, 4) + "%" : "–"}</div><div class="small">funding / 8 jam<br>Open interest ${usd(s.btc_derivatives?.open_interest_usd)}<br>OI 24j ${pct(s.btc_derivatives?.oi_change_24h_pct, 1)}</div></div>
   </div>
-  ${(d.errors || []).length ? `<details class="card small mute" style="margin-top:12px"><summary>Sumber data yang gagal (${d.errors.length})</summary><ul>${d.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}
-  <p class="small mute" style="margin-top:16px">Analisis berbasis aturan dan data publik (Binance/Kraken, Yahoo Finance, CoinGecko, DefiLlama, alternative.me, CoinMarketCap). Bukan nasihat keuangan dan bukan jaminan keuntungan.</p>`;
-  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => {
-    document.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("on", x === b)); $("#scan").innerHTML = scanTable(b.dataset.m);
-  });
-  $("#out").onclick = () => { LS.del("si_pw"); sessionStorage.removeItem("si_pw"); location.reload(); };
+  ${notes ? `<div class="card" style="margin-top:12px"><h2>Catatan pasar</h2><ul class="clean">${notes}</ul></div>` : ""}
+  ${daily ? `<div class="card" style="margin-top:12px"><h2>Ringkasan harian</h2><ul class="clean">${daily}</ul></div>` : ""}
+  <h3>Watchlist & rekomendasi</h3><div class="list">${wl || '<div class="empty">Belum ada data.</div>'}</div>
+  <h3>Skor tertinggi semua pasar</h3><div class="list">${top || '<div class="empty">Belum ada data.</div>'}</div>
+  <h3>Token unlock 30 hari</h3><div class="card">${unl || '<span class="mute">Tidak ada unlock besar.</span>'}</div>`;
 }
+const F = { q: "", flag: "", sort: "score" };
+function marketPage(m) {
+  let rows = (D.screener?.[m] || []).slice();
+  if (F.q) rows = rows.filter((r) => (r.symbol + " " + (r.name || "") + " " + (r.sector || "")).toLowerCase().includes(F.q.toLowerCase()));
+  if (F.flag === "BUY") rows = rows.filter((r) => r.recommendation === "BUY"); else if (F.flag === "strong") rows = rows.filter((r) => r.score >= 70); else if (F.flag) rows = rows.filter((r) => (r.flags || []).includes(F.flag));
+  const chg = (r) => changeOf(D.series?.[`${m}:${r.symbol}`], 1) ?? -999;
+  rows.sort(F.sort === "chg" ? (a, b) => chg(b) - chg(a) : F.sort === "az" ? (a, b) => a.symbol.localeCompare(b.symbol) : (a, b) => b.score - a.score);
+  const chips = [["", "Semua"], ["strong", "Skor ≥70"], ["BUY", "BUY"], ["breakout", "Breakout"], ["near_breakout", "Dekat breakout"], ["unusual_volume", "Volume"], ["accumulation", "Akumulasi"], ["reversal_potential", "Berbalik"]];
+  return `<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option><option value="az">Urut: A–Z</option></select></div>
+  <div class="toolbar">${chips.map(([k, n]) => `<button class="chip ${F.flag === k ? "on" : ""}" data-flag="${k}">${n}</button>`).join("")}</div>
+  <div class="small mute" style="margin:0 2px 8px">${rows.length} aset · ketuk untuk detail, grafik & level entry</div>
+  <div class="list">${rows.map((r) => assetItem(r, m)).join("") || '<div class="empty">Tidak ada aset yang cocok.</div>'}</div>`;
+}
+function alertsPage() {
+  const ev = (D.events || []).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}${e.telegram ? " · terkirim ke Telegram" : ""}</span>\n${esc(e.message)}</div>`).join("");
+  const KIND = { ema_cross: "EMA 13/21 cross", breakout: "Breakout", rsi_extreme: "RSI ekstrem", entry_zone: "Masuk area entry", funding_extreme: "Funding ekstrem", oi_spike: "Lonjakan OI", rec_change: "Rekomendasi berubah", whale_tx: "Transaksi whale" };
+  const rules = (D.rules || []).map((r) => `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.symbol === "*" ? "Semua" : r.symbol)}</b> <span class="mute">${MK[r.market] || r.market}</span></span><span>${KIND[r.kind] || esc(r.kind)}</span></div>`).join("");
+  return `<div class="grid g2"><div class="card"><h2>Alert terbaru</h2>${ev || '<div class="empty">Belum ada alert. Alert dikirim saat kondisi baru terpenuhi.</div>'}</div>
+  <div class="card"><h2>Aturan aktif (${(D.rules || []).length})</h2>${rules}<p class="small mute">Diperiksa ±tiap 30 menit. Untuk menambah/mengubah aturan, minta Claude.</p></div></div>`;
+}
+function toolsPage() {
+  return `<div class="grid g2"><div class="card"><h2>Kalkulator ukuran posisi</h2>
+  <label class="f">Pasar<select id="t_m"><option value="idx">Saham IDX (lot 100 lembar)</option><option value="us">Saham AS</option><option value="crypto">Kripto</option></select></label>
+  <label class="f">Modal total<input id="t_cap" inputmode="decimal" placeholder="mis. 50000000"></label>
+  <label class="f">Risiko per transaksi (%)<input id="t_risk" inputmode="decimal" value="1"></label>
+  <label class="f">Harga entry<input id="t_e" inputmode="decimal"></label>
+  <label class="f">Stop loss<input id="t_sl" inputmode="decimal"></label>
+  <label class="f">Target (opsional)<input id="t_tp" inputmode="decimal"></label>
+  <div id="t_out" class="kv"></div><p class="small mute">Rumus: jumlah = (modal × risiko%) ÷ (entry − stop loss). Biaya transaksi belum termasuk.</p></div>
+  <div class="card"><h2>Tautan</h2><ul class="clean small">
+  <li><a href="https://gayuhlemadi.taile104e1.ts.net" rel="noreferrer">Aplikasi lengkap di laptop</a> — backtest, Kalimasada, portofolio (hanya saat laptop menyala & HP tersambung Tailscale)</li>
+  <li>Alert Telegram: <b>@SmartInvestGayuh_bot</b></li></ul>
+  <h2 style="margin-top:16px">Sumber data</h2><p class="small mute">Binance/Kraken, Yahoo Finance (tertunda), CoinGecko, DefiLlama, alternative.me, CoinMarketCap, OKX/Bybit. Analisis berbasis aturan, bukan nasihat keuangan.</p>
+  ${(D.errors || []).length ? `<details class="small mute"><summary>Sumber yang gagal pada pembaruan ini (${D.errors.length})</summary><ul class="clean">${D.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}</div></div>`;
+}
+function calc() {
+  // "1.250.000" / "1.250,5" = format Indonesia; "319.816" (satu titik) = desimal, kecuali kolom modal.
+  const v = (id, money) => { let t = String($("#" + id)?.value || "").trim().replace(/\s/g, ""); const dots = (t.match(/\./g) || []).length;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); else if (dots > 1 || (money && /^\d{1,3}(\.\d{3})+$/.test(t))) t = t.replace(/\./g, ""); return parseFloat(t); };
+  const m = $("#t_m").value, cap = v("t_cap", true), rk = v("t_risk"), e = v("t_e"), sl = v("t_sl"), tp = v("t_tp");
+  const o = $("#t_out"); if (!(cap > 0 && rk > 0 && e > 0 && sl > 0 && e !== sl)) { o.innerHTML = '<div class="small mute">Isi modal, risiko, entry, dan stop loss.</div>'; return; }
+  const riskAmt = cap * rk / 100, per = Math.abs(e - sl); let qty = riskAmt / per;
+  let unit = m === "idx" ? "lot" : m === "crypto" ? "koin" : "lembar", shown = qty;
+  if (m === "idx") { shown = Math.floor(qty / 100); qty = shown * 100; } else if (m === "us") { shown = Math.floor(qty); qty = shown; }
+  const val = qty * e, rr = tp > 0 ? Math.abs(tp - e) / per : null;
+  o.innerHTML = `<div>Jumlah<b class="mono">${nf(shown, m === "crypto" ? 6 : 0)} ${unit}</b></div><div>Nilai posisi<b class="mono">${nf(val, 0)}</b></div><div>Risiko<b class="mono">${nf(qty * per, 0)}</b></div>
+  <div>Porsi modal<b class="mono">${nf(val / cap * 100, 1)}%</b></div>${rr ? `<div>Risk : Reward<b class="mono">1 : ${nf(rr, 2)}</b></div>` : ""}${val > cap ? '<div class="warn">Nilai posisi melebihi modal — perkecil atau perlebar stop.</div>' : ""}`;
+}
+
+/* ---------- detail aset ---------- */
+function openDetail(key) {
+  const [m, s] = key.split(":"), a = findAsset(m, s), rec = findRec(m, s), t = Object.values(D.trends || {}).find((x) => x && x.symbol === s);
+  const ser = D.series?.[key];
+  const lv = a?.levels || {}, entry = rec?.entry_area || [lv.entry_low, lv.entry_high], sl = rec?.stop_loss ?? lv.stop_loss, tp1 = rec?.tp1 ?? lv.tp1, tp2 = rec?.tp2 ?? lv.tp2;
+  const rr = rec?.risk_reward ?? lv.risk_reward_tp1, price = rec?.price?.value ?? a?.price ?? t?.price, recom = rec?.recommendation ?? a?.recommendation ?? t?.recommendation;
+  const score = rec?.score ?? a?.score ?? t?.score, reasons = rec ? [rec.decision_reason] : a?.reasons || [], risks = rec?.main_risks || a?.risks || [];
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(s)}</div><div class="small mute">${esc(a?.name && a.name !== s ? a.name : "")} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
+    <div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)}</div>${badge(recom)}</div></div>
+    <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800">${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
+    <canvas id="dchart" style="margin-top:10px"></canvas>
+    <div class="small mute" style="margin-top:4px"><span style="color:#38bdf8">━ EMA20</span> · <span style="color:#a78bfa">━ EMA50</span> · garis putus: entry / SL / TP · harga penutupan harian ±120 hari</div>
+    <div class="kv"><div>Area entry<b class="mono">${entry[0] != null ? px(entry[0]) + "–" + px(entry[1]) : "–"}</b></div><div>Stop loss<b class="mono down">${px(sl)}</b></div>
+    <div>Target 1<b class="mono up">${px(tp1)}</b></div><div>Target 2<b class="mono up">${px(tp2)}</b></div><div>Risk : Reward<b class="mono">${rr ? "1 : " + nf(rr, 2) : "–"}</b></div>
+    <div>Keyakinan<b class="mono">${nf(rec?.confidence_pct ?? a?.confidence, 0)}%</b></div><div>Tren<b>${esc(a?.trend || t?.trend || "–")}</b></div><div>Kategori<b>${esc(a?.category || "–")}</b></div></div>
+    ${reasons.length ? `<h2>Alasan</h2><ul class="clean small">${reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${risks.length ? `<h2 style="margin-top:12px">Risiko</h2><ul class="clean small">${risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${(a?.flags || []).length ? `<div style="margin-top:8px">${a.flags.filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>` : ""}
+    <div class="row" style="margin-top:16px"><span class="small mute">${esc(a?.source || rec?.price?.source || t?.source || "")}</span>
+    <button class="ib" id="tocalc">Hitung ukuran posisi</button></div>
+    <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false;
+  draw($("#dchart"), ser, { h: 220, axis: true, ema: true, levels: [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }] });
+  $("#close").onclick = () => ($("#sheet").hidden = true);
+  $("#tocalc").onclick = () => { $("#sheet").hidden = true; go("tools"); $("#t_m").value = m; const r6 = (x) => (x == null ? "" : String(+Number(x).toPrecision(6))); $("#t_e").value = r6(entry[1] ?? price); $("#t_sl").value = r6(sl); $("#t_tp").value = r6(tp1); calc(); };
+}
+$("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
+
+/* ---------- navigasi ---------- */
+const TABS = [["home", "Beranda"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat"]];
+function go(t) { TAB = t; LS.set("si_tab", t); render(); window.scrollTo(0, 0); }
+function render() {
+  const age = (Date.now() - new Date(D.generated_at)) / 60000;
+  $("#upd").innerHTML = `${wib(D.generated_at)}${age > 90 ? ` <span class="warn">· ${nf(age / 60, 1)} jam lalu</span>` : ""}${D.is_demo ? ' <b class="warn">DEMO</b>' : ""}`;
+  $("#tabs").innerHTML = TABS.map(([k, n]) => `<button class="${TAB === k ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : marketPage(TAB);
+  document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+  document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
+  document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = b.dataset.flag; render(); }));
+  const q = $("#q"); if (q) { q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); }; $("#sort").value = F.sort; $("#sort").onchange = (e) => { F.sort = e.target.value; render(); }; }
+  if (TAB === "tools") { document.querySelectorAll("#main input, #main select").forEach((el) => (el.oninput = el.onchange = calc)); const c = LS.get("si_cap"); if (c) $("#t_cap").value = c; $("#t_cap").addEventListener("change", (e) => LS.set("si_cap", e.target.value)); calc(); }
+  requestAnimationFrame(paintCharts);
+}
+window.addEventListener("resize", () => D && requestAnimationFrame(paintCharts));
 
 async function load(pw) {
   const r = await fetch("data.enc?t=" + Date.now(), { cache: "no-store" });
-  if (!r.ok) throw new Error("Data belum tersedia (jalankan pembaruan pertama dulu).");
-  const d = await decrypt(await r.json(), pw);
-  $("#lock").hidden = true; $("#app").hidden = false; render(d);
+  if (!r.ok) throw new Error("Data belum tersedia (tunggu pembaruan pertama).");
+  D = await decrypt(await r.json(), pw);
+  $("#lock").hidden = true; $("#appwrap").hidden = false; render();
 }
-
 async function open_(pw, remember) {
   try {
-    await load(pw);
-    sessionStorage.setItem("si_pw", pw);
+    await load(pw); PW = pw;
+    try { sessionStorage.setItem("si_pw", pw); } catch {}
     if (remember) LS.set("si_pw", pw);
-    setInterval(() => load(pw).catch(() => {}), 5 * 60 * 1000);
+    setInterval(() => { if ($("#sheet").hidden) load(pw).catch(() => {}); }, 5 * 60 * 1000);
   } catch (e) {
     $("#err").textContent = e.name === "OperationError" ? "Kata sandi salah." : (e.message || "Gagal membuka data.");
     LS.del("si_pw");
   }
 }
-
 $("#f").onsubmit = (e) => { e.preventDefault(); $("#err").textContent = "Membuka…"; open_($("#pw").value, $("#rem").checked); };
-const saved = sessionStorage.getItem("si_pw") || LS.get("si_pw");
+$("#out").onclick = () => { LS.del("si_pw"); try { sessionStorage.removeItem("si_pw"); } catch {} location.reload(); };
+$("#reload").onclick = () => PW && load(PW).catch((e) => ($("#upd").textContent = e.message));
+let saved = null; try { saved = sessionStorage.getItem("si_pw"); } catch {}
+saved = saved || LS.get("si_pw");
 if (saved) open_(saved, false);
 </script>
 </body>

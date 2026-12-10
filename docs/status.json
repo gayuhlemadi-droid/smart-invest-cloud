@@ -1,52 +1,52 @@
 {
- "generated_at": "2026-12-10T07:02:29+07:00",
+ "generated_at": "2026-12-10T07:13:11+07:00",
  "dash_password_set": true,
  "telegram_set": true,
  "errors": [],
  "steps": {
   "probe": {
    "ok": true,
-   "sec": 2.5
+   "sec": 3.3
   },
   "alerts": {
    "ok": true,
-   "sec": 0.8
+   "sec": 0.7
   },
   "rec:crypto:BTC": {
    "ok": true,
-   "sec": 1.1
+   "sec": 1.2
   },
   "rec:crypto:ETH": {
    "ok": true,
-   "sec": 1.5
+   "sec": 1.7
   },
   "rec:crypto:SOL": {
    "ok": true,
-   "sec": 2.3
+   "sec": 2.6
   },
   "rec:idx:BBCA": {
    "ok": true,
-   "sec": 0.3
+   "sec": 0.2
   },
   "rec:idx:BBRI": {
    "ok": true,
-   "sec": 0.3
+   "sec": 0.2
   },
   "dashboard": {
    "ok": true,
-   "sec": 0.2
+   "sec": 0.4
   },
   "screener:crypto": {
    "ok": true,
-   "sec": 1.5
+   "sec": 1.2
   },
   "screener:idx": {
    "ok": true,
-   "sec": 2.7
+   "sec": 1.8
   },
   "screener:us": {
    "ok": true,
-   "sec": 2.6
+   "sec": 2.0
   }
  },
  "sources": {
@@ -83,6 +83,7 @@
   "fired": 0,
   "errors": 0
  },
+ "series": 97,
  "new_events": 0,
- "duration_sec": 16.9
+ "duration_sec": 17.2
 }

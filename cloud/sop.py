@@ -14,6 +14,7 @@ Hasil: Tier 1 (Prime setup) · Tier 2 (On watch) · Tier 3 (Radar/skip). Bukan p
 from __future__ import annotations
 
 import logging
+import re
 import time
 
 import pandas as pd
@@ -26,6 +27,7 @@ STABLE = {"USDT", "USDC", "DAI", "FDUSD", "TUSD", "USDE", "USDD", "PYUSD", "BUSD
 MAJOR = ("binance", "bybit", "okx", "bitget", "gate", "hyperliquid", "mexc", "bingx", "kucoin", "htx", "huobi", "deribit",
          "bitmex", "kraken", "coinbase", "bitfinex", "crypto.com", "whitebit", "bitmart", "phemex", "dydx")
 FUND_PREF = ("binance", "bybit", "okx", "bitget")
+SYM_OK = re.compile(r"^(?!.*USDT?$)[A-Z0-9]{2,12}$")  # buang kontrak non-kripto/aneh (mis. XYZ:NVDA, KXBTUSDT)
 DEFAULT = {"universe": 30, "min_volume_usd": 10_000_000, "rr_min": 2.0, "risk_pct": 1.0, "modal_usd": None}
 
 
@@ -61,7 +63,7 @@ def futures_universe(get_json, headers) -> tuple[list[dict], str]:
         if r.get("contract_type") != "perpetual":
             continue
         base, sym, mkt = (r.get("index_id") or "").upper(), (r.get("symbol") or "").upper(), (r.get("market") or "").lower()
-        if not base or base in STABLE or "USD" not in sym or not any(k in mkt for k in MAJOR):
+        if not base or base in STABLE or "USD" not in sym or not any(k in mkt for k in MAJOR) or not SYM_OK.match(base):
             continue
         vol, oi, fr, ch, px = (_f(r.get(k)) for k in ("volume_24h", "open_interest", "funding_rate", "price_percentage_change_24h", "price"))
         if not px or px <= 0:
@@ -108,7 +110,7 @@ def okx_universe(get_json) -> tuple[list[dict], str]:
             continue
         base = inst.split("-")[0]
         last, op, vc = _f(x.get("last")), _f(x.get("open24h")), _f(x.get("volCcy24h"))
-        if not last or base in STABLE:
+        if not last or base in STABLE or not SYM_OK.match(base):
             continue
         out.append({"symbol": base, "price": last, "chg24": pct(last, op), "vol24": (vc or 0) * last, "oi": oim.get(inst) or 0,
                     "funding": None, "funding_src": None, "n_ex": 1})
@@ -522,24 +524,34 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
     from app.data.http import get_json
 
     cfg = {**DEFAULT, **(cfg_in or {})}
-    uni, src, note = [], "", None
+    # Daftar koin = semua perpetual USDT OKX (luas & stabil); data CoinGecko (agregat lintas bursa) dipakai bila tersedia.
+    cg, note = {}, None
     for attempt in (1, 2):  # API gratis CoinGecko sering 429 karena langkah lain juga memanggilnya → tunggu lalu ulangi sekali
         try:
-            uni, src = futures_universe(get_json, _headers())
-            if len(uni) < 10:
-                raise ValueError("data derivatif CoinGecko terlalu sedikit")
-            note = None
+            cg = {u["symbol"]: u for u in futures_universe(get_json, _headers())[0]}
             break
         except Exception as e:  # noqa: BLE001
             note = f"CoinGecko: {str(e)[:120]}"
             log.warning("CoinGecko derivatives gagal (percobaan %d: %s)", attempt, e)
-            uni = []
             if attempt == 1:
                 time.sleep(25)
-    if not uni:
+    try:
         uni, src = okx_universe(get_json)
-        if note:
-            src += f" · {note}"
+    except Exception as e:  # noqa: BLE001
+        log.warning("OKX tickers gagal (%s)", e)
+        uni, src = [], ""
+    if uni:
+        for u in uni:
+            c = cg.get(u["symbol"])
+            if c and c["vol24"] >= u["vol24"]:
+                u.update({"vol24": c["vol24"], "oi": c["oi"] or u["oi"], "funding": c["funding"], "funding_src": c["funding_src"], "n_ex": c["n_ex"],
+                          "oi_tag": "cg" if c["oi"] else "okx"})
+        uni.sort(key=lambda x: -x["vol24"])
+        src = "OKX + CoinGecko Derivatives (volume/OI/funding agregat lintas bursa bila tersedia)" if cg else src
+    else:
+        uni, src = list(cg.values()), "CoinGecko Derivatives (agregat bursa utama)"
+    if note and not cg:
+        src += f" · {note}"
     if not uni:
         raise RuntimeError("universe futures kosong")
     by = {u["symbol"]: u for u in uni}
@@ -556,26 +568,30 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
         pass
     # snapshot OI agregat per jam (disimpan di state) → perubahan 4j/24j lintas bursa setelah data cukup
     hour = int(time.time() // 3600)
-    snaps = state.get("sop_oi") or {}
+    snaps = state.get("sop_oi2") or {}  # {koin: {jam: [oi, sumber]}} — hanya dibandingkan bila sumbernya sama
     for s in pick:
+        tag = by[s].get("oi_tag") or ("cg" if by[s]["n_ex"] > 1 else "okx")
+        by[s]["oi_tag"] = tag
         h = {int(k): v for k, v in (snaps.get(s) or {}).items() if int(k) >= hour - 30}
-        h.setdefault(hour, by[s]["oi"])
+        if by[s]["oi"] and (hour not in h or h[hour][1] != tag):
+            h[hour] = [by[s]["oi"], tag]
         snaps[s] = {str(k): v for k, v in h.items()}
-    state["sop_oi"] = {s: snaps[s] for s in pick}
+    state["sop_oi2"] = {s: snaps[s] for s in pick}
+    state.pop("sop_oi", None)
 
     def own(s, back):
         h = snaps.get(s) or {}
         for d in (back, back - 1, back + 1):
             v = h.get(str(hour - d))
-            if v:
-                return pct(by[s]["oi"], v)
+            if v and v[1] == by[s]["oi_tag"] and v[0]:
+                return pct(by[s]["oi"], v[0])
         return None
 
     rows, errors = [], []
     for s in pick:
         u = by[s]
         o24, o4 = own(s, 24), own(s, 4)
-        oi = {"c4": o4, "c24": o24, "src": "agregat lintas bursa (snapshot per jam)"} if o24 is not None else None
+        oi = {"c4": o4, "c24": o24, "src": ("agregat lintas bursa" if by[s]["oi_tag"] == "cg" else "OKX") + " (snapshot per jam)"} if o24 is not None else None
         if oi is None:
             oi = okx_oi(get_json, s)
             time.sleep(0.45)  # batas OKX rubik 5 permintaan / 2 detik

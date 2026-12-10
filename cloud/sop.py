@@ -522,13 +522,24 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
     from app.data.http import get_json
 
     cfg = {**DEFAULT, **(cfg_in or {})}
-    try:
-        uni, src = futures_universe(get_json, _headers())
-        if len(uni) < 10:
-            raise ValueError("data derivatif CoinGecko terlalu sedikit")
-    except Exception as e:  # noqa: BLE001
-        log.warning("CoinGecko derivatives gagal (%s); pakai OKX", e)
+    uni, src, note = [], "", None
+    for attempt in (1, 2):  # API gratis CoinGecko sering 429 karena langkah lain juga memanggilnya → tunggu lalu ulangi sekali
+        try:
+            uni, src = futures_universe(get_json, _headers())
+            if len(uni) < 10:
+                raise ValueError("data derivatif CoinGecko terlalu sedikit")
+            note = None
+            break
+        except Exception as e:  # noqa: BLE001
+            note = f"CoinGecko: {str(e)[:120]}"
+            log.warning("CoinGecko derivatives gagal (percobaan %d: %s)", attempt, e)
+            uni = []
+            if attempt == 1:
+                time.sleep(25)
+    if not uni:
         uni, src = okx_universe(get_json)
+        if note:
+            src += f" · {note}"
     if not uni:
         raise RuntimeError("universe futures kosong")
     by = {u["symbol"]: u for u in uni}
@@ -596,7 +607,7 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
                 charts[f"sop:{s}"] = ch
     rows.sort(key=lambda r: (r["tier"], not r["ready"], -(r["vol24"] or 0)))
     btc = by.get("BTC")
-    return {"generated_at": now.isoformat(timespec="minutes"), "source": src, "config": cfg, "rows": rows,
+    return {"generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
             "counts": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
             "btc": {"funding": btc["funding"], "chg24": btc["chg24"], "vol24": btc["vol24"], "oi": btc["oi"]} if btc else None,
             "errors": errors[:20]}

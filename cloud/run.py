@@ -158,7 +158,7 @@ def weekly(df):
 
 GOLD = {"XAU": ("us", "GC=F")}
 GOLD_NAME = "Emas XAU/USD (kontrak berjangka COMEX, Yahoo GC=F)"
-TF_NAME = {"1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan"}
+TF_NAME = {"15m": "15 menit", "30m": "30 menit", "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan"}
 MK_NAME = {"crypto": "kripto", "idx": "IDX", "us": "AS", "gold": "emas"}
 
 
@@ -282,7 +282,7 @@ def main() -> int:
     out["rules"] = rules
 
     # Grafik OHLC + sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) untuk SEMUA pasar.
-    #  - Watchlist (termasuk emas): 1 jam, 4 jam, harian, mingguan (data asli per timeframe).
+    #  - Watchlist (termasuk emas): 15 menit, 30 menit, 1 jam, 4 jam, harian, mingguan (data asli per timeframe).
     #  - Aset screener lain: harian + mingguan (dibentuk dari candle harian); kripto juga 4 jam.
     from app.data import router as data_router
 
@@ -292,7 +292,7 @@ def main() -> int:
     want |= {(m, s) for m in ("crypto", "idx", "us") for s in watch.get(m, [])}
     want |= {(m, r["symbol"]) for m, rows in scan.items() for r in rows}
     spark, charts, es = {}, {}, {}
-    BARS = {"1h": 240, "4h": 180, "1w": 156}
+    BARS = {"15m": 192, "30m": 192, "1h": 240, "4h": 180, "1w": 156}
 
     def fetch(key, m, s, tf):
         src_m, src_s = extra.get(key, (m, s))
@@ -309,7 +309,7 @@ def main() -> int:
             charts[key] = {"1d": ohlc(d1, 365 if m == "crypto" else 260)}
             sig = {"1d": es_signal(d1)}
             full = key in watch_keys
-            tfs = ("1h", "4h", "1w") if full else (("4h",) if m == "crypto" else ())
+            tfs = ("15m", "30m", "1h", "4h", "1w") if full else (("4h",) if m == "crypto" else ())
             for tf in tfs:
                 try:
                     dx = fetch(key, m, s, tf)
@@ -349,10 +349,23 @@ def main() -> int:
                 label = "Emas (XAU)" if m == "gold" else f"{s} ({MK_NAME[m]})"
                 msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} {TF_NAME[tf]}: Kalimasada (EMA13/21 + Stoch 5,3,3) → "
                        f"{cur['signal']} ({why}; %K {cur['k']}, harga {cur['close']:g}). Bukan perintah transaksi.")
-                sent = al.send_telegram("🔔 Smart Invest\n" + msg)[0] if tg else False
-                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "kalimasada", "message": msg, "telegram": bool(sent)})
+                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "kalimasada", "message": msg, "telegram": False,
+                                  "short": f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} · {TF_NAME[tf]} → {cur['signal']} ({why}; harga {cur['close']:g})"})
             es_prev[k] = cur["signal"]
     state["es_last"] = es_prev
+    # Semua perubahan sinyal dalam satu pembaruan dikirim sebagai SATU pesan Telegram (tidak membanjiri HP).
+    if es_events and tg:
+        lines = [e["short"] for e in es_events]
+        shown = lines[:30]
+        text = "🔔 Smart Invest · Kalimasada (EMA13/21 + Stoch 5,3,3)\n\n" + "\n".join(shown)
+        if len(lines) > len(shown):
+            text += f"\n\n…dan {len(lines) - len(shown)} sinyal lain (lihat dashboard)."
+        text += "\n\nBukan perintah transaksi."
+        sent = bool(al.send_telegram(text[:4000])[0])
+        for e in es_events:
+            e["telegram"] = sent
+    for e in es_events:
+        e.pop("short", None)
 
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:

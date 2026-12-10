@@ -4,7 +4,7 @@ from ..config import settings
 from . import binance, coingecko, demo, yahoo
 from .base import MARKETS, TIMEFRAMES, DataUnavailable, OHLCV
 
-TTL = {"15m": 60, "1h": 120, "4h": 300, "1d": 900, "1w": 1800}
+TTL = {"15m": 60, "30m": 90, "1h": 120, "4h": 300, "1d": 900, "1w": 1800}
 
 
 def get_ohlcv(market: str, symbol: str, timeframe: str) -> OHLCV:

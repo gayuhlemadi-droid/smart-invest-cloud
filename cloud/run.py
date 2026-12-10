@@ -6,6 +6,7 @@ Memakai mesin analisis yang sama dengan aplikasi Smart Invest di laptop, lalu:
   3. mengirim ringkasan harian sekali sehari setelah 07:30 WIB,
   4. menghitung sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) semua pasar & emas, 1 jam–mingguan,
      + alert saat sinyal watchlist berubah menjadi BELI/JUAL,
+  4b. Screening SOP futures (cloud/sop.py): Tier 1/2/3, rencana entry/SL/TP, trigger 1 jam + alert Telegram,
   5. menulis data dashboard & grafik TERENKRIPSI (AES-256-GCM, kunci dari DASH_PASSWORD) ke out/,
      yang diterbitkan workflow ke branch "site" (GitHub Pages) bersama status alert (state.enc).
 
@@ -367,6 +368,28 @@ def main() -> int:
     for e in es_events:
         e.pop("short", None)
 
+    # 6) Screening SOP futures (volume → funding → OI → struktur → trigger → rencana & ukuran posisi), lihat cloud/sop.py
+    import sop
+
+    send_sop_daily = (now.hour, now.minute) >= DAILY_AT and state.get("last_sop_daily") != today
+    sres = step("sop", lambda: sop.run(watch.get("sop") or {}, watch.get("crypto", []), state, now, es, ohlc, charts))
+    sop_events = []
+    if sres:
+        out["sop"] = sres
+        status["sop"] = {"coins": len(sres["rows"]), "tiers": sres["counts"], "source": sres["source"], "errors": len(sres["errors"])}
+        evs, sop_daily = sop.events(sres, state, now, send_sop_daily)
+        if sop_daily:
+            state["last_sop_daily"] = today
+            if tg:
+                al.send_telegram(sop_daily[:4000])
+        sent = False
+        if evs and tg:
+            text = "🧭 Smart Invest · Screening SOP\n\n" + "\n\n".join(e["short"] for e in evs[:15])
+            if len(evs) > 15:
+                text += f"\n\n…dan {len(evs) - 15} lainnya (lihat dashboard)."
+            sent = bool(al.send_telegram((text + "\n\nBukan perintah transaksi.")[:4000])[0])
+        sop_events = [{"time": now.isoformat(timespec="minutes"), "kind": e["kind"], "message": e["short"], "telegram": sent} for e in evs]
+
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
         new_events = [{"time": e.created_at.astimezone(WIB).isoformat(timespec="minutes"), "kind": e.kind, "message": e.message,
@@ -375,7 +398,7 @@ def main() -> int:
         last_recs = {}
         for rr in db.scalars(select(RecommendationRecord).order_by(RecommendationRecord.id)):
             last_recs[f"{rr.market}:{rr.symbol}"] = {"rec": rr.recommendation, "score": rr.score}
-    new_events = es_events + new_events
+    new_events = sop_events + es_events + new_events
     events = (new_events + (state.get("events") or []))[:60]
     out["events"] = events
     status["new_events"] = len(new_events)

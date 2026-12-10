@@ -4,8 +4,9 @@ Memakai mesin analisis yang sama dengan aplikasi Smart Invest di laptop, lalu:
   1. memeriksa aturan alert (cloud/rules.json) dan mengirim ke Telegram HANYA saat kondisi baru terpenuhi,
   2. menghitung rekomendasi untuk watchlist (cloud/watchlist.json) + alert bila rekomendasi berubah,
   3. mengirim ringkasan harian sekali sehari setelah 07:30 WIB,
-  4. menulis data dashboard TERENKRIPSI ke docs/data.enc (AES-256-GCM, kunci dari DASH_PASSWORD),
-  5. menyimpan status alert antar-jalan di state/state.enc (juga terenkripsi).
+  4. menghitung sinyal EMA 13/21 + Stochastic 5,3,3 (kripto, 4 jam & harian) + alert saat berubah BELI/JUAL,
+  5. menulis data dashboard & grafik TERENKRIPSI (AES-256-GCM, kunci dari DASH_PASSWORD) ke out/,
+     yang diterbitkan workflow ke branch "site" (GitHub Pages) bersama status alert (state.enc).
 
 Secret (GitHub → Settings → Secrets and variables → Actions):
   DASH_PASSWORD        kata sandi dashboard & kunci enkripsi data (wajib)
@@ -13,7 +14,7 @@ Secret (GitHub → Settings → Secrets and variables → Actions):
   TELEGRAM_CHAT_ID     chat ID Telegram (opsional, untuk alert)
   COINMARKETCAP_API_KEY, COINGECKO_API_KEY, FINNHUB_API_KEY, ETHERSCAN_API_KEY (opsional)
 
-docs/status.json TIDAK terenkripsi dan sengaja hanya berisi info teknis (waktu, jumlah, status sumber data).
+status.json TIDAK terenkripsi dan sengaja hanya berisi info teknis (waktu, jumlah, status sumber data).
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "out"  # diterbitkan workflow ke branch "site" (satu commit, tanpa riwayat agar repo tetap kecil)
 WORK = Path(os.getenv("RUNNER_TEMP", "/tmp")) / "si-cloud"
 shutil.rmtree(WORK, ignore_errors=True)
 (WORK / "data").mkdir(parents=True)
@@ -78,7 +80,9 @@ def decrypt(env: dict, pw: str):
 
 
 def load_state(pw: str) -> dict:
-    p = ROOT / "state" / "state.enc"
+    p = OUT / "state.enc"
+    if not p.exists():
+        p = ROOT / "state" / "state.enc"  # cadangan: lokasi lama
     if not (pw and p.exists()):
         return {}
     try:
@@ -90,6 +94,56 @@ def load_state(pw: str) -> dict:
 
 def rkey(r: dict) -> str:
     return f"{r['market']}:{r['symbol']}:{r['kind']}:{r.get('timeframe', '1d')}"
+
+
+# ---------- sinyal EMA 13/21 + Stochastic 5,3,3 (aturan baku, dapat disesuaikan) ----------
+def es_signal(df) -> dict | None:
+    """Hanya memakai candle yang sudah tutup. Aturan:
+    - Tren: EMA13 > EMA21 = naik, sebaliknya turun.
+    - Stochastic (5,3,3): %K = SMA3 dari %K mentah 5 periode, %D = SMA3 dari %K. <20 jenuh jual, >80 jenuh beli.
+    - Pemicu beli: %K memotong ke atas %D dalam 2 candle terakhir dan %K sempat < 20 (3 candle terakhir).
+    - Pemicu jual: %K memotong ke bawah %D dalam 2 candle terakhir dan %K sempat > 80.
+    - BELI  = tren naik + (pemicu beli ATAU EMA baru golden cross ≤3 candle dan %K < 80)
+    - JUAL  = tren turun + (pemicu jual ATAU EMA baru death cross ≤3 candle dan %K > 20)
+    - WASPADA = tren naik tapi %K > 80;  PANTAU = tren turun tapi %K < 20;  TAHAN / HINDARI = sisanya."""
+    if df is None or len(df) < 30:
+        return None
+    c, h, lo = df["close"], df["high"], df["low"]
+    e13, e21 = c.ewm(span=13, adjust=False).mean(), c.ewm(span=21, adjust=False).mean()
+    lo5, hi5 = lo.rolling(5).min(), h.rolling(5).max()
+    k = (100 * (c - lo5) / (hi5 - lo5).where(hi5 > lo5)).rolling(3).mean()
+    d = k.rolling(3).mean()
+    up = (e13 > e21).tolist()
+    K, Dv = k.tolist(), d.tolist()
+    if any(v != v for v in K[-4:] + Dv[-4:]):  # NaN
+        return None
+    n = len(up)
+    ema_up = any(up[i] and not up[i - 1] for i in range(n - 3, n))
+    ema_dn = any((not up[i]) and up[i - 1] for i in range(n - 3, n))
+    kx_up = any(K[i] > Dv[i] and K[i - 1] <= Dv[i - 1] for i in range(n - 2, n))
+    kx_dn = any(K[i] < Dv[i] and K[i - 1] >= Dv[i - 1] for i in range(n - 2, n))
+    buy_t, sell_t = kx_up and min(K[-3:]) < 20, kx_dn and max(K[-3:]) > 80
+    trend_up, kk = up[-1], K[-1]
+    if trend_up and (buy_t or (ema_up and kk < 80)):
+        sig = "BELI"
+    elif (not trend_up) and (sell_t or (ema_dn and kk > 20)):
+        sig = "JUAL"
+    elif trend_up and kk > 80:
+        sig = "WASPADA"
+    elif (not trend_up) and kk < 20:
+        sig = "PANTAU"
+    else:
+        sig = "TAHAN" if trend_up else "HINDARI"
+    return {"signal": sig, "trend": "naik" if trend_up else "turun", "ema13": float(e13.iloc[-1]), "ema21": float(e21.iloc[-1]),
+            "gap_pct": float((e13.iloc[-1] / e21.iloc[-1] - 1) * 100), "k": round(kk, 1), "d": round(Dv[-1], 1),
+            "buy_trigger": bool(buy_t), "sell_trigger": bool(sell_t), "ema_cross_up": bool(ema_up), "ema_cross_down": bool(ema_dn),
+            "bar_time": df.index[-1].isoformat(), "close": float(c.iloc[-1])}
+
+
+def ohlc(df, n: int) -> dict:
+    d = df.tail(n)
+    r = lambda col: [float(f"{v:.6g}") for v in d[col]]  # noqa: E731  (6 angka penting cukup untuk grafik)
+    return {"t": [int(x.timestamp()) for x in d.index], "o": r("open"), "h": r("high"), "l": r("low"), "c": r("close")}
 
 
 # ---------- pemeriksaan sumber data (untuk status.json) ----------
@@ -210,22 +264,57 @@ def main() -> int:
     out["screener"] = scan
     out["rules"] = rules
 
-    # Riwayat harga penutupan (±120 hari) untuk grafik di dashboard — memakai cache data yang sama
+    # Grafik OHLC (1D ±1 tahun; kripto juga 4 jam ±30 hari) + sinyal EMA 13/21 + Stochastic 5,3,3 (kripto)
     from app.data import router as data_router
 
     want = {("crypto", "BTC"), ("crypto", "ETH"), ("idx", "IHSG"), ("us", "SPX")}
     want |= {(m, s) for m, syms in watch.items() for s in syms}
     want |= {(m, r["symbol"]) for m, rows in scan.items() for r in rows}
-    series = {}
-    for m, s in sorted(want):
-        try:
-            df = data_router.get_ohlcv(m, s, "1d").df.tail(120)
-            series[f"{m}:{s}"] = {"t": [int(x.timestamp()) // 86400 for x in df.index],
-                                  "c": [round(float(v), 8) for v in df["close"]]}
-        except Exception:  # noqa: BLE001
-            continue
-    out["series"] = series
-    status["series"] = len(series)
+    spark, charts, es = {}, {}, {}
+
+    def load_charts():
+        for m, s in sorted(want):
+            key = f"{m}:{s}"
+            try:
+                d1 = data_router.get_ohlcv(m, s, "1d").df
+            except Exception:  # noqa: BLE001
+                continue
+            spark[key] = {"c": [float(f"{v:.6g}") for v in d1["close"].tail(60)]}
+            charts[key] = {"1d": ohlc(d1, 365 if m == "crypto" else 260)}
+            if m == "crypto":
+                sig = {"1d": es_signal(d1)}
+                try:
+                    d4 = data_router.get_ohlcv(m, s, "4h").df
+                    charts[key]["4h"] = ohlc(d4, 180)
+                    sig["4h"] = es_signal(d4)
+                except Exception:  # noqa: BLE001
+                    sig["4h"] = None
+                es[key] = sig
+
+    step("charts", load_charts)
+    out["series"] = spark
+    out["es"] = es
+    status["series"] = len(charts)
+
+    # Alert Telegram saat sinyal EMA+Stoch watchlist kripto BERUBAH menjadi BELI atau JUAL
+    es_prev = state.get("es_last") or {}
+    es_events = []
+    for s in watch.get("crypto", []):
+        for tf in ("4h", "1d"):
+            cur = (es.get(f"crypto:{s}") or {}).get(tf)
+            if not cur:
+                continue
+            k = f"{s}:{tf}"
+            if es_prev.get(k) and es_prev[k] != cur["signal"] and cur["signal"] in ("BELI", "JUAL"):
+                why = ("Stochastic berbalik naik dari jenuh jual" if cur["buy_trigger"] else "EMA13 baru memotong ke atas EMA21") \
+                    if cur["signal"] == "BELI" else \
+                    ("Stochastic berbalik turun dari jenuh beli" if cur["sell_trigger"] else "EMA13 baru memotong ke bawah EMA21")
+                msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {s} {tf.upper()}: sinyal EMA13/21 + Stoch 5,3,3 → {cur['signal']} "
+                       f"({why}; %K {cur['k']}, harga {cur['close']:g}). Bukan perintah transaksi.")
+                sent = al.send_telegram("🔔 Smart Invest\n" + msg)[0] if tg else False
+                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "ema_stoch", "message": msg, "telegram": bool(sent)})
+            es_prev[k] = cur["signal"]
+    state["es_last"] = es_prev
 
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
@@ -235,6 +324,7 @@ def main() -> int:
         last_recs = {}
         for rr in db.scalars(select(RecommendationRecord).order_by(RecommendationRecord.id)):
             last_recs[f"{rr.market}:{rr.symbol}"] = {"rec": rr.recommendation, "score": rr.score}
+    new_events = es_events + new_events
     events = (new_events + (state.get("events") or []))[:60]
     out["events"] = events
     status["new_events"] = len(new_events)
@@ -245,13 +335,14 @@ def main() -> int:
         state["oi"] = json.loads(oi_file.read_text())
 
     status["duration_sec"] = round(time.time() - t0, 1)
-    (ROOT / "state").mkdir(exist_ok=True)
+    OUT.mkdir(exist_ok=True)
     if pw:
-        (ROOT / "docs" / "data.enc").write_text(json.dumps(encrypt(out, pw)))
-        (ROOT / "state" / "state.enc").write_text(json.dumps(encrypt(state, pw)))
+        (OUT / "data.enc").write_text(json.dumps(encrypt(out, pw)))
+        (OUT / "charts.enc").write_text(json.dumps(encrypt(charts, pw)))
+        (OUT / "state.enc").write_text(json.dumps(encrypt(state, pw)))
     else:
         status["errors"].append("DASH_PASSWORD belum diisi di GitHub Secrets: data dashboard tidak ditulis.")
-    (ROOT / "docs" / "status.json").write_text(json.dumps(status, indent=1, ensure_ascii=False, default=str))
+    (OUT / "status.json").write_text(json.dumps(status, indent=1, ensure_ascii=False, default=str))
     log.info("selesai dalam %.1f dtk; event baru: %d", status["duration_sec"], len(new_events))
     return 0
 

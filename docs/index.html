@@ -47,8 +47,8 @@ h3{margin:22px 2px 10px;font-size:16px;display:flex;align-items:center;gap:6px}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mute);cursor:pointer;font-size:13px}
 .chip.on{color:var(--ink);border-color:var(--acc2);background:#1a1530}
 select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
-.seg{display:inline-flex;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{background:none;border:0;border-radius:8px;padding:5px 11px;color:var(--mute);cursor:pointer;font-size:13px;font-weight:600}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{white-space:nowrap;flex:none;background:none;border:0;border-radius:8px;padding:5px 11px;color:var(--mute);cursor:pointer;font-size:13px;font-weight:600}
 .seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:780px;max-height:93vh;overflow:auto;padding:16px 16px 30px}
@@ -71,6 +71,7 @@ a{color:var(--acc)}
 .es{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
 .es>div{background:var(--panel2);border-radius:10px;padding:9px 10px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.kt{width:100%;border-collapse:collapse;table-layout:fixed}.kt th:first-child{width:21%}.kt th{font-size:11px;color:var(--mute);font-weight:700;text-align:center;padding:4px 2px}.kt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}.kt td:first-child{text-align:left;padding-right:6px}.kt tr{cursor:pointer}.kt .badge{font-size:9.5px;padding:1px 3px;letter-spacing:0}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
 </style>
 </head>
@@ -123,7 +124,10 @@ const badge = (r) => `<span class="badge b-${esc(r)}">${esc(r ?? "–")}</span>`
 const wib = (iso) => { try { return new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " WIB"; } catch { return esc(iso); } };
 const ii = (k) => `<span class="i" data-info="${k}" title="Penjelasan">i</span>`;
 const FLAG = { unusual_volume: "Volume tak biasa", momentum_rising: "Momentum naik", near_breakout: "Dekat breakout", breakout: "Breakout", accumulation: "Akumulasi", reversal_potential: "Potensi berbalik" };
-const MK = { crypto: "Kripto", idx: "Saham IDX", us: "Saham AS" };
+const MK = { crypto: "Kripto", idx: "Saham IDX", us: "Saham AS", gold: "Emas" };
+const TFS = [["1h", "1 jam", "1J"], ["4h", "4 jam", "4J"], ["1d", "Harian", "H"], ["1w", "Mingguan", "M"]];
+const TFN = Object.fromEntries(TFS.map(([k, n]) => [k, n]));
+const lastC = (key) => { const c = D.series?.[key]?.c; return c && c.length ? c[c.length - 1] : null; };
 let D = null, C = null, CLOAD = null, TAB = LS.get("si_tab") || "home", PW = null;
 
 /* ---------- penjelasan (ketuk tombol i) ---------- */
@@ -135,14 +139,14 @@ const INFO = {
   deriv: ["Derivatif BTC", "<b>Funding rate</b>: biaya yang dibayar posisi long ke short (atau sebaliknya) tiap 8 jam. Positif tinggi = terlalu banyak posisi long (rawan dilikuidasi turun). Negatif = dominan short.<br><b>Open interest (OI)</b>: total nilai kontrak berjangka yang terbuka. Harga naik + OI naik = tren didukung dana baru; harga turun + OI naik = tekanan jual bertambah."],
   score: ["Skor peluang (0–100)", "Gabungan analisis teknikal (tren EMA 20/50/200, RSI, MACD, struktur harga, breakout, volume) dan faktor pendukung (likuiditas, kapitalisasi). <b>85–100</b> Strong Opportunity, <b>70–84</b> Buy Watchlist, <b>50–69</b> Wait/Neutral, <b>30–49</b> Weak, <b>0–29</b> Avoid.<br><br>Skor tinggi bukan jaminan untung; selalu perhatikan stop loss."],
   rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
-  es: ["Sinyal EMA 13/21 + Stochastic 5,3,3", "Perhitungan khusus kripto pada candle 4 jam dan harian (hanya candle yang sudah tutup):<br>• <b>EMA 13 &gt; EMA 21</b> = tren jangka pendek naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br>Ini aturan baku yang umum dipakai trader, bukan aturan Kalimasada pribadi Anda; bisa disesuaikan. Alert Telegram dikirim saat sinyal watchlist kripto berubah menjadi BELI atau JUAL."],
+  es: ["Kalimasada: EMA 13/21 + Stochastic 5,3,3", "Sinyal Kalimasada memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>4 timeframe</b>: 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Aset watchlist dihitung di keempatnya; aset lain di harian & mingguan (kripto juga 4 jam).<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam) untuk waktu masuk. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah penerapan baku; bila rincian aturan Kalimasada Anda berbeda (mis. ambang 20/80), bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 4 jam, harian, atau mingguan."],
   entry: ["Area entry", "Rentang harga yang dinilai wajar untuk mulai membeli menurut analisis teknikal (dekat support/EMA). Membeli jauh di atas area ini memperbesar risiko dan memperburuk risk:reward."],
   sl: ["Stop loss (SL)", "Harga batas rugi. Jika harga menutup di bawah level ini, analisis dianggap gagal dan posisi sebaiknya ditutup untuk melindungi modal. Ukuran posisi dihitung dari jarak entry ke SL."],
   tp: ["Target (TP1/TP2)", "Perkiraan area ambil untung berdasarkan resistance dan kelipatan risiko. Banyak trader mengambil sebagian keuntungan di TP1 lalu memindahkan stop loss ke harga beli (impas)."],
   rr: ["Risk : Reward", "Perbandingan potensi rugi (entry ke SL) dengan potensi untung (entry ke TP1). 1 : 2 berarti potensi untung 2× potensi rugi. Umumnya cari minimal 1 : 1,5."],
   conf: ["Keyakinan", "Seberapa lengkap data dan seberapa jelas sinyalnya (0–100%). Rendah bila data kurang lengkap atau skor dekat 50 (sinyal tidak tegas)."],
   trend: ["Tren", "Arah harga berdasarkan susunan EMA 20/50/200 dan struktur higher-high/higher-low. <b>Naik</b>: harga di atas EMA dan EMA tersusun bullish. <b>Turun</b>: sebaliknya. <b>Tidak jelas</b>: campuran / sideways."],
-  chart: ["Membaca grafik", "Candle hijau = harga tutup lebih tinggi dari buka; merah = sebaliknya. Garis <b style='color:#38bdf8'>EMA 13</b> dan <b style='color:#f59e0b'>EMA 21</b> menunjukkan tren jangka pendek. Panel bawah = Stochastic 5,3,3 (%K putih, %D ungu) dengan batas 20/80. Segitiga ▲ hijau = pemicu beli, ▼ merah = pemicu jual menurut aturan EMA + Stochastic. Garis putus-putus = area entry, SL, dan TP1 (hanya pada timeframe harian)."],
+  chart: ["Membaca grafik", "Candle hijau = harga tutup lebih tinggi dari buka; merah = sebaliknya. Garis <b style='color:#38bdf8'>EMA 13</b> dan <b style='color:#f59e0b'>EMA 21</b> menunjukkan tren jangka pendek. Panel bawah = Stochastic 5,3,3 (%K putih, %D ungu) dengan batas 20/80. Segitiga ▲ hijau = pemicu beli, ▼ merah = pemicu jual menurut aturan Kalimasada. Garis putus-putus = area entry, SL, dan TP1 (hanya pada timeframe harian). Pilih timeframe di atas grafik: 1 jam, 4 jam, harian (1B/3B/6B/1T), atau mingguan."],
   flags: ["Sinyal tambahan", "<b>Breakout</b>: harga menembus titik tertinggi 20 candle dengan volume. <b>Dekat breakout</b>: < 2% di bawah titik tertinggi. <b>Volume tak biasa</b>: volume > 2× rata-rata. <b>Momentum naik</b>: RSI/MACD menguat. <b>Akumulasi</b>: volume naik saat harga sideways. <b>Potensi berbalik</b>: jenuh jual dengan tanda pembalikan."],
   unlock: ["Token unlock", "Jadwal pelepasan token yang sebelumnya terkunci (tim, investor, insentif). Unlock ≥ 1% dari suplai beredar dalam waktu dekat bisa menambah tekanan jual. Sumber: DefiLlama."],
   calc: ["Kalkulator ukuran posisi", "Menghitung berapa banyak yang dibeli agar kerugian bila kena stop loss tetap sesuai batas risiko Anda. Contoh: modal Rp50 juta, risiko 1% = maksimal rugi Rp500 ribu. Jumlah = Rp500 ribu ÷ (entry − stop loss). Untuk saham IDX dibulatkan ke lot (100 lembar)."],
@@ -218,31 +222,39 @@ function regimeCard(title, r) {
   return `<div class="card"><h2>${title} ${ii("regime")}</h2><div class="row"><div><div class="big" style="color:${col(r.score)}">${esc(r.label)}</div><div class="small" style="margin-top:4px">${esc(r.advice || "")}</div></div>
   <div style="text-align:center">${gauge(Math.round(r.score))}</div></div>${comps}</div>`;
 }
-function esBadges(m, s) { const e = esOf(m, s); if (!e) return ""; return `<div class="tiny mute" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center"><span style="white-space:nowrap">EMA+Stoch 4 jam ${badge(e["4h"]?.signal ?? "–")}</span><span style="white-space:nowrap">harian ${badge(e["1d"]?.signal ?? "–")}</span></div>`; }
+function esBadges(m, s) { const e = esOf(m, s); if (!e) return ""; const cells = TFS.filter(([k]) => e[k]).map(([k, , ab]) => `<span style="white-space:nowrap">${ab} ${badge(e[k].signal)}</span>`).join(""); return cells ? `<div class="tiny mute" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center"><span>Kalimasada</span>${cells}</div>` : ""; }
 function marketTile(name, m, s, x) {
   const ser = D.series?.[`${m}:${s}`];
   return `<div class="card tile" data-open="${m}:${s}"><div class="row"><span class="small mute">${name}</span>${x ? badge(x.recommendation) : ""}</div>
-  <div class="val mono">${x ? px(x.price) : "–"}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
-  <canvas data-s="${m}:${s}" data-h="44"></canvas>${m === "crypto" ? esBadges(m, s) : ""}</div>`;
+  <div class="val mono">${px(x?.price ?? lastC(`${m}:${s}`))}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
+  <canvas data-s="${m}:${s}" data-h="44"></canvas>${esBadges(m, s)}</div>`;
 }
 function assetItem(r, m) {
   return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
   <div class="small"><span class="mono">${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
-  <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>${m === "crypto" ? esBadges(m, r.symbol) : ""}</div>
+  <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>${esBadges(m, r.symbol)}</div>
   <div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}<canvas data-s="${m}:${esc(r.symbol)}" data-h="30" style="width:90px;margin-top:4px"></canvas></div></div>`;
 }
 
 /* ---------- halaman ---------- */
+function kalimasadaTable() {
+  const keys = (D.watch_keys || []).filter((k) => D.es?.[k]); if (!keys.length) return "";
+  const th = TFS.map(([, n, ab]) => `<th title="${n}">${ab}</th>`).join("");
+  const rows = keys.map((k) => { const [m, s] = k.split(":"), e = D.es[k]; return `<tr data-open="${esc(k)}"><td><b>${esc(m === "gold" ? "Emas" : s)}</b><div class="tiny mute">${{ crypto: "Kripto", idx: "IDX", us: "AS", gold: "XAU" }[m] || ""}</div></td>${TFS.map(([tf]) => `<td>${e[tf] ? badge(e[tf].signal) : '<span class="mute">–</span>'}</td>`).join("")}</tr>`; }).join("");
+  return `<div class="card" style="margin-top:12px"><h2>Kalimasada · watchlist ${ii("es")}</h2><div style="overflow-x:auto"><table class="kt"><thead><tr><th></th>${th}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="tiny mute" style="margin:8px 0 0">1J = 1 jam · 4J = 4 jam · H = harian · M = mingguan. Ketuk baris untuk grafik & penjelasan.</p></div>`;
+}
 function home() {
   const s = D.sentiment || {}, t = D.trends || {}, fg = s.fear_greed || s.cmc_fear_greed;
   const notes = (D.regime?.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
   const wl = (D.watchlist || []).map((r) => `<div class="item" data-open="${esc(r.asset?.market)}:${esc(r.asset?.symbol)}"><div><span class="sym">${esc(r.asset?.symbol)}</span> <span class="small mute">${MK[r.asset?.market] || ""}</span>
-    <div class="small"><span class="mono">${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div>${r.asset?.market === "crypto" ? esBadges("crypto", r.asset.symbol) : ""}</div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
+    <div class="small"><span class="mono">${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div>${esBadges(r.asset?.market, r.asset?.symbol)}</div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
   const top = allAssets().sort((a, b) => b.score - a.score).slice(0, 5).map((r) => assetItem(r, r.market)).join("");
   const unl = (D.unlocks || []).slice(0, 6).map((u) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(u.symbol)}</b> <span class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</span></span><span class="mono">${nf(u.pct_circulating, 2)}% · ${usd(u.usd)}</span></div>`).join("");
   const daily = D.daily ? (D.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
   return `<div class="grid g2">${regimeCard("Kondisi pasar kripto", D.regime?.crypto)}${regimeCard("Kondisi pasar saham", D.regime?.stocks)}</div>
-  <div class="grid g4" style="margin-top:12px">${marketTile("Bitcoin", "crypto", "BTC", t.btc)}${marketTile("Ethereum", "crypto", "ETH", t.eth)}${marketTile("IHSG", "idx", "IHSG", t.ihsg)}${marketTile("S&P 500", "us", "SPX", t.spx)}</div>
+  <div class="grid g4" style="margin-top:12px">${marketTile("Bitcoin", "crypto", "BTC", t.btc)}${marketTile("Ethereum", "crypto", "ETH", t.eth)}${marketTile("IHSG", "idx", "IHSG", t.ihsg)}${marketTile("S&P 500", "us", "SPX", t.spx)}${D.series?.["gold:XAU"] ? marketTile("Emas (XAU/USD)", "gold", "XAU", null) : ""}</div>
+  ${kalimasadaTable()}
   <div class="grid g4" style="margin-top:12px">
     <div class="card" style="text-align:center"><h2 style="justify-content:center">Fear & Greed ${ii("fng")}</h2>${gauge(fg?.value, fg?.label)}</div>
     <div class="card" style="text-align:center"><h2 style="justify-content:center">Altcoin Season ${ii("alt")}</h2>${gauge(s.altseason?.value, s.altseason?.label || "belum tersedia")}</div>
@@ -255,7 +267,7 @@ function home() {
   <h3>Skor tertinggi semua pasar ${ii("score")}</h3><div class="list">${top || '<div class="empty">Belum ada data.</div>'}</div>
   <h3>Token unlock 30 hari ${ii("unlock")}</h3><div class="card">${unl || '<span class="mute">Tidak ada unlock besar.</span>'}</div>`;
 }
-const F = { q: "", flag: "", sort: "score", estf: "4h" };
+const F = { q: "", flag: "", sort: "score", estf: "1d" };
 const ESORD = { BELI: 0, PANTAU: 1, TAHAN: 2, WASPADA: 3, HINDARI: 4, JUAL: 5 };
 function marketPage(m) {
   let rows = (D.screener?.[m] || []).slice();
@@ -267,14 +279,14 @@ function marketPage(m) {
   rows.sort(F.sort === "chg" ? (a, b) => chg(b) - chg(a) : F.sort === "az" ? (a, b) => a.symbol.localeCompare(b.symbol) : F.sort === "es" ? (a, b) => (ESORD[sigOf(a)] ?? 9) - (ESORD[sigOf(b)] ?? 9) || b.score - a.score : (a, b) => b.score - a.score);
   const chips = [["", "Semua"], ["strong", "Skor ≥70"], ["BUY", "BUY"], ["breakout", "Breakout"], ["near_breakout", "Dekat breakout"], ["unusual_volume", "Volume"], ["accumulation", "Akumulasi"], ["reversal_potential", "Berbalik"]];
   let esBox = "";
-  if (m === "crypto") {
-    const cnt = {}; (D.screener?.crypto || []).forEach((r) => { const s = esOf("crypto", r.symbol)?.[F.estf]?.signal; if (s) cnt[s] = (cnt[s] || 0) + 1; });
-    esBox = `<div class="card" style="margin-bottom:12px"><h2>Sinyal EMA 13/21 + Stochastic 5,3,3 ${ii("es")}</h2>
-    <div class="row" style="flex-wrap:wrap"><div class="seg">${[["4h", "4 jam"], ["1d", "Harian"]].map(([k, n]) => `<button data-estf="${k}" class="${F.estf === k ? "on" : ""}">${n}</button>`).join("")}</div>
+  {
+    const cnt = {}; (D.screener?.[m] || []).forEach((r) => { const s = esOf(m, r.symbol)?.[F.estf]?.signal; if (s) cnt[s] = (cnt[s] || 0) + 1; });
+    esBox = `<div class="card" style="margin-bottom:12px"><h2>Sinyal Kalimasada (EMA 13/21 + Stoch 5,3,3) ${ii("es")}</h2>
+    <div class="row" style="flex-wrap:wrap"><div class="seg">${TFS.map(([k, n]) => `<button data-estf="${k}" class="${F.estf === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <div>${["BELI", "PANTAU", "TAHAN", "WASPADA", "HINDARI", "JUAL"].map((s) => `<button class="chip ${F.flag === "es:" + s ? "on" : ""}" data-flag="es:${s}" style="margin:3px 2px">${s} <b>${cnt[s] || 0}</b></button>`).join("")}</div></div>
-    <p class="tiny mute" style="margin:8px 0 0">Ketuk salah satu status untuk menyaring. Ketuk <b>i</b> untuk aturan lengkapnya.</p></div>`;
+    <p class="tiny mute" style="margin:8px 0 0">Ketuk status untuk menyaring. 1 jam/4 jam hanya untuk aset watchlist${m === "crypto" ? " (4 jam: semua kripto)" : ""}. Ketuk <b>i</b> untuk aturan lengkapnya.</p></div>`;
   }
-  return `${esBox}<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option>${m === "crypto" ? '<option value="es">Urut: sinyal EMA+Stoch</option>' : ""}<option value="az">Urut: A–Z</option></select></div>
+  return `${esBox}<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option><option value="es">Urut: sinyal Kalimasada</option><option value="az">Urut: A–Z</option></select></div>
   <div class="toolbar">${chips.map(([k, n]) => `<button class="chip ${F.flag === k ? "on" : ""}" data-flag="${k}">${n}</button>`).join("")} ${ii("flags")}</div>
   <div class="small mute" style="margin:0 2px 8px">${rows.length} aset · ketuk untuk detail, grafik & penjelasan</div>
   <div class="list">${rows.map((r) => assetItem(r, m)).join("") || '<div class="empty">Tidak ada aset yang cocok.</div>'}</div>`;
@@ -283,7 +295,7 @@ function alertsPage() {
   const ev = (D.events || []).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}${e.telegram ? " · terkirim ke Telegram" : ""}</span>\n${esc(e.message)}</div>`).join("");
   const KIND = { ema_cross: "EMA 13/21 cross", breakout: "Breakout", rsi_extreme: "RSI ekstrem", entry_zone: "Masuk area entry", funding_extreme: "Funding ekstrem", oi_spike: "Lonjakan OI", rec_change: "Rekomendasi berubah", whale_tx: "Transaksi whale" };
   const rules = (D.rules || []).map((r) => `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.symbol === "*" ? "Semua" : r.symbol)}</b> <span class="mute">${MK[r.market] || r.market}</span></span><span>${KIND[r.kind] || esc(r.kind)}</span></div>`).join("");
-  const esw = (Object.keys(D.es || {}).length ? ["BTC", "ETH", "SOL"] : []).map((s) => `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${s}</b> <span class="mute">Kripto</span></span><span>EMA+Stoch berubah ke BELI/JUAL (4J & harian)</span></div>`).join("");
+  const esw = (D.watch_keys || []).map((k) => { const [m, s] = k.split(":"); return `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(m === "gold" ? "Emas" : s)}</b> <span class="mute">${MK[m] || ""}</span></span><span>Kalimasada → BELI/JUAL (${(D.es_alert_tf || []).map((t) => TFS.find((x) => x[0] === t)?.[2] || t).join(", ")})</span></div>`; }).join("");
   return `<div class="grid g2"><div class="card"><h2>Alert terbaru</h2>${ev || '<div class="empty">Belum ada alert. Alert dikirim saat kondisi baru terpenuhi.</div>'}</div>
   <div class="card"><h2>Aturan aktif</h2>${rules}${esw}<p class="small mute">Diperiksa ±tiap 30 menit dan dikirim ke Telegram hanya saat kondisi baru terpenuhi. Untuk menambah/mengubah aturan, minta Claude.</p></div></div>`;
 }
@@ -330,7 +342,9 @@ function explainAsset(m, s, a, rec, score, recom, price, entry, sl, tp1, rr) {
   const parts = [];
   if (score != null) { const cat = score >= 85 ? "Strong Opportunity" : score >= 70 ? "Buy Watchlist" : score >= 50 ? "Wait/Neutral" : score >= 30 ? "Weak" : "Avoid"; parts.push(`<p>Skor <b>${nf(score, 0)}</b> masuk kategori <b>${cat}</b>. Rekomendasi saat ini ${badge(recom)}: ${esc(rec?.decision_reason || (recom === "BUY" ? "syarat beli terpenuhi." : "syarat BUY belum lengkap (butuh skor ≥70, teknikal BUY, dan timeframe besar searah)."))}</p>`); }
   if (entry && entry[1] != null && price != null) { const dist = (price / entry[1] - 1) * 100; parts.push(`<p>Harga sekarang ${px(price)} ${Math.abs(dist) < 0.5 ? "<b>berada di area entry</b>" : dist > 0 ? `<b>${nf(dist, 1)}% di atas</b> area entry (jangan kejar harga)` : `<b>${nf(-dist, 1)}% di bawah</b> area entry`}. Bila membeli, batas rugi di <b class="down">${px(sl)}</b> (${nf(Math.abs((sl / (entry[1]) - 1) * 100), 1)}% dari entry), target pertama <b class="up">${px(tp1)}</b>${rr ? `, risk:reward 1 : ${nf(rr, 2)}` : ""}.</p>`); }
-  const e = esOf(m, s); if (e) parts.push(explainES(e["4h"], "4 jam") + explainES(e["1d"], "Harian"));
+  const e = esOf(m, s); if (e) { parts.push(TFS.filter(([k]) => e[k]).map(([k, n]) => explainES(e[k], n)).join(""));
+    const sigs = TFS.filter(([k]) => e[k]).map(([k]) => e[k].signal), ups = sigs.filter((x) => ["BELI", "TAHAN", "WASPADA"].includes(x)).length;
+    if (sigs.length > 1) parts.push(`<p><b>Kesimpulan multi-timeframe:</b> ${ups === sigs.length ? "semua timeframe menunjukkan tren naik — arah searah, sinyal lebih kuat." : ups === 0 ? "semua timeframe menunjukkan tren turun — sebaiknya tidak membeli dulu." : `tren naik di ${ups} dari ${sigs.length} timeframe — arah belum searah; ikuti timeframe besar (${e["1w"] ? "mingguan" : "harian"}: ${e["1w"]?.signal || e["1d"]?.signal || "–"}) dan pakai timeframe kecil untuk waktu masuk.`}</p>`); }
   return parts.join("");
 }
 let CH = { key: null, tf: "1d", range: 90 };
@@ -338,18 +352,20 @@ async function openDetail(key) {
   const [m, s] = key.split(":"), a = findAsset(m, s), rec = findRec(m, s), t = Object.values(D.trends || {}).find((x) => x && x.symbol === s);
   const ser = D.series?.[key];
   const lv = a?.levels || {}, entry = rec?.entry_area || [lv.entry_low, lv.entry_high], sl = rec?.stop_loss ?? lv.stop_loss, tp1 = rec?.tp1 ?? lv.tp1, tp2 = rec?.tp2 ?? lv.tp2;
-  const rr = rec?.risk_reward ?? lv.risk_reward_tp1, price = rec?.price?.value ?? a?.price ?? t?.price, recom = rec?.recommendation ?? a?.recommendation ?? t?.recommendation;
+  const rr = rec?.risk_reward ?? lv.risk_reward_tp1, price = rec?.price?.value ?? a?.price ?? t?.price ?? lastC(key), recom = rec?.recommendation ?? a?.recommendation ?? t?.recommendation;
   const score = rec?.score ?? a?.score ?? t?.score, reasons = rec ? [rec.decision_reason] : a?.reasons || [], risks = rec?.main_risks || a?.risks || [];
   const e = esOf(m, s);
   CH = { key, tf: CH.key === key ? CH.tf : "1d", range: CH.key === key ? CH.range : 90 };
-  const ranges = (m === "crypto" ? [["4h", 0, "4 jam"]] : []).concat([["1d", 30, "1B"], ["1d", 90, "3B"], ["1d", 180, "6B"], ["1d", 365, "1T"]]);
-  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(s)}</div><div class="small mute">${esc(a?.name && a.name !== s ? a.name : "")} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
-    <div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div></div>
+  const has = (tf) => e && e[tf];
+  const ranges = [["1h", 0, "1 jam"], ["4h", 0, "4 jam"]].filter(([tf]) => has(tf)).concat([["1d", 30, "1B"], ["1d", 90, "3B"], ["1d", 180, "6B"], ["1d", 365, "1T"]], has("1w") ? [["1w", 0, "Mingguan"]] : []);
+  if (CH.tf !== "1d" && !has(CH.tf)) CH.tf = "1d";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
+    ${score != null ? `<div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div>` : ""}</div>
     <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800">${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
-    <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="ranges">${ranges.map(([tf, r, n]) => `<button data-tf="${tf}" data-r="${r}" class="${CH.tf === tf && (tf === "4h" || CH.range === r) ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="ranges">${ranges.map(([tf, r, n]) => `<button data-tf="${tf}" data-r="${r}" class="${CH.tf === tf && (tf !== "1d" || CH.range === r) ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
     <div id="chartwrap" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
     <div class="legend tiny mute"><span><i style="background:#38bdf8"></i>EMA 13</span><span><i style="background:#f59e0b"></i>EMA 21</span><span><i style="background:#e8eef5"></i>%K</span><span><i style="background:#a78bfa"></i>%D</span><span class="up">▲ pemicu beli</span><span class="down">▼ pemicu jual</span></div>
-    ${e ? `<h2 style="margin-top:14px">EMA 13/21 + Stochastic 5,3,3 ${ii("es")}</h2><div class="es">${["4h", "1d"].map((tf) => { const x = e[tf]; return `<div data-info="es"><div class="tiny mute">${tf === "4h" ? "4 jam" : "Harian"}</div>${x ? `${badge(x.signal)}<div class="tiny mono" style="margin-top:4px">EMA13 ${px(x.ema13)} · EMA21 ${px(x.ema21)}<br>%K ${nf(x.k, 0)} · %D ${nf(x.d, 0)}</div>` : '<span class="mute small">–</span>'}</div>`; }).join("")}</div>` : ""}
+    ${e ? `<h2 style="margin-top:14px">Kalimasada · EMA 13/21 + Stoch 5,3,3 ${ii("es")}</h2><div class="es">${TFS.filter(([tf]) => e[tf]).map(([tf, n]) => { const x = e[tf]; return `<div data-info="es"><div class="tiny mute">${n}</div>${badge(x.signal)}<div class="tiny mono" style="margin-top:4px">EMA13 ${px(x.ema13)} · EMA21 ${px(x.ema21)}<br>%K ${nf(x.k, 0)} · %D ${nf(x.d, 0)}</div></div>`; }).join("")}</div>` : ""}
     <div class="explain"><b>Penjelasan</b>${explainAsset(m, s, a, rec, score, recom, price, entry, sl, tp1, rr)}</div>
     <div class="kv"><div data-info="entry">Area entry<b class="mono">${entry[0] != null ? px(entry[0]) + "–" + px(entry[1]) : "–"}</b></div><div data-info="sl">Stop loss<b class="mono down">${px(sl)}</b></div>
     <div data-info="tp">Target 1<b class="mono up">${px(tp1)}</b></div><div data-info="tp">Target 2<b class="mono up">${px(tp2)}</b></div><div data-info="rr">Risk : Reward<b class="mono">${rr ? "1 : " + nf(rr, 2) : "–"}</b></div>
@@ -365,10 +381,10 @@ async function openDetail(key) {
   $("#tocalc").onclick = () => { $("#sheet").hidden = true; go("tools"); $("#t_m").value = m; const r6 = (x) => (x == null ? "" : String(+Number(x).toPrecision(6))); $("#t_e").value = r6(entry[1] ?? price); $("#t_sl").value = r6(sl); $("#t_tp").value = r6(tp1); calc(); };
   const paint = () => {
     const cs = C?.[key]?.[CH.tf], wrap = $("#chartwrap"); if (!wrap) return;
-    if (!cs) { wrap.innerHTML = `<div class="empty small">Grafik ${CH.tf === "4h" ? "4 jam" : "harian"} untuk ${esc(s)} belum tersedia.</div>`; return; }
+    if (!cs) { wrap.innerHTML = `<div class="empty small">Grafik ${(TFN[CH.tf] || CH.tf).toLowerCase()} untuk ${esc(s)} belum tersedia.</div>`; return; }
     wrap.innerHTML = '<canvas id="dchart"></canvas>';
-    const from = CH.tf === "4h" ? 0 : cs.c.length - CH.range;
-    candles($("#dchart"), cs, from, CH.tf === "1d" ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }] : [], CH.tf === "4h");
+    const from = CH.tf === "1d" ? cs.c.length - CH.range : 0;
+    candles($("#dchart"), cs, from, CH.tf === "1d" ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }] : [], CH.tf === "1h" || CH.tf === "4h");
   };
   document.querySelectorAll("#ranges button").forEach((b) => (b.onclick = () => { CH.tf = b.dataset.tf; CH.range = +b.dataset.r || CH.range; document.querySelectorAll("#ranges button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
   try { await loadCharts(); paint(); } catch (err) { const w = $("#chartwrap"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }

@@ -1,1 +1,7 @@
-{"crypto": ["BTC", "ETH", "SOL"], "idx": ["BBCA", "BBRI"], "us": []}
+{
+  "crypto": ["BTC", "ETH", "SOL", "BNB", "XRP"],
+  "idx": ["BBCA", "BBRI", "BMRI", "TLKM", "ASII", "ANTM"],
+  "us": ["NVDA", "AAPL", "MSFT", "GOOGL"],
+  "gold": ["XAU"],
+  "alert_timeframes": ["4h", "1d", "1w"]
+}

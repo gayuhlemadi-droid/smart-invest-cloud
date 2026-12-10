@@ -4,7 +4,8 @@ Memakai mesin analisis yang sama dengan aplikasi Smart Invest di laptop, lalu:
   1. memeriksa aturan alert (cloud/rules.json) dan mengirim ke Telegram HANYA saat kondisi baru terpenuhi,
   2. menghitung rekomendasi untuk watchlist (cloud/watchlist.json) + alert bila rekomendasi berubah,
   3. mengirim ringkasan harian sekali sehari setelah 07:30 WIB,
-  4. menghitung sinyal EMA 13/21 + Stochastic 5,3,3 (kripto, 4 jam & harian) + alert saat berubah BELI/JUAL,
+  4. menghitung sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) semua pasar & emas, 1 jam–mingguan,
+     + alert saat sinyal watchlist berubah menjadi BELI/JUAL,
   5. menulis data dashboard & grafik TERENKRIPSI (AES-256-GCM, kunci dari DASH_PASSWORD) ke out/,
      yang diterbitkan workflow ke branch "site" (GitHub Pages) bersama status alert (state.enc).
 
@@ -146,6 +147,21 @@ def ohlc(df, n: int) -> dict:
     return {"t": [int(x.timestamp()) for x in d.index], "o": r("open"), "h": r("high"), "l": r("low"), "c": r("close")}
 
 
+def weekly(df):
+    """Candle mingguan (Senin–Minggu) dari candle harian; minggu yang belum selesai dibuang."""
+    w = df.resample("W-MON", label="left", closed="left").agg(
+        {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna(subset=["close"])
+    if len(w) and w.index[-1] + timedelta(days=7) > datetime.now(timezone.utc):
+        w = w.iloc[:-1]
+    return w
+
+
+GOLD = {"XAU": ("us", "GC=F")}
+GOLD_NAME = "Emas XAU/USD (kontrak berjangka COMEX, Yahoo GC=F)"
+TF_NAME = {"1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan"}
+MK_NAME = {"crypto": "kripto", "idx": "IDX", "us": "AS", "gold": "emas"}
+
+
 # ---------- pemeriksaan sumber data (untuk status.json) ----------
 def probe_sources() -> dict:
     from app.data import coingecko, defillama, derivatives, router
@@ -191,6 +207,7 @@ def main() -> int:
     init_db()
     rules = json.loads((ROOT / "cloud" / "rules.json").read_text())
     watch = json.loads((ROOT / "cloud" / "watchlist.json").read_text())
+    alert_tfs = [t for t in watch.get("alert_timeframes", ["4h", "1d", "1w"]) if t in TF_NAME]
     with SessionLocal() as db:
         for k, v in (state.get("recs") or {}).items():
             m, s = k.split(":", 1)
@@ -223,8 +240,8 @@ def main() -> int:
     # 2) Rekomendasi watchlist (+ alert perubahan rekomendasi)
     recs = []
     with SessionLocal() as db:
-        for m, syms in watch.items():
-            for s in syms:
+        for m in ("crypto", "idx", "us"):
+            for s in watch.get(m, []):
                 r = step(f"rec:{m}:{s}", lambda m=m, s=s: intel.make_recommendation(db, m, s))
                 if r:
                     recs.append({k: r.get(k) for k in ("asset", "price", "recommendation", "decision_reason", "score", "confidence_pct",
@@ -264,55 +281,76 @@ def main() -> int:
     out["screener"] = scan
     out["rules"] = rules
 
-    # Grafik OHLC (1D ±1 tahun; kripto juga 4 jam ±30 hari) + sinyal EMA 13/21 + Stochastic 5,3,3 (kripto)
+    # Grafik OHLC + sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) untuk SEMUA pasar.
+    #  - Watchlist (termasuk emas): 1 jam, 4 jam, harian, mingguan (data asli per timeframe).
+    #  - Aset screener lain: harian + mingguan (dibentuk dari candle harian); kripto juga 4 jam.
     from app.data import router as data_router
 
+    extra = {f"gold:{s}": GOLD[s] for s in watch.get("gold", []) if s in GOLD}  # emas diambil dari Yahoo (futures COMEX)
+    watch_keys = [f"{m}:{s}" for m in ("crypto", "idx", "us") for s in watch.get(m, [])] + list(extra)
     want = {("crypto", "BTC"), ("crypto", "ETH"), ("idx", "IHSG"), ("us", "SPX")}
-    want |= {(m, s) for m, syms in watch.items() for s in syms}
+    want |= {(m, s) for m in ("crypto", "idx", "us") for s in watch.get(m, [])}
     want |= {(m, r["symbol"]) for m, rows in scan.items() for r in rows}
     spark, charts, es = {}, {}, {}
+    BARS = {"1h": 240, "4h": 180, "1w": 156}
+
+    def fetch(key, m, s, tf):
+        src_m, src_s = extra.get(key, (m, s))
+        return data_router.get_ohlcv(src_m, src_s, tf).df
 
     def load_charts():
-        for m, s in sorted(want):
-            key = f"{m}:{s}"
+        keys = [(f"{m}:{s}", m, s) for m, s in sorted(want)] + [(k, "gold", k.split(":")[1]) for k in extra]
+        for key, m, s in keys:
             try:
-                d1 = data_router.get_ohlcv(m, s, "1d").df
+                d1 = fetch(key, m, s, "1d")
             except Exception:  # noqa: BLE001
                 continue
             spark[key] = {"c": [float(f"{v:.6g}") for v in d1["close"].tail(60)]}
             charts[key] = {"1d": ohlc(d1, 365 if m == "crypto" else 260)}
-            if m == "crypto":
-                sig = {"1d": es_signal(d1)}
+            sig = {"1d": es_signal(d1)}
+            full = key in watch_keys
+            tfs = ("1h", "4h", "1w") if full else (("4h",) if m == "crypto" else ())
+            for tf in tfs:
                 try:
-                    d4 = data_router.get_ohlcv(m, s, "4h").df
-                    charts[key]["4h"] = ohlc(d4, 180)
-                    sig["4h"] = es_signal(d4)
+                    dx = fetch(key, m, s, tf)
+                    charts[key][tf] = ohlc(dx, BARS[tf])
+                    sig[tf] = es_signal(dx)
                 except Exception:  # noqa: BLE001
-                    sig["4h"] = None
-                es[key] = sig
+                    sig[tf] = None
+            if "1w" not in charts[key]:
+                dw = weekly(d1)
+                if len(dw) >= 30:
+                    charts[key]["1w"] = ohlc(dw, 104)
+                sig["1w"] = es_signal(dw)
+            es[key] = sig
 
     step("charts", load_charts)
     out["series"] = spark
     out["es"] = es
+    out["watch_keys"] = watch_keys
+    out["names"] = {k: GOLD_NAME for k in extra}
+    out["es_alert_tf"] = alert_tfs
     status["series"] = len(charts)
 
-    # Alert Telegram saat sinyal EMA+Stoch watchlist kripto BERUBAH menjadi BELI atau JUAL
-    es_prev = state.get("es_last") or {}
+    # Alert Telegram saat sinyal Kalimasada aset watchlist BERUBAH menjadi BELI atau JUAL
+    es_prev = {k: v for k, v in (state.get("es_last") or {}).items() if k.count(":") == 2}
     es_events = []
-    for s in watch.get("crypto", []):
-        for tf in ("4h", "1d"):
-            cur = (es.get(f"crypto:{s}") or {}).get(tf)
+    for key in watch_keys:
+        m, s = key.split(":")
+        for tf in alert_tfs:
+            cur = (es.get(key) or {}).get(tf)
             if not cur:
                 continue
-            k = f"{s}:{tf}"
+            k = f"{key}:{tf}"
             if es_prev.get(k) and es_prev[k] != cur["signal"] and cur["signal"] in ("BELI", "JUAL"):
                 why = ("Stochastic berbalik naik dari jenuh jual" if cur["buy_trigger"] else "EMA13 baru memotong ke atas EMA21") \
                     if cur["signal"] == "BELI" else \
                     ("Stochastic berbalik turun dari jenuh beli" if cur["sell_trigger"] else "EMA13 baru memotong ke bawah EMA21")
-                msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {s} {tf.upper()}: sinyal EMA13/21 + Stoch 5,3,3 → {cur['signal']} "
-                       f"({why}; %K {cur['k']}, harga {cur['close']:g}). Bukan perintah transaksi.")
+                label = "Emas (XAU)" if m == "gold" else f"{s} ({MK_NAME[m]})"
+                msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} {TF_NAME[tf]}: Kalimasada (EMA13/21 + Stoch 5,3,3) → "
+                       f"{cur['signal']} ({why}; %K {cur['k']}, harga {cur['close']:g}). Bukan perintah transaksi.")
                 sent = al.send_telegram("🔔 Smart Invest\n" + msg)[0] if tg else False
-                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "ema_stoch", "message": msg, "telegram": bool(sent)})
+                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "kalimasada", "message": msg, "telegram": bool(sent)})
             es_prev[k] = cur["signal"]
     state["es_last"] = es_prev
 

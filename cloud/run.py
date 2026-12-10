@@ -376,7 +376,7 @@ def main() -> int:
     sop_events = []
     if sres:
         out["sop"] = sres
-        status["sop"] = {"coins": len(sres["rows"]), "tiers": sres["counts"], "source": sres["source"], "errors": len(sres["errors"])}
+        status["sop"] = {"coins": len(sres["rows"]), "tiers": sres["counts"], "source": sres["source"], "errors": sres["errors"][:20]}
         evs, sop_daily = sop.events(sres, state, now, send_sop_daily)
         if sop_daily:
             state["last_sop_daily"] = today

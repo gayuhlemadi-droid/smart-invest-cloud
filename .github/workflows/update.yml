@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["cloud/**", "backend/**", ".github/workflows/**"]
+    paths: ["cloud/**", "backend/**", "docs/**", ".github/workflows/**"]
 
 concurrency:
   group: update
@@ -18,7 +18,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +27,10 @@ jobs:
           cache: pip
           cache-dependency-path: cloud/requirements.txt
       - run: pip install -r cloud/requirements.txt
+      - name: Ambil status alert terakhir (branch site)
+        run: |
+          mkdir -p out
+          if git fetch -q --depth 1 origin site; then git show FETCH_HEAD:state.enc > out/state.enc 2>/dev/null || rm -f out/state.enc; fi
       - name: Analisis, alert, dan data dashboard
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
@@ -37,12 +41,16 @@ jobs:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
         run: python cloud/run.py
-      - name: Simpan hasil (data terenkripsi + status)
+      - name: Terbitkan dashboard ke branch site (satu commit, tanpa riwayat)
         run: |
+          cp docs/index.html out/index.html
+          touch out/.nojekyll
           git config user.name "smart-invest-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/ state/
-          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
-          git commit -q -m "data: pembaruan otomatis"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
-          exit 1
+          cd out
+          export GIT_DIR=../.git GIT_WORK_TREE=. GIT_INDEX_FILE="$RUNNER_TEMP/site.index"
+          rm -f "$GIT_INDEX_FILE"
+          git add -A
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -m "dashboard: pembaruan otomatis")
+          git push -q -f origin "$commit:refs/heads/site"

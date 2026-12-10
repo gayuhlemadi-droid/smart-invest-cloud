@@ -1,7 +1,7 @@
 {
-  "crypto": ["BTC", "ETH", "SOL", "BNB", "XRP"],
-  "idx": ["BBCA", "BBRI", "BMRI", "TLKM", "ASII", "ANTM"],
-  "us": ["NVDA", "AAPL", "MSFT", "GOOGL"],
+  "crypto": ["BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "AVAX", "LINK", "DOT", "TRX", "TON", "SUI", "NEAR", "LTC"],
+  "idx": ["BBCA", "BBRI", "BMRI", "BBNI", "BRIS", "TLKM", "ASII", "ANTM", "UNVR", "ICBP", "INDF", "KLBF", "ADRO", "PTBA", "PGAS", "MDKA", "AMMN", "GOTO"],
+  "us": ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "AMD", "AVGO", "NFLX", "JPM"],
   "gold": ["XAU"],
-  "alert_timeframes": ["4h", "1d", "1w"]
+  "alert_timeframes": ["15m", "30m", "4h", "1d", "1w"]
 }

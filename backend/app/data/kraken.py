@@ -6,7 +6,7 @@ from .http import get_json
 
 BASE = "https://api.kraken.com/0/public"
 SOURCE = "Kraken Spot API (cadangan)"
-INTERVAL = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440, "1w": 10080}
+INTERVAL = {"15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440, "1w": 10080}
 ALIAS = {"BTC": "XBT", "DOGE": "XDG"}
 
 

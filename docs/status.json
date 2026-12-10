@@ -1,30 +1,28 @@
 {
- "generated_at": "2026-12-10T06:56:56+07:00",
- "dash_password_set": false,
- "telegram_set": false,
- "errors": [
-  "DASH_PASSWORD belum diisi di GitHub Secrets: data dashboard tidak ditulis."
- ],
+ "generated_at": "2026-12-10T07:02:29+07:00",
+ "dash_password_set": true,
+ "telegram_set": true,
+ "errors": [],
  "steps": {
   "probe": {
    "ok": true,
-   "sec": 2.4
+   "sec": 2.5
   },
   "alerts": {
    "ok": true,
-   "sec": 0.9
+   "sec": 0.8
   },
   "rec:crypto:BTC": {
    "ok": true,
-   "sec": 1.2
+   "sec": 1.1
   },
   "rec:crypto:ETH": {
    "ok": true,
-   "sec": 1.4
+   "sec": 1.5
   },
   "rec:crypto:SOL": {
    "ok": true,
-   "sec": 2.8
+   "sec": 2.3
   },
   "rec:idx:BBCA": {
    "ok": true,
@@ -36,7 +34,7 @@
   },
   "dashboard": {
    "ok": true,
-   "sec": 0.7
+   "sec": 0.2
   },
   "screener:crypto": {
    "ok": true,
@@ -48,7 +46,7 @@
   },
   "screener:us": {
    "ok": true,
-   "sec": 2.7
+   "sec": 2.6
   }
  },
  "sources": {
@@ -82,9 +80,9 @@
   }
  },
  "alerts": {
-  "fired": 2,
+  "fired": 0,
   "errors": 0
  },
- "new_events": 2,
- "duration_sec": 18.1
+ "new_events": 0,
+ "duration_sec": 16.9
 }

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-TIMEFRAMES: dict[str, int] = {"15m": 900, "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800}
+TIMEFRAMES: dict[str, int] = {"15m": 900, "30m": 1800, "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800}
 MARKETS = ("idx", "us", "crypto")
 
 

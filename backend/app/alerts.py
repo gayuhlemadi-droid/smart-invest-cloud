@@ -6,6 +6,7 @@ Evaluasi dijalankan oleh proses worker terpisah (lihat worker.py).
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 
 import httpx
@@ -29,16 +30,26 @@ KINDS = {
 
 
 def send_telegram(text: str) -> tuple[bool, str]:
-    tok, chat = (get_setting("TELEGRAM_BOT_TOKEN") or "").strip(), (get_setting("TELEGRAM_CHAT_ID") or "").strip()
-    if not tok or not chat:
+    """Kirim ke satu atau beberapa chat ID. TELEGRAM_CHAT_ID boleh berisi beberapa ID dipisah koma/spasi
+    (mis. "7718397521, 123456789"). Penerima wajib sudah menekan Start di bot. Berhasil bila minimal satu terkirim."""
+    tok, raw = (get_setting("TELEGRAM_BOT_TOKEN") or "").strip(), (get_setting("TELEGRAM_CHAT_ID") or "").strip()
+    chats = [c for c in re.split(r"[,;\s]+", raw) if c]
+    if not tok or not chats:
         return False, "Telegram belum dikonfigurasi."
-    try:
-        r = httpx.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=15,
-                       json={"chat_id": chat, "text": text[:3900], "disable_web_page_preview": True})
-        ok = r.status_code == 200 and r.json().get("ok")
-        return bool(ok), "" if ok else f"Telegram menolak: HTTP {r.status_code}"
-    except httpx.HTTPError as e:
-        return False, f"Gagal menghubungi Telegram ({e.__class__.__name__})"
+    sent, errs = 0, []
+    for i, chat in enumerate(chats, 1):
+        try:
+            r = httpx.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=15,
+                           json={"chat_id": chat, "text": text[:3900], "disable_web_page_preview": True})
+            if r.status_code == 200 and r.json().get("ok"):
+                sent += 1
+            else:
+                errs.append(f"penerima {i}: HTTP {r.status_code}")
+        except httpx.HTTPError as e:
+            errs.append(f"penerima {i}: {e.__class__.__name__}")
+    if sent:
+        return True, ("" if not errs else "Sebagian gagal: " + "; ".join(errs))
+    return False, "Telegram menolak: " + "; ".join(errs)
 
 
 def detect_chat_id() -> tuple[str | None, str]:

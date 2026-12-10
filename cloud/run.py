@@ -201,11 +201,31 @@ def main() -> int:
     for m in ("crypto", "idx", "us"):
         res = step(f"screener:{m}", lambda m=m: screener.run(m, 40))
         if res:
-            scan[m] = [{**{k: r.get(k) for k in ("symbol", "name", "sector", "price", "currency", "score", "category", "trend",
-                                                  "recommendation", "confidence", "levels")},
+            scan[m] = [{**{k: r.get(k) for k in ("symbol", "name", "sector", "price", "price_time", "currency", "score", "category",
+                                                  "trend", "recommendation", "technical_score", "confidence", "levels", "market_cap",
+                                                  "source")},
                         "flags": [f for f, v in (r.get("flags") or {}).items() if v is True],
-                        "reasons": (r.get("reasons") or [])[:2]} for r in (res.get("all") or [])[:40]]
+                        "reasons": (r.get("reasons") or [])[:5], "risks": (r.get("risks") or [])[:4]}
+                       for r in (res.get("all") or [])[:40]]
     out["screener"] = scan
+    out["rules"] = rules
+
+    # Riwayat harga penutupan (±120 hari) untuk grafik di dashboard — memakai cache data yang sama
+    from app.data import router as data_router
+
+    want = {("crypto", "BTC"), ("crypto", "ETH"), ("idx", "IHSG"), ("us", "SPX")}
+    want |= {(m, s) for m, syms in watch.items() for s in syms}
+    want |= {(m, r["symbol"]) for m, rows in scan.items() for r in rows}
+    series = {}
+    for m, s in sorted(want):
+        try:
+            df = data_router.get_ohlcv(m, s, "1d").df.tail(120)
+            series[f"{m}:{s}"] = {"t": [int(x.timestamp()) // 86400 for x in df.index],
+                                  "c": [round(float(v), 8) for v in df["close"]]}
+        except Exception:  # noqa: BLE001
+            continue
+    out["series"] = series
+    status["series"] = len(series)
 
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
@@ -225,6 +245,7 @@ def main() -> int:
         state["oi"] = json.loads(oi_file.read_text())
 
     status["duration_sec"] = round(time.time() - t0, 1)
+    (ROOT / "state").mkdir(exist_ok=True)
     if pw:
         (ROOT / "docs" / "data.enc").write_text(json.dumps(encrypt(out, pw)))
         (ROOT / "state" / "state.enc").write_text(json.dumps(encrypt(state, pw)))

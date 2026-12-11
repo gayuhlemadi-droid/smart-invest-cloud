@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://data-api.binance.vision https://api.coingecko.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,6 +79,7 @@ a{color:var(--acc)}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .kt{width:100%;border-collapse:collapse;table-layout:fixed}.kt th:first-child{width:21%}.kt th{font-size:11px;color:var(--mute);font-weight:700;text-align:center;padding:4px 2px}.kt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}.kt td:first-child{text-align:left;padding-right:6px}.kt tr{cursor:pointer}.kt .badge{font-size:9.5px;padding:1px 3px;letter-spacing:0}
 .tb1{color:#052e16;background:#22c55e;border-color:#22c55e}.tb2{color:#261802;background:#f5b400;border-color:#f5b400}.tb3{color:#fff;background:#7f1d1d;border-color:#b91c1c}
+.fu{animation:fu 1.4s}.fd{animation:fd 1.4s}@keyframes fu{from{color:var(--up)}}@keyframes fd{from{color:var(--down)}}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
 </style>
 </head>
@@ -96,7 +97,7 @@ a{color:var(--acc)}
 </div>
 <div id="appwrap" hidden>
   <header>
-    <div class="hbar"><div class="logo">Smart <b>Invest</b></div><span id="upd" class="small mute"></span><span class="sp"></span>
+    <div class="hbar"><div class="logo">Smart <b>Invest</b></div><span id="upd" class="small mute"></span><span id="live" class="tiny"></span><span class="sp"></span>
       <button class="ib small" id="reload" title="Muat ulang data">⟳</button><button class="ib small" id="out">Kunci</button></div>
     <nav class="tabs" id="tabs"></nav>
   </header>
@@ -155,6 +156,7 @@ const INFO = {
   sop_liq: ["4 · Likuiditas", "Heatmap likuidasi Coinglass berbayar, jadi tidak tersedia di sini. Sebagai gantinya dashboard memperkirakan <b>kluster likuiditas</b> dari equal high / equal low (≥ 2 swing di level hampir sama). Di sana biasanya menumpuk stop loss & likuidasi, jadi harga sering 'menyapu' area itu (The Grab). Pakai sebagai <b>liquidity target / awareness</b>, bukan target profit pasti. Untuk akurasi, cek heatmap Coinglass 3D/7D secara manual."],
   sop_struct: ["5 · Struktur market", "Dari swing high/low (fraktal 3 candle) di 4 jam (arah) dan harian (konteks):<br><b>HH + HL</b> = bullish · <b>LH + LL</b> = bearish · lainnya/equal high-low = sideways.<br><b>BOS</b> = close menembus swing searah tren (konfirmasi tren lanjut). <b>CHoCH</b> = close menembus HL (dalam uptrend) atau LH (dalam downtrend) — awal pembalikan, <b>belum entry</b>.<br>Zona demand = candle swing low terakhir (supply = swing high terakhir). Fib 0,5–0,618 dan EMA 13/21 = 'money magnet' tempat harga sering memantul."],
   sop_trig: ["6 · Trigger entry", "Dicek di candle 1 jam yang sudah tutup (3 terakhir):<br>• <b>Rejection candle</b>: wick ≥ 2× body di zona demand/supply.<br>• <b>Engulfing</b> searah.<br>• <b>BoS minor</b>: close keluar dari konsolidasi 12 candle.<br>• <b>Volume spike</b> ≥ 2× rata-rata 20.<br>• <b>The Grab</b>: sapu likuiditas di bawah low/di atas high 20 candle lalu close kembali; <b>snake</b> = candle momentum sesudahnya (peluang lanjutan lebih tinggi).<br>Jangan entry saat candle masih berjalan. Alert 'sentuh' dipasang sedikit di atas zona demand (di bawah zona supply)."],
+  live: ["Harga live", "Selama aplikasi terbuka, harga <b>kripto</b> diperbarui otomatis tiap 10 detik langsung dari bursa (Binance; cadangan CoinGecko). Angka berkedip hijau = naik, merah = turun. Tanda <b class='up'>● live</b> di bagian atas = harga live aktif.<br><br>Analisis (skor, Kalimasada, Screening, zona, SL/TP) tetap dihitung server tiap ±15–30 menit. Harga saham IDX/AS tidak live (data tertunda Yahoo)."],
   sop_risk: ["7 · Risk & ukuran posisi", "Risiko per trade 0,5–2% modal (golden rule 1–2%). <b>Ukuran posisi = (modal × risiko%) ÷ (entry − stop loss)</b>. Nominal = ukuran × entry; leverage efektif = nominal ÷ modal (maks 3–5×).<br>R:R minimal 1:2 (&lt; 1:2 skip). SL di luar swing low/high + buffer 0,3× ATR agar tidak kena stop hunt; invalidasi = close 4 jam di luar zona. Ambil sebagian di TP1 lalu geser SL ke harga beli.<br>Altcoin: utamakan spot / tanpa leverage (Deep Understanding)."],
   entry: ["Area entry", "Rentang harga yang dinilai wajar untuk mulai membeli menurut analisis teknikal (dekat support/EMA). Membeli jauh di atas area ini memperbesar risiko dan memperburuk risk:reward."],
   sl: ["Stop loss (SL)", "Harga batas rugi. Jika harga menutup di bawah level ini, analisis dianggap gagal dan posisi sebaiknya ditutup untuk melindungi modal. Ukuran posisi dihitung dari jarak entry ke SL."],
@@ -243,12 +245,12 @@ function esBadges(m, s) { const e = esOf(m, s); if (!e) return ""; const cells =
 function marketTile(name, m, s, x) {
   const ser = D.series?.[`${m}:${s}`];
   return `<div class="card tile" data-open="${m}:${s}"><div class="row"><span class="small mute">${name}</span>${x ? badge(x.recommendation) : ""}</div>
-  <div class="val mono">${px(x?.price ?? lastC(`${m}:${s}`))}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
+  <div class="val mono"${m === "crypto" ? ` data-lp="${s}"` : ""}>${px(x?.price ?? lastC(`${m}:${s}`))}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
   <canvas data-s="${m}:${s}" data-h="44"></canvas>${esBadges(m, s)}</div>`;
 }
 function assetItem(r, m) {
   return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
-  <div class="small"><span class="mono">${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
+  <div class="small"><span class="mono"${m === "crypto" ? ` data-lp="${esc(r.symbol)}"` : ""}>${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
   <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>${esBadges(m, r.symbol)}</div>
   <div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}<canvas data-s="${m}:${esc(r.symbol)}" data-h="30" style="width:90px;margin-top:4px"></canvas></div></div>`;
 }
@@ -265,7 +267,7 @@ function home() {
   const s = D.sentiment || {}, t = D.trends || {}, fg = s.fear_greed || s.cmc_fear_greed;
   const notes = (D.regime?.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
   const wl = (D.watchlist || []).map((r) => `<div class="item" data-open="${esc(r.asset?.market)}:${esc(r.asset?.symbol)}"><div><span class="sym">${esc(r.asset?.symbol)}</span> <span class="small mute">${MK[r.asset?.market] || ""}</span>
-    <div class="small"><span class="mono">${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div>${esBadges(r.asset?.market, r.asset?.symbol)}</div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
+    <div class="small"><span class="mono"${r.asset?.market === "crypto" ? ` data-lp="${esc(r.asset.symbol)}"` : ""}>${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div>${esBadges(r.asset?.market, r.asset?.symbol)}</div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
   const top = allAssets().sort((a, b) => b.score - a.score).slice(0, 5).map((r) => assetItem(r, r.market)).join("");
   const unl = (D.unlocks || []).slice(0, 6).map((u) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(u.symbol)}</b> <span class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</span></span><span class="mono">${nf(u.pct_circulating, 2)}% · ${usd(u.usd)}</span></div>`).join("");
   const daily = D.daily ? (D.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
@@ -378,7 +380,7 @@ async function openDetail(key) {
   if (CH.tf !== "1d" && !has(CH.tf)) CH.tf = "1d";
   $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
     ${score != null ? `<div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div>` : ""}</div>
-    <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800">${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
+    <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800"${m === "crypto" ? ` data-lp="${esc(s)}"` : ""}>${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
     <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="ranges">${ranges.map(([tf, r, n]) => `<button data-tf="${tf}" data-r="${r}" class="${CH.tf === tf && (tf !== "1d" || CH.range === r) ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
     <div id="chartwrap" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
     <div class="legend tiny mute"><span><i style="background:#38bdf8"></i>EMA 13</span><span><i style="background:#f59e0b"></i>EMA 21</span><span><i style="background:#e8eef5"></i>%K</span><span><i style="background:#a78bfa"></i>%D</span><span class="up">▲ pemicu beli</span><span class="down">▼ pemicu jual</span></div>
@@ -393,7 +395,7 @@ async function openDetail(key) {
     <div class="row" style="margin-top:16px"><span class="small mute">${esc(a?.source || rec?.price?.source || t?.source || "")}</span>
     <button class="ib" id="tocalc">Hitung ukuran posisi</button></div>
     <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
-  $("#sheet").hidden = false;
+  $("#sheet").hidden = false; liveApply(false);
   $("#close").onclick = () => ($("#sheet").hidden = true);
   $("#tocalc").onclick = () => { $("#sheet").hidden = true; go("tools"); $("#t_m").value = m; const r6 = (x) => (x == null ? "" : String(+Number(x).toPrecision(6))); $("#t_e").value = r6(entry[1] ?? price); $("#t_sl").value = r6(sl); $("#t_tp").value = r6(tp1); calc(); };
   const paint = () => {
@@ -429,7 +431,7 @@ function sopPage() {
   <div class="toolbar" style="margin-top:12px">${[[0, `Semua ${S.rows.length}`], ["ready", `🎯 Siap entry ${S.rows.filter((r) => r.ready).length}`], [1, `Tier 1 ${S.counts[1] ?? 0}`], [2, `Tier 2 ${S.counts[2] ?? 0}`], [3, `Tier 3 ${S.counts[3] ?? 0}`]].map(([k, n]) => `<button class="chip ${SF.tier === k ? "on" : ""}" data-tierf="${k}">${n}</button>`).join("")}</div>`;
   const list = rows.map((r) => { const fs = r.funding_status || {}, sc = r.scenario;
     return `<div class="item" data-sop="${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> ${sideB(r.side)} ${r.ready ? '<span class="badge b-BELI">🎯 TRIGGER</span>' : ""}
-    <div class="small"><span class="mono">${px(r.price)}</span> · ${pct(r.chg24)} · vol ${usd(r.vol24)}</div>
+    <div class="small"><span class="mono" data-lp="${esc(r.symbol)}">${px(r.price)}</span> · ${pct(r.chg24)} · vol ${usd(r.vol24)}</div>
     <div class="tiny" style="margin-top:3px">Funding <b class="${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"} ${esc(fs.label || "")}</b> · OI 24j ${pct(r.oi_c24, 1)}${sc ? ` · <span class="mute">${esc(sc.label)}</span>` : ""}</div>
     <div class="tiny mute">Struktur 4J ${r.st4 ? esc(r.st4.labels.join("+") + " " + r.st4.trend) + (r.st4.event ? " · " + esc(r.st4.event) : "") : "–"}</div>
     <div class="tiny" style="margin-top:3px">${esc(r.action)}</div></div>
@@ -444,7 +446,7 @@ async function openSop(sym) {
   const lvl = (a) => (a || []).map((v) => px(v)).join(" · ") || "–";
   const liq = (a) => (a || []).map((c) => `${px(c.lo)}–${px(c.hi)} (${c.n}×)`).join(" · ") || "–";
   $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(sym)}</div><div class="small mute">Perpetual · ${esc(r.funding_src || "")}</div></div><div style="text-align:right">${tierB(r.tier)}<div style="margin-top:4px">${sideB(r.side)}</div></div></div>
-  <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800">${px(r.price)}</span><span class="small">${pct(r.chg24)} 24j · vol ${usd(r.vol24)} · OI ${usd(r.oi)}</span></div>
+  <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800" data-lp="${esc(sym)}">${px(r.price)}</span><span class="small">${pct(r.chg24)} 24j · vol ${usd(r.vol24)} · OI ${usd(r.oi)}</span></div>
   <div class="explain"><b>${r.ready ? "🎯 " : ""}Keputusan</b><p>${esc(r.tier_why)}</p><p><b>${esc(r.action)}</b></p>${r.quant ? `<p class="tiny mute">${esc(r.quant)} (quant trigger: harga + OI + funding).</p>` : ""}</div>
   <div class="row" style="flex-wrap:wrap"><div class="seg" id="sopr">${[["4h", "4J"], ["1h", "1J"], ["1d", "Harian"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
   <div id="sopchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
@@ -475,7 +477,7 @@ async function openSop(sym) {
   <h2 style="margin-top:14px">Trigger entry 1 jam ${ii("sop_trig")}</h2>
   ${r.triggers.length ? `<ul class="clean small">${r.triggers.map((t) => `<li>${esc(t.name)} — ${t.ago ? t.ago + " candle lalu" : "candle terakhir"}</li>`).join("")}</ul>` : '<p class="small mute">Belum ada. Tunggu rejection candle, engulfing, break konsolidasi, volume spike, atau The Grab di zona.</p>'}
   <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
-  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true);
+  $("#sheet").hidden = false; liveApply(false); $("#close").onclick = () => ($("#sheet").hidden = true);
   const size = () => { const o = $("#sz_out"); if (!o || !pl) return; const num = (v) => parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
     const cap = num($("#sz_cap").value), rk = num($("#sz_r").value); LS.set("si_capusd", $("#sz_cap").value); LS.set("si_riskp", $("#sz_r").value);
     if (!(cap > 0 && rk > 0)) { o.innerHTML = '<div class="small mute">Isi modal untuk menghitung.</div>'; return; }
@@ -493,6 +495,42 @@ async function openSop(sym) {
   try { await loadCharts(); paint(); } catch (err) { const w = $("#sopchart"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }
 }
 
+/* ---------- harga kripto live (selama aplikasi dibuka, tiap 10 detik) ---------- */
+const LV = { p: {}, prev: {}, bad: new Set(), ok: 0, src: "", cg: 0, timer: null };
+async function lvBinance(syms) {
+  const ask = syms.filter((s) => !LV.bad.has(s)); if (!ask.length) return {};
+  const get = async (list) => { const r = await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(list.map((s) => s + "USDT"))), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  let rows;
+  try { rows = await get(ask); } catch (e) {
+    if (!/HTTP 400/.test(e.message)) throw e; // ada simbol yang tidak dijual di Binance: cek satu per satu, sekali saja
+    rows = []; for (const s of ask) { try { rows.push(...(await get([s]))); } catch (e2) { if (/HTTP 400/.test(e2.message)) LV.bad.add(s); else throw e2; } }
+  }
+  const out = {}; rows.forEach((x) => (out[x.symbol.replace(/USDT$/, "")] = +x.price)); return out;
+}
+async function lvGecko(syms) {
+  const r = await fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&symbols=" + syms.map((s) => s.toLowerCase()).join(","), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json(), out = {}; for (const [k, v] of Object.entries(j)) if (v && v.usd != null) out[k.toUpperCase()] = +v.usd; return out;
+}
+async function liveTick() {
+  if (!D || document.visibilityState !== "visible") return;
+  const syms = [...new Set([...document.querySelectorAll("[data-lp]")].map((e) => e.dataset.lp))].filter(Boolean).slice(0, 80);
+  if (!syms.length) return liveApply(false);
+  const got = {}, src = [];
+  try { Object.assign(got, await lvBinance(syms)); if (Object.keys(got).length) src.push("Binance"); } catch {}
+  const miss = syms.filter((s) => got[s] == null);
+  if (miss.length && Date.now() - LV.cg > 30000) { LV.cg = Date.now(); try { const g = await lvGecko(miss); Object.assign(got, g); if (Object.keys(g).length) src.push("CoinGecko"); } catch {} }
+  if (Object.keys(got).length) { for (const [s, p] of Object.entries(got)) { LV.prev[s] = LV.p[s]; LV.p[s] = p; } LV.ok = Date.now(); LV.src = src.join(" + "); }
+  liveApply(true);
+}
+function liveApply(flash) {
+  document.querySelectorAll("[data-lp]").forEach((el) => { const s = el.dataset.lp, p = LV.p[s]; if (p == null) return; const old = LV.prev[s]; el.textContent = px(p);
+    if (flash && old != null && old !== p) { el.classList.remove("fu", "fd"); void el.offsetWidth; el.classList.add(p > old ? "fu" : "fd"); } });
+  const ind = $("#live"); if (!ind) return; const age = (Date.now() - LV.ok) / 1000;
+  ind.innerHTML = LV.ok && age < 60 ? '<span class="up" data-info="live">● live</span>' : LV.ok ? `<span class="warn" data-info="live">● ${nf(age / 60, 0)} mnt</span>` : "";
+}
+function startLive() { if (LV.timer) return; liveTick(); LV.timer = setInterval(liveTick, 10000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") liveTick(); }); }
+
 /* ---------- navigasi ---------- */
 const TABS = [["home", "Beranda"], ["sop", "Screening"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
 function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
@@ -509,7 +547,7 @@ function render() {
   document.querySelectorAll("[data-estf]").forEach((b) => (b.onclick = () => { F.estf = b.dataset.estf; render(); }));
   const q = $("#q"); if (q) { q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); }; $("#sort").value = F.sort; $("#sort").onchange = (e) => { F.sort = e.target.value; render(); }; }
   if (TAB === "tools") { document.querySelectorAll("#main input, #main select").forEach((el) => (el.oninput = el.onchange = calc)); const c = LS.get("si_cap"); if (c) $("#t_cap").value = c; $("#t_cap").addEventListener("change", (e) => LS.set("si_cap", e.target.value)); calc(); }
-  requestAnimationFrame(paintSparks);
+  requestAnimationFrame(paintSparks); liveApply(false);
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
@@ -522,7 +560,7 @@ async function load(pw) {
 }
 async function open_(pw, remember) {
   try {
-    PW = pw; await load(pw);
+    PW = pw; await load(pw); startLive();
     try { sessionStorage.setItem("si_pw", pw); } catch {}
     if (remember) LS.set("si_pw", pw);
     setInterval(() => { if ($("#sheet").hidden) load(pw).catch(() => {}); }, 5 * 60 * 1000);

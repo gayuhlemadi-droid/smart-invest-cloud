@@ -1,0 +1,265 @@
+{
+ "generated_at": "2026-12-13T03:42:46+07:00",
+ "dash_password_set": true,
+ "telegram_set": true,
+ "errors": [],
+ "steps": {
+  "probe": {
+   "ok": true,
+   "sec": 1.8
+  },
+  "alerts": {
+   "ok": true,
+   "sec": 0.6
+  },
+  "rec:crypto:BTC": {
+   "ok": true,
+   "sec": 1.2
+  },
+  "rec:crypto:ETH": {
+   "ok": true,
+   "sec": 1.1
+  },
+  "rec:crypto:SOL": {
+   "ok": true,
+   "sec": 2.0
+  },
+  "rec:crypto:BNB": {
+   "ok": true,
+   "sec": 2.2
+  },
+  "rec:crypto:XRP": {
+   "ok": true,
+   "sec": 0.8
+  },
+  "rec:crypto:ADA": {
+   "ok": true,
+   "sec": 0.8
+  },
+  "rec:crypto:DOGE": {
+   "ok": true,
+   "sec": 1.0
+  },
+  "rec:crypto:AVAX": {
+   "ok": true,
+   "sec": 2.8
+  },
+  "rec:crypto:LINK": {
+   "ok": true,
+   "sec": 0.9
+  },
+  "rec:crypto:DOT": {
+   "ok": true,
+   "sec": 1.9
+  },
+  "rec:crypto:TRX": {
+   "ok": true,
+   "sec": 1.2
+  },
+  "rec:crypto:TON": {
+   "ok": true,
+   "sec": 0.5
+  },
+  "rec:crypto:SUI": {
+   "ok": true,
+   "sec": 0.9
+  },
+  "rec:crypto:NEAR": {
+   "ok": true,
+   "sec": 2.5
+  },
+  "rec:crypto:LTC": {
+   "ok": true,
+   "sec": 0.9
+  },
+  "rec:idx:BBCA": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:BBRI": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:BMRI": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:BBNI": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:BRIS": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:TLKM": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:ASII": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:ANTM": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:UNVR": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:ICBP": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:INDF": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:KLBF": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:ADRO": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:PTBA": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:PGAS": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:MDKA": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:idx:AMMN": {
+   "ok": true,
+   "sec": 0.1
+  },
+  "rec:idx:GOTO": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:NVDA": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:AAPL": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:MSFT": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:GOOGL": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:AMZN": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:META": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:TSLA": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:AMD": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:AVGO": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:NFLX": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "rec:us:JPM": {
+   "ok": true,
+   "sec": 0.2
+  },
+  "dashboard": {
+   "ok": true,
+   "sec": 0.4
+  },
+  "screener:crypto": {
+   "ok": true,
+   "sec": 1.1
+  },
+  "screener:idx": {
+   "ok": true,
+   "sec": 1.5
+  },
+  "screener:us": {
+   "ok": true,
+   "sec": 1.4
+  },
+  "charts": {
+   "ok": true,
+   "sec": 17.7
+  },
+  "sop": {
+   "ok": true,
+   "sec": 49.5
+  }
+ },
+ "sources": {
+  "harga_kripto": {
+   "ok": true,
+   "source": "Binance Spot API"
+  },
+  "harga_idx": {
+   "ok": true,
+   "source": "Yahoo Finance (tidak resmi, delayed)"
+  },
+  "harga_us": {
+   "ok": true,
+   "source": "Yahoo Finance (tidak resmi, delayed)"
+  },
+  "coingecko": {
+   "ok": true,
+   "source": "ok"
+  },
+  "defillama": {
+   "ok": true,
+   "source": "DefiLlama"
+  },
+  "fear_greed": {
+   "ok": true,
+   "source": "alternative.me Crypto Fear & Greed Index"
+  },
+  "derivatif_btc": {
+   "ok": true,
+   "source": "OKX API (publik)"
+  }
+ },
+ "alerts": {
+  "fired": 0,
+  "errors": 0
+ },
+ "series": 103,
+ "sop": {
+  "coins": 36,
+  "tiers": {
+   "1": 2,
+   "2": 18,
+   "3": 16
+  },
+  "source": "OKX + CoinGecko Derivatives (volume/OI/funding agregat lintas bursa bila tersedia)",
+  "errors": [
+   "BTW 1d: ValueError"
+  ]
+ },
+ "new_events": 13,
+ "duration_sec": 103.9
+}

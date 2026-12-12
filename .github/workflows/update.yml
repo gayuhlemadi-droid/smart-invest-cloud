@@ -41,6 +41,15 @@ jobs:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
         run: python cloud/run.py
+      - name: Jaga jadwal tetap aktif (GitHub mematikan jadwal repo publik tanpa aktivitas 60 hari)
+        run: |
+          last=$(git log -1 --format=%ct HEAD)
+          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
+            git config user.name "smart-invest-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -q -m "keepalive: jaga jadwal otomatis tetap aktif"
+            git push -q origin HEAD:main || echo "keepalive dilewati"
+          fi
       - name: Terbitkan dashboard ke branch site (satu commit, tanpa riwayat)
         run: |
           cp -r docs/. out/

@@ -4,7 +4,7 @@ Memakai mesin analisis yang sama dengan aplikasi Smart Invest di laptop, lalu:
   1. memeriksa aturan alert (cloud/rules.json) dan mengirim ke Telegram HANYA saat kondisi baru terpenuhi,
   2. menghitung rekomendasi untuk watchlist (cloud/watchlist.json) + alert bila rekomendasi berubah,
   3. mengirim ringkasan harian sekali sehari setelah 07:30 WIB,
-  4. menghitung sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) semua pasar & emas, 1 jam–mingguan,
+  4. menghitung sinyal Tren-Momentum (EMA 13/21 + Stochastic 5,3,3) untuk kripto & emas, 15 menit–mingguan,
      + alert saat sinyal watchlist berubah menjadi BELI/JUAL,
   4b. Screening SOP futures (cloud/sop.py): Tier 1/2/3, rencana entry/SL/TP, trigger 1 jam + alert Telegram,
   5. menulis data dashboard & grafik TERENKRIPSI (AES-256-GCM, kunci dari DASH_PASSWORD) ke out/,
@@ -145,7 +145,10 @@ def es_signal(df) -> dict | None:
 def ohlc(df, n: int) -> dict:
     d = df.tail(n)
     r = lambda col: [float(f"{v:.6g}") for v in d[col]]  # noqa: E731  (6 angka penting cukup untuk grafik)
-    return {"t": [int(x.timestamp()) for x in d.index], "o": r("open"), "h": r("high"), "l": r("low"), "c": r("close")}
+    out = {"t": [int(x.timestamp()) for x in d.index], "o": r("open"), "h": r("high"), "l": r("low"), "c": r("close")}
+    if "volume" in d:
+        out["v"] = [float(f"{v:.4g}") if v == v else 0.0 for v in d["volume"]]
+    return out
 
 
 def weekly(df):
@@ -282,13 +285,15 @@ def main() -> int:
     out["screener"] = scan
     out["rules"] = rules
 
-    # Grafik OHLC + sinyal Kalimasada (EMA 13/21 + Stochastic 5,3,3) untuk SEMUA pasar.
+    # Grafik OHLC untuk semua pasar; sinyal Tren-Momentum (EMA 13/21 + Stochastic 5,3,3) HANYA kripto & emas.
     #  - Watchlist (termasuk emas): 15 menit, 30 menit, 1 jam, 4 jam, harian, mingguan (data asli per timeframe).
     #  - Aset screener lain: harian + mingguan (dibentuk dari candle harian); kripto juga 4 jam.
     from app.data import router as data_router
 
     extra = {f"gold:{s}": GOLD[s] for s in watch.get("gold", []) if s in GOLD}  # emas diambil dari Yahoo (futures COMEX)
     watch_keys = [f"{m}:{s}" for m in ("crypto", "idx", "us") for s in watch.get(m, [])] + list(extra)
+    ES_MK = ("crypto", "gold")  # indikator Tren-Momentum hanya untuk kripto & emas (saham tidak perlu)
+    es_keys = [k for k in watch_keys if k.split(":")[0] in ES_MK]
     want = {("crypto", "BTC"), ("crypto", "ETH"), ("idx", "IHSG"), ("us", "SPX")}
     want |= {(m, s) for m in ("crypto", "idx", "us") for s in watch.get(m, [])}
     want |= {(m, r["symbol"]) for m, rows in scan.items() for r in rows}
@@ -323,20 +328,21 @@ def main() -> int:
                 if len(dw) >= 30:
                     charts[key]["1w"] = ohlc(dw, 104)
                 sig["1w"] = es_signal(dw)
-            es[key] = sig
+            if m in ES_MK:
+                es[key] = sig
 
     step("charts", load_charts)
     out["series"] = spark
     out["es"] = es
-    out["watch_keys"] = watch_keys
+    out["watch_keys"] = es_keys
     out["names"] = {k: GOLD_NAME for k in extra}
     out["es_alert_tf"] = alert_tfs
     status["series"] = len(charts)
 
-    # Alert Telegram saat sinyal Kalimasada aset watchlist BERUBAH menjadi BELI atau JUAL
-    es_prev = {k: v for k, v in (state.get("es_last") or {}).items() if k.count(":") == 2}
+    # Alert Telegram saat sinyal Tren-Momentum aset watchlist (kripto & emas) BERUBAH menjadi BELI atau JUAL
+    es_prev = {k: v for k, v in (state.get("es_last") or {}).items() if k.count(":") == 2 and k.split(":")[0] in ES_MK}
     es_events = []
-    for key in watch_keys:
+    for key in es_keys:
         m, s = key.split(":")
         for tf in alert_tfs:
             cur = (es.get(key) or {}).get(tf)
@@ -348,9 +354,9 @@ def main() -> int:
                     if cur["signal"] == "BELI" else \
                     ("Stochastic berbalik turun dari jenuh beli" if cur["sell_trigger"] else "EMA13 baru memotong ke bawah EMA21")
                 label = "Emas (XAU)" if m == "gold" else f"{s} ({MK_NAME[m]})"
-                msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} {TF_NAME[tf]}: Kalimasada (EMA13/21 + Stoch 5,3,3) → "
+                msg = (f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} {TF_NAME[tf]}: Tren-Momentum (EMA13/21 + Stoch 5,3,3) → "
                        f"{cur['signal']} ({why}; %K {cur['k']}, harga {cur['close']:g}). Bukan perintah transaksi.")
-                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "kalimasada", "message": msg, "telegram": False,
+                es_events.append({"time": now.isoformat(timespec="minutes"), "kind": "tren_momentum", "message": msg, "telegram": False,
                                   "short": f"{'🟢' if cur['signal'] == 'BELI' else '🔴'} {label} · {TF_NAME[tf]} → {cur['signal']} ({why}; harga {cur['close']:g})"})
             es_prev[k] = cur["signal"]
     state["es_last"] = es_prev
@@ -358,7 +364,7 @@ def main() -> int:
     if es_events and tg:
         lines = [e["short"] for e in es_events]
         shown = lines[:30]
-        text = "🔔 Smart Invest · Kalimasada (EMA13/21 + Stoch 5,3,3)\n\n" + "\n".join(shown)
+        text = "🔔 Smart Invest · Sinyal Tren-Momentum (EMA13/21 + Stoch 5,3,3)\n\n" + "\n".join(shown)
         if len(lines) > len(shown):
             text += f"\n\n…dan {len(lines) - len(shown)} sinyal lain (lihat dashboard)."
         text += "\n\nBukan perintah transaksi."
@@ -382,13 +388,22 @@ def main() -> int:
             state["last_sop_daily"] = today
             if tg:
                 al.send_telegram(sop_daily[:4000])
-        sent = False
-        if evs and tg:
-            text = "🧭 Smart Invest · Screening SOP\n\n" + "\n\n".join(e["short"] for e in evs[:15])
-            if len(evs) > 15:
-                text += f"\n\n…dan {len(evs) - 15} lainnya (lihat dashboard)."
-            sent = bool(al.send_telegram((text + "\n\nBukan perintah transaksi.")[:4000])[0])
-        sop_events = [{"time": now.isoformat(timespec="minutes"), "kind": e["kind"], "message": e["short"], "telegram": sent} for e in evs]
+        # Peringatan SIAP ENTRY (harga masuk zona entry / trigger entry) dikirim LEBIH DULU sebagai pesan tersendiri.
+        urgent = [e for e in evs if e["kind"] in ("sop_zone", "sop_entry")]
+        other = [e for e in evs if e not in urgent]
+        sent = {}
+        if urgent and tg:
+            text = "🚨 SIAP ENTRY · Screening SOP\n\n" + "\n\n".join(e["short"] for e in urgent[:10])
+            ok = bool(al.send_telegram((text + "\n\nCek grafik & konfirmasi dulu. Bukan perintah transaksi.")[:4000])[0])
+            sent.update({id(e): ok for e in urgent})
+        if other and tg:
+            text = "🧭 Smart Invest · Screening SOP\n\n" + "\n\n".join(e["short"] for e in other[:15])
+            if len(other) > 15:
+                text += f"\n\n…dan {len(other) - 15} lainnya (lihat dashboard)."
+            ok = bool(al.send_telegram((text + "\n\nBukan perintah transaksi.")[:4000])[0])
+            sent.update({id(e): ok for e in other})
+        sop_events = [{"time": now.isoformat(timespec="minutes"), "kind": e["kind"], "message": e["short"], "telegram": sent.get(id(e), False)}
+                      for e in urgent + other]
 
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
@@ -399,7 +414,9 @@ def main() -> int:
         for rr in db.scalars(select(RecommendationRecord).order_by(RecommendationRecord.id)):
             last_recs[f"{rr.market}:{rr.symbol}"] = {"rec": rr.recommendation, "score": rr.score}
     new_events = sop_events + es_events + new_events
-    events = (new_events + (state.get("events") or []))[:60]
+    old = [{**e, "message": str(e.get("message", "")).replace("Kalimasada", "Tren-Momentum"),
+            "kind": "tren_momentum" if e.get("kind") == "kalimasada" else e.get("kind")} for e in (state.get("events") or [])]
+    events = (new_events + old)[:60]
     out["events"] = events
     status["new_events"] = len(new_events)
 

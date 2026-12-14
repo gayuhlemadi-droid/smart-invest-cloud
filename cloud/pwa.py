@@ -3,10 +3,40 @@ Dipanggil workflow sebelum menerbitkan: python cloud/pwa.py out
 Tanpa pustaka tambahan: PNG ditulis langsung dengan zlib."""
 from __future__ import annotations
 
+import hashlib
 import struct
+import subprocess
 import sys
+import urllib.request
 import zlib
 from pathlib import Path
+
+# Pustaka grafik interaktif TradingView Lightweight Charts™ (Apache-2.0), versi dikunci + dicek hash.
+LW_VER = "5.4.0"
+LW_SHA256 = "c46c8cf0ece6dbb2c827220ac3c4f530b839766b3f87ec604c6e4a4587f48cbd"
+LW_URLS = [f"https://cdn.jsdelivr.net/npm/lightweight-charts@{LW_VER}/dist/lightweight-charts.standalone.production.js",
+           f"https://unpkg.com/lightweight-charts@{LW_VER}/dist/lightweight-charts.standalone.production.js"]
+
+
+def lw_lib(out: Path) -> str:
+    """Tulis out/lw.js. Urutan: CDN (hash harus cocok) → salinan dari branch site sebelumnya. Gagal = dashboard pakai grafik sederhana."""
+    for url in LW_URLS:
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                b = r.read()
+            if hashlib.sha256(b).hexdigest() == LW_SHA256:
+                (out / "lw.js").write_bytes(b)
+                return url
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        b = subprocess.run(["git", "show", "FETCH_HEAD:lw.js"], capture_output=True, check=True, timeout=30).stdout
+        if hashlib.sha256(b).hexdigest() == LW_SHA256:
+            (out / "lw.js").write_bytes(b)
+            return "branch site"
+    except Exception:  # noqa: BLE001
+        pass
+    return "gagal"
 
 
 def png(w: int, h: int, px) -> bytes:
@@ -58,4 +88,4 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True)
     for n in (180, 192, 512):
         (out / f"icon-{n}.png").write_bytes(icon(n))
-    print("ikon dibuat:", ", ".join(f"icon-{n}.png" for n in (180, 192, 512)))
+    print("lw.js:", lw_lib(out))

@@ -152,6 +152,7 @@ const INFO = {
   rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
   es: ["Tren-Momentum: EMA 13/21 + Stochastic 5,3,3", "Sinyal Tren-Momentum memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>6 timeframe</b>: 15 menit, 30 menit, 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Hanya untuk <b>kripto dan emas</b> (saham tidak memakai indikator ini): watchlist dihitung di keenamnya; kripto lain di 4 jam, harian & mingguan.<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam/30 menit/15 menit) untuk waktu masuk. Sinyal 15 & 30 menit cepat berubah dan lebih banyak sinyal palsu, jadi pakai hanya bila searah dengan timeframe besar. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah aturan baku EMA + Stochastic; ambangnya (mis. 20/80) bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 15 menit, 30 menit, 4 jam, harian, atau mingguan; semua perubahan dalam satu pembaruan (±30 menit) digabung menjadi satu pesan."],
   sop: ["Screening SOP futures", "Alur otomatis sesuai SOP Anda (Coinglass screening + Technical Research Modul 1–5 + Deep Understanding):<br><b>1 Volume</b> → <b>2 Funding</b> → <b>3 OI</b> → <b>4 Likuiditas</b> → <b>5 Struktur</b> 4 jam (arah) & harian → <b>6 Trigger</b> 1 jam → <b>7 Risk</b> (R:R & ukuran posisi).<br><br><b>Tier 1 · Prime</b>: semua kriteria inti lolos (volume, funding sehat, OI searah, struktur 4 jam valid, R:R ≥ 1:2) — pasang alert di zona, entry setelah trigger. <b>🎯 Trigger</b> = harga sudah di zona dan muncul trigger 1 jam.<br><b>Tier 2 · On watch</b>: struktur valid tapi 1–2 kriteria inti belum terpenuhi (mis. funding mulai tinggi, OI datar).<br><b>Tier 3 · Radar/skip</b>: volume tipis, struktur tidak jelas, funding overheated, atau banyak kriteria gagal.<br><br>Diperbarui ±30 menit; ringkasan dikirim ke Telegram sekali sehari setelah 07.30 WIB, plus alert saat koin masuk Tier 1 atau trigger entry muncul. Bukan perintah transaksi."],
+  spot: ["Spot · area beli & jual", "Untuk beli/jual <b>spot</b> (tanpa leverage) kripto & emas. Di timeframe terpilih (1 jam, 4 jam, 1 hari, 1 minggu, 1 bulan, 1 tahun), dashboard mencari swing low/high (titik balik) dari data candle Binance:<br>• <b>Area beli</b> = swing low terdekat di bawah harga sampai +0,5×ATR (Area beli 2 = support berikutnya yang lebih dalam).<br>• <b>Area jual</b> = swing high terdekat di atas harga dikurangi 0,5×ATR (Area jual 2 = resistance berikutnya).<br>• Status <b>DI AREA BELI / DI AREA JUAL / DI TENGAH</b> membandingkan harga live dengan area itu. Badge = sinyal Tren-Momentum di timeframe yang sama (1 tahun tanpa sinyal karena datanya sedikit).<br><br>Timeframe besar (1 minggu–1 tahun) cocok untuk investasi/akumulasi; 1–4 jam untuk waktu masuk. Emas memakai PAXG yang disesuaikan ke XAU. Bukan perintah transaksi."],
   sop_vol: ["1 · Volume", "Koin perpetual diurutkan menurut volume futures 24 jam (gabungan bursa utama: Binance, Bybit, OKX, Bitget, dll. via CoinGecko Derivatives). Lolos bila ≥ ambang (default $10 juta). <b>Volume / market cap &gt; 10%</b> = koin sedang ramai diperdagangkan. Volume tipis = gerakan mudah dimanipulasi."],
   sop_fund: ["2 · Funding rate", "Per 8 jam. <b>&gt; +0,03%</b> NO NEW LONG · <b>+0,01–0,03%</b> agak tinggi · <b>−0,01 s/d +0,01%</b> NETRAL (paling sehat) · <b>&lt; −0,02%</b> POTENTIAL LONG (short dominan, peluang short squeeze setelah konfirmasi).<br><br>Skala risiko: <b>normal</b> −0,05..+0,05% · <b>elevated</b> +0,05..+0,10% (perkecil posisi) · <b>tinggi</b> +0,10..+0,20% · <b>overheated</b> &gt; +0,20% (hindari long baru) · <b>negatif</b> &lt; −0,05%.<br>Funding = sentimen positioning, bukan sinyal arah; selalu cek bersama OI & struktur."],
   sop_oi: ["3 · Open interest (OI)", "OI = komitmen uang di futures. Bandingkan arah OI 24 jam dengan harga:<br><b>1. Harga naik + OI naik</b> → tren kuat & sehat (ikuti, cari continuation).<br><b>2. Harga naik + OI turun</b> → short squeeze, pump bisa gagal (jangan FOMO).<br><b>3. Harga turun + OI naik</b> → seller baru agresif, downtrend berlanjut (jangan counter-trend long).<br><b>4. Harga turun + OI turun</b> → long unwinding, seller mulai habis, potensi reversal (cari demand).<br>OI berubah &lt; 2% dianggap datar. Sumber: snapshot OI gabungan per jam (setelah 24 jam data) atau riwayat OI OKX."],
@@ -440,7 +441,7 @@ function sopPage() {
   return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
   <p class="tiny mute" style="margin-top:12px">Heatmap likuidasi Coinglass berbayar, jadi zona likuiditas di sini adalah perkiraan dari equal high/low. Untuk altcoin, utamakan spot/tanpa leverage. Bukan perintah transaksi.</p>`;
 }
-let SOPCH = "4h";
+let SOPCH = "4h"; // Futures: 15m, 30m, 45m, 1J, 4J (data langsung Binance; 45m digabung dari 15m)
 async function openSop(sym) {
   const r = (D.sop?.rows || []).find((x) => x.symbol === sym); if (!r) return;
   const pl = r.plan, fs = r.funding_status || {}, sc = r.scenario, lv = r.levels || {};
@@ -449,7 +450,7 @@ async function openSop(sym) {
   $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(sym)}</div><div class="small mute">Perpetual · ${esc(r.funding_src || "")}</div></div><div style="text-align:right">${tierB(r.tier)}<div style="margin-top:4px">${sideB(r.side)}</div></div></div>
   <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800" data-lp="${esc(sym)}">${px(r.price)}</span><span class="small">${pct(r.chg24)} 24j · vol ${usd(r.vol24)} · OI ${usd(r.oi)}</span></div>
   <div class="explain"><b>${r.ready ? "🎯 " : ""}Keputusan</b><p>${esc(r.tier_why)}</p><p><b>${esc(r.action)}</b></p>${r.quant ? `<p class="tiny mute">${esc(r.quant)} (quant trigger: harga + OI + funding).</p>` : ""}</div>
-  <div class="row" style="flex-wrap:wrap"><div class="seg" id="sopr">${[["4h", "4J"], ["1h", "1J"], ["1d", "Harian"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+  <div class="row" style="flex-wrap:wrap"><div class="seg" id="sopr">${[["15m", "15m"], ["30m", "30m"], ["45m", "45m"], ["1h", "1J"], ["4h", "4J"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
   <div id="sopchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
   <div class="legend tiny mute"><span><i style="background:#22c55e"></i>zona ${r.side === "bearish" ? "supply" : "demand"}</span><span><i style="background:#f04444"></i>SL</span><span><i style="background:#a3e635"></i>TP</span><span><i style="background:#38bdf8"></i>EMA 13</span><span><i style="background:#f59e0b"></i>EMA 21</span></div>
   <h2 style="margin-top:14px">Checklist SOP ${ii("sop")}</h2>
@@ -487,11 +488,13 @@ async function openSop(sym) {
     <div>Leverage efektif<b class="mono ${lev > 5 ? "down" : lev > 3 ? "warn" : "up"}">${nf(lev, 2)}×</b></div><div>Potensi TP1<b class="mono up">$${nf(qty * Math.abs(pl.tp1 - pl.entry), 2)}</b></div>
     ${rk > 2 ? '<div class="warn">Risiko di atas 2% per trade — melebihi golden rule SOP.</div>' : ""}${lev > 5 ? '<div class="warn">Leverage efektif > 5× — perkecil posisi.</div>' : ""}`; };
   if (pl) { $("#sz_cap").oninput = $("#sz_r").oninput = size; size(); }
-  const paint = () => { const w = $("#sopchart"); if (!w) return; const cs = (C?.[`crypto:${sym}`] || {})[SOPCH] || (C?.[`sop:${sym}`] || {})[SOPCH];
-    if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${SOPCH === "4h" ? "4 jam" : SOPCH === "1h" ? "1 jam" : "harian"} untuk ${esc(sym)} belum tersedia.</div>`; return; }
-    const n = { "4h": 120, "1h": 150, "1d": 120 }[SOPCH];
+  const paint = async () => { const w = $("#sopchart"); if (!w) return; const tf = SOPCH; let cs = null;
+    try { cs = await getBars(sym, tf); } catch { cs = (C?.[`crypto:${sym}`] || {})[tf] || (C?.[`sop:${sym}`] || {})[tf]; }
+    if (tf !== SOPCH || !$("#sopchart")) return;
+    if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${tf} untuk ${esc(sym)} belum tersedia.</div>`; return; }
+    const n = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 120 }[tf];
     const lv2 = pl ? [{ n: "zona", v: pl.zone_hi, c: "#22c55e" }, { n: "", v: pl.zone_lo, c: "#22c55e" }, { n: "SL", v: pl.sl, c: "#f04444" }, { n: "TP1", v: pl.tp1, c: "#a3e635" }, { n: "TP2", v: pl.tp2, c: "#84cc16" }] : [];
-    tvChart(w, cs, { levels: lv2, showInd: true, intraday: SOPCH !== "1d", focus: n, key: "sop:" + sym, tf: SOPCH, live: sym }); };
+    tvChart(w, cs, { levels: lv2, showInd: true, intraday: true, focus: n, key: "sop:" + sym, tf, live: sym, kline: tf !== "45m" }); };
   document.querySelectorAll("#sopr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#sopr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
   try { await loadCharts(); paint(); } catch (err) { const w = $("#sopchart"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }
 }
@@ -577,6 +580,107 @@ function startLive() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { lvConnect(); liveTick(); } });
 }
 
+/* ---------- candle langsung dari Binance (Futures 15m–4J, Spot 1J–1T) ---------- */
+const KC = {};
+async function bnK(sym, iv, limit = 500) {
+  const key = sym + ":" + iv, hit = KC[key]; if (hit && Date.now() - hit.at < 60000) return hit.d;
+  const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${toB(sym)}USDT&interval=${iv}&limit=${limit}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`Data ${sym} tidak tersedia di Binance.`);
+  const j = await r.json(), d = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  j.forEach((x) => { d.t.push(Math.floor(x[0] / 1000)); d.o.push(+x[1]); d.h.push(+x[2]); d.l.push(+x[3]); d.c.push(+x[4]); d.v.push(+x[5]); });
+  if (sym === "XAU" && d.c.length) { const b = goldBasis(d.c[d.c.length - 1]); if (b) ["o", "h", "l", "c"].forEach((f) => (d[f] = d[f].map((v) => v * b))); }
+  KC[key] = { at: Date.now(), d }; return d;
+}
+function aggBars(d, bucket) {
+  const o = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  d.t.forEach((t, i) => { const b = bucket(t), n = o.t.length - 1;
+    if (n < 0 || o.t[n] !== b) { o.t.push(b); o.o.push(d.o[i]); o.h.push(d.h[i]); o.l.push(d.l[i]); o.c.push(d.c[i]); o.v.push(d.v[i]); }
+    else { o.h[n] = Math.max(o.h[n], d.h[i]); o.l[n] = Math.min(o.l[n], d.l[i]); o.c[n] = d.c[i]; o.v[n] += d.v[i]; } });
+  return o;
+}
+async function getBars(sym, tf) {
+  if (tf === "45m") return aggBars(await bnK(sym, "15m", 1000), (t) => Math.floor(t / 2700) * 2700);
+  if (tf === "1Y") return aggBars(await bnK(sym, "1M", 500), (t) => Date.UTC(new Date(t * 1000).getUTCFullYear(), 0, 1) / 1000);
+  return bnK(sym, tf, tf === "15m" ? 1000 : 500);
+}
+function tmSignal(d) { // aturan Tren-Momentum yang sama dengan server (candle tutup)
+  const n = d.c.length - 1; if (n < 30) return null;
+  const { e13, e21, k, d: dd } = esMarks(d), up = (i) => e13[i] > e21[i];
+  if ([n, n - 1, n - 2].some((i) => k[i] == null || dd[i] == null)) return null;
+  const emaUp = [n - 2, n - 1, n].some((i) => up(i) && !up(i - 1)), emaDn = [n - 2, n - 1, n].some((i) => !up(i) && up(i - 1));
+  const kxU = [n - 1, n].some((i) => k[i] > dd[i] && k[i - 1] <= dd[i - 1]), kxD = [n - 1, n].some((i) => k[i] < dd[i] && k[i - 1] >= dd[i - 1]);
+  const buy = kxU && Math.min(k[n], k[n - 1], k[n - 2]) < 20, sell = kxD && Math.max(k[n], k[n - 1], k[n - 2]) > 80, tu = up(n), kk = k[n];
+  return tu && (buy || (emaUp && kk < 80)) ? "BELI" : !tu && (sell || (emaDn && kk > 20)) ? "JUAL" : tu && kk > 80 ? "WASPADA" : !tu && kk < 20 ? "PANTAU" : tu ? "TAHAN" : "HINDARI";
+}
+function spotAreas(d, tf) {
+  const n = d.c.length; if (n < 6) return null;
+  const cl = Object.fromEntries(Object.entries(d).map(([f, a]) => [f, a.slice(0, -1)])), price = d.c[n - 1];
+  const kw = { "1h": 3, "4h": 3, "1d": 3, "1w": 2, "1M": 2, "1Y": 1 }[tf] || 3, m = cl.c.length;
+  const tr = cl.c.map((c, i) => (i ? Math.max(cl.h[i] - cl.l[i], Math.abs(cl.h[i] - cl.c[i - 1]), Math.abs(cl.l[i] - cl.c[i - 1])) : cl.h[i] - cl.l[i]));
+  const w = tr.slice(-14), a = w.reduce((s, x) => s + x, 0) / w.length || price * 0.02;
+  const lows = [], highs = [];
+  for (let i = kw; i < m - kw; i++) {
+    let H = true, L = true;
+    for (let j = i - kw; j <= i + kw; j++) { if (j === i) continue;
+      if (j < i ? cl.h[j] >= cl.h[i] : cl.h[j] > cl.h[i]) H = false;
+      if (j < i ? cl.l[j] <= cl.l[i] : cl.l[j] < cl.l[i]) L = false; }
+    if (H && cl.h[i] > price) highs.push(cl.h[i]); if (L && cl.l[i] < price) lows.push(cl.l[i]);
+  }
+  const ded = (arr) => arr.reduce((o, p) => (o.length && Math.abs(p - o[o.length - 1]) < 0.5 * a ? o : [...o, p]), []);
+  const L = ded(lows.sort((x, y) => y - x)), Hh = ded(highs.sort((x, y) => x - y));
+  if (!L.length) { const mn = Math.min(...cl.l); if (mn < price) L.push(mn); }
+  const buy = L.slice(0, 2).map((p) => ({ lo: p, hi: Math.min(price, p + 0.5 * a) })), sell = Hh.slice(0, 2).map((p) => ({ lo: Math.max(price, p - 0.5 * a), hi: p }));
+  return { price, a, buy, sell, sig: tf === "1Y" ? null : tmSignal(cl), inBuy: !!buy[0] && price <= buy[0].hi + 0.1 * a, inSell: !!sell[0] && price >= sell[0].lo - 0.1 * a };
+}
+const SP = { tf: "1d", busy: false }, SPR = {};
+const SPTF = [["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]];
+const SPN = { "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan", "1M": "bulanan", "1Y": "tahunan" };
+const spotList = () => [...(D.watch_keys || []).filter((k) => k.startsWith("crypto:")).map((k) => k.split(":")[1]), ...(D.series?.["gold:XAU"] ? ["XAU"] : [])];
+const dpct = (z, p) => nf((z / p - 1) * 100, 1) + "%";
+function spotPage() {
+  const rows = spotList().map((s) => { const r = SPR[s + ":" + SP.tf], nm = s === "XAU" ? "Emas (XAU)" : s;
+    if (!r || r.err) return `<div class="item" data-spot="${s}"><div><span class="sym">${nm}</span><div class="small mute">${r ? esc(r.err) : "memuat…"}</div></div><div></div></div>`;
+    const zb = r.buy[0], zs = r.sell[0];
+    const st = r.inBuy ? '<span class="badge b-BELI">DI AREA BELI</span>' : r.inSell ? '<span class="badge b-JUAL">DI AREA JUAL</span>' : '<span class="badge b-HINDARI">DI TENGAH</span>';
+    return `<div class="item" data-spot="${s}"><div><span class="sym">${nm}</span> ${r.sig ? badge(r.sig) : ""}<div class="small"><span class="mono" data-lp="${s}">${px(r.price)}</span></div>
+      <div class="tiny" style="margin-top:3px"><b class="up">Beli</b> ${zb ? `<span class="mono">${px(zb.lo)}–${px(zb.hi)}</span> (${dpct(zb.hi, r.price)})` : "–"} · <b class="down">Jual</b> ${zs ? `<span class="mono">${px(zs.lo)}–${px(zs.hi)}</span> (+${dpct(zs.lo, r.price)})` : "di atas harga tertinggi"}</div></div>
+      <div style="text-align:right">${st}</div></div>`; }).join("");
+  return `<div class="card"><h2>Spot · area beli & jual ${ii("spot")}</h2><div class="seg">${SPTF.map(([k, nm]) => `<button data-sptf="${k}" class="${SP.tf === k ? "on" : ""}">${nm}</button>`).join("")}</div>
+  <p class="tiny mute" style="margin:8px 0 0">Timeframe ${SPN[SP.tf]} · 1J = 1 jam · 4J = 4 jam · 1H = 1 hari · 1Mg = 1 minggu · 1B = 1 bulan · 1T = 1 tahun. Data langsung Binance. Ketuk koin untuk grafik & penjelasan.</p></div>
+  <div class="list" style="margin-top:12px">${rows || '<div class="empty">Belum ada daftar koin.</div>'}</div>`;
+}
+async function spotLoad() {
+  if (SP.busy) return; SP.busy = true; const tf = SP.tf;
+  try { await Promise.all(spotList().map(async (s) => { const key = s + ":" + tf; if (SPR[key] && Date.now() - SPR[key].at < 60000) return;
+    try { const d = await getBars(s, tf), r = spotAreas(d, tf); SPR[key] = r ? { ...r, at: Date.now() } : { err: "Data belum cukup.", at: Date.now() }; }
+    catch (e) { SPR[key] = { err: e.message, at: Date.now() }; } })); } finally { SP.busy = false; }
+  if (TAB === "spot") render();
+}
+function spotExplain(s, r, tf) {
+  const b = r.buy.map((z, i) => `<li><b class="up">Area beli ${i + 1}</b>: <span class="mono">${px(z.lo)}–${px(z.hi)}</span> (${dpct(z.hi, r.price)} dari harga)</li>`).join("") || "<li>Tidak ada support di bawah harga pada data timeframe ini.</li>";
+  const j = r.sell.map((z, i) => `<li><b class="down">Area jual ${i + 1}</b>: <span class="mono">${px(z.lo)}–${px(z.hi)}</span> (+${dpct(z.lo, r.price)} dari harga)</li>`).join("") || "<li>Harga di atas semua resistance yang tercatat (area harga tertinggi) — belum ada area jual historis; lindungi untung dengan trailing stop.</li>";
+  const st = r.inBuy ? "Harga <b class='up'>sedang di area beli</b> — area wajar untuk mencicil beli (spot)." : r.inSell ? "Harga <b class='down'>sedang di area jual</b> — area wajar untuk ambil untung sebagian." : "Harga <b>di tengah</b> — tunggu turun ke area beli atau naik ke area jual.";
+  return `<div class="explain"><b>Spot ${SPN[tf]}</b><p>${st}${r.sig ? ` Sinyal Tren-Momentum ${SPN[tf]}: ${badge(r.sig)}.` : ""}</p><ul class="clean small">${b}${j}</ul>
+  <p class="tiny mute">Area beli = swing low terdekat di bawah harga (+0,5×ATR); area jual = swing high terdekat di atas harga (−0,5×ATR).${r.buy[0] ? ` Batas rugi spot yang wajar: sedikit di bawah area beli 1 (±${px(r.buy[0].lo - 0.5 * r.a)}).` : ""} Bukan perintah transaksi.</p></div>`;
+}
+async function openSpot(s) {
+  let tf = SP.tf;
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${s === "XAU" ? "Emas" : esc(s)}</div><div class="small mute">Spot · area beli & jual${s === "XAU" ? " · via PAXG" : ""}</div></div><span class="mono" style="font-size:22px;font-weight:800" data-lp="${s}">–</span></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="spr">${SPTF.map(([k, nm]) => `<button data-k="${k}" class="${tf === k ? "on" : ""}">${nm}</button>`).join("")}</div>${ii("chart")}</div>
+  <div id="spchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div><div class="legend tiny mute"><span class="up">— area beli</span><span class="down">— area jual</span><span>↔ geser · 🤏 zoom · candle terakhir live</span></div>
+  <div id="spinfo"></div><button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true); liveApply(false);
+  const paint = async () => { const w = $("#spchart"); if (!w) return;
+    try { const d = await getBars(s, tf), r = spotAreas(d, tf); if (!r) throw new Error("Data belum cukup untuk timeframe ini.");
+      const lv = [...r.buy.flatMap((z, i) => [{ n: "Beli " + (i + 1), v: z.hi, c: "#22c55e" }, { n: "", v: z.lo, c: "#22c55e" }]), ...r.sell.flatMap((z, i) => [{ n: "Jual " + (i + 1), v: z.lo, c: "#f04444" }, { n: "", v: z.hi, c: "#f04444" }])];
+      tvChart(w, d, { levels: lv, showInd: tf !== "1Y", intraday: tf === "1h" || tf === "4h", focus: { "1h": 150, "4h": 150, "1d": 180, "1w": 156, "1M": 120, "1Y": 20 }[tf], key: "spot:" + s, tf, live: toB(s), kline: s !== "XAU" && tf !== "1Y" });
+      $("#spinfo").innerHTML = spotExplain(s, r, tf);
+      const hp = $("#sheetbody [data-lp]"); if (hp && hp.textContent === "–") hp.textContent = px(r.price);
+    } catch (e) { chartKill(); w.innerHTML = `<div class="empty small">${esc(e.message)}</div>`; } };
+  document.querySelectorAll("#spr button").forEach((b) => (b.onclick = () => { tf = b.dataset.k; document.querySelectorAll("#spr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  paint();
+}
+
 /* ---------- grafik interaktif gaya TradingView (Lightweight Charts™ by TradingView, Apache-2.0) ---------- */
 let CHL = null;
 function chartKill() { if (CHL) { try { CHL.ro && CHL.ro.disconnect(); CHL.chart.remove(); } catch {} CHL = null; setTimeout(lvSync, 0); } }
@@ -626,7 +730,7 @@ function tvChart(wrap, full, o) {
   const fmtT = (t) => new Date((t - WIB_S) * 1000).toLocaleString("id-ID", o.intraday ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" } : { day: "2-digit", month: "short", year: "2-digit", timeZone: "Asia/Jakarta" });
   const legend = (b) => { if (!b || !leg) return; const up = b.close >= b.open; leg.innerHTML = `<span class="mute">${fmtT(b.time)}</span> O <b>${px(b.open)}</b> H <b>${px(b.high)}</b> L <b>${px(b.low)}</b> C <b class="${up ? "up" : "down"}">${px(b.close)}</b>`; };
   chart.subscribeCrosshairMove((p) => { const b = p && p.time != null ? p.seriesData.get(cs) : null; if (CHL) CHL.hover = !!b; legend(b || CHL?.last); });
-  CHL = { chart, cs, vs, e13s, e21s, last: bars[n - 1], key: o.key, tf: o.tf, live: !!o.live, bsym: o.live || "", kline: !!o.live && o.live !== "PAXG", full, T, legend, hover: false };
+  CHL = { chart, cs, vs, e13s, e21s, last: bars[n - 1], key: o.key, tf: o.tf, live: !!o.live, bsym: o.live || "", kline: o.kline != null ? !!o.kline : !!o.live && o.live !== "PAXG", full, T, legend, hover: false };
   legend(CHL.last);
   setTimeout(lvSync, 0);
 }
@@ -649,22 +753,25 @@ function chartKline(sym, k) { // kripto: candle live dari aliran kline Binance p
 }
 function chartTick(sym, price) { // emas (PAXG→XAU): geser candle terakhir mengikuti harga live
   const c = CHL; if (!c || c.kline || sym !== c.bsym) return;
-  const b = goldBasis(price); if (!b) return; const p = price * b, L = c.last;
+  const b = sym === "PAXG" ? goldBasis(price) : 1; if (!b) return; const p = price * b, L = c.last;
   chartBar({ time: L.time, open: L.open, high: Math.max(L.high, p), low: Math.min(L.low, p), close: p });
 }
 
 /* ---------- navigasi ---------- */
-const TABS = [["home", "Beranda"], ["sop", "Screening"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
+const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
 function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
 function render() {
   const age = (Date.now() - new Date(D.generated_at)) / 60000;
   $("#upd").innerHTML = `${wib(D.generated_at)}${age > 90 ? ` <span class="warn">· ${nf(age / 60, 1)} jam lalu</span>` : ""}${D.is_demo ? ' <b class="warn">DEMO</b>' : ""}`;
   $("#tabs").innerHTML = TABS.map(([k, n]) => `<button class="${TAB === k ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : marketPage(TAB);
+  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : TAB === "spot" ? spotPage() : marketPage(TAB);
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
   document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = F.flag === b.dataset.flag && b.dataset.flag ? "" : b.dataset.flag; render(); }));
   document.querySelectorAll("[data-sop]").forEach((el) => (el.onclick = () => openSop(el.dataset.sop)));
+  document.querySelectorAll("[data-spot]").forEach((el) => (el.onclick = () => openSpot(el.dataset.spot)));
+  document.querySelectorAll("[data-sptf]").forEach((b) => (b.onclick = () => { SP.tf = b.dataset.sptf; render(); spotLoad(); }));
+  if (TAB === "spot" && spotList().some((x) => !SPR[x + ":" + SP.tf])) spotLoad();
   document.querySelectorAll("[data-tierf]").forEach((b) => (b.onclick = () => { const v = b.dataset.tierf; SF.tier = v === "ready" ? "ready" : +v; render(); }));
   document.querySelectorAll("[data-estf]").forEach((b) => (b.onclick = () => { F.estf = b.dataset.estf; render(); }));
   const q = $("#q"); if (q) { q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); }; $("#sort").value = F.sort; $("#sort").onchange = (e) => { F.sort = e.target.value; render(); }; }

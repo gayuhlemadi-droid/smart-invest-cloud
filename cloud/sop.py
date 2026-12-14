@@ -28,7 +28,11 @@ MAJOR = ("binance", "bybit", "okx", "bitget", "gate", "hyperliquid", "mexc", "bi
          "bitmex", "kraken", "coinbase", "bitfinex", "crypto.com", "whitebit", "bitmart", "phemex", "dydx")
 FUND_PREF = ("binance", "bybit", "okx", "bitget")
 SYM_OK = re.compile(r"^(?!.*USDT?$)[A-Z0-9]{2,12}$")  # buang kontrak non-kripto/aneh (mis. XYZ:NVDA, KXBTUSDT)
-DEFAULT = {"universe": 30, "min_volume_usd": 10_000_000, "rr_min": 2.0, "risk_pct": 1.0, "modal_usd": None}
+DEFAULT = {"universe": 30, "min_volume_usd": 200_000_000, "rr_min": 2.0, "risk_pct": 1.0, "modal_usd": None,
+           # SOP Lesson 2: volume futures 24 jam minimum per kelas koin (altcoin mid-cap $200 juta)
+           "vol_major": {"BTC": 8_000_000_000, "ETH": 3_000_000_000, "SOL": 800_000_000},
+           "max_pump_pct": 15.0,  # SOP Lesson 1: jangan kejar koin yang sudah terbang (batas perkiraan)
+           "max_tier1": 5, "max_tier2": 10}  # SOP Lesson 3: Tier 1 maks 3–5, Tier 2 maks 8–10
 
 
 def _f(x):
@@ -127,6 +131,16 @@ def okx_funding(get_json, base: str):
         return None
 
 
+def okx_fund_hist(get_json, base: str):
+    """Riwayat funding OKX (terbaru dulu, %) untuk cek lonjakan 24 jam."""
+    try:
+        d = get_json(f"{OKX}/api/v5/public/funding-rate-history", "OKX", params={"instId": f"{base}-USDT-SWAP", "limit": 6}).get("data") or []
+        v = [_f(x.get("realizedRate") or x.get("fundingRate")) for x in d]
+        return [x * 100 for x in v if x is not None] or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def okx_oi(get_json, base: str):
     """Riwayat OI per jam dari OKX (USD). Dipakai bila snapshot agregat sendiri belum 24 jam."""
     try:
@@ -159,7 +173,7 @@ def atr(df, n=14) -> pd.Series:
     return tr.rolling(n).mean()
 
 
-def swings(df, k=3) -> list[tuple[int, str, float]]:
+def swings(df, k=2) -> list[tuple[int, str, float]]:
     H, L = df["high"].to_numpy(), df["low"].to_numpy()
     out = []
     for i in range(k, len(df) - k):
@@ -170,7 +184,7 @@ def swings(df, k=3) -> list[tuple[int, str, float]]:
     return out
 
 
-def structure(df, k=3) -> dict | None:
+def structure(df, k=2) -> dict | None:
     if df is None or len(df) < 60:
         return None
     a = float(atr(df).iloc[-1])
@@ -415,14 +429,15 @@ def plan(side, zone, st, lv, price, rr_min):
             "tp_from": "resistance/likuiditas" if tg else "kelipatan risiko (tidak ada resistance di atas)"}
 
 
-def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None):
+def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None, spot_vol=None, fhist=None):
     price = u["price"]
     ref = float((h1 if h1 is not None and len(h1) else d4)["close"].iloc[-1]) if (h1 is not None or d4 is not None) else None
     if ref and (not price or abs(price / ref - 1) > 0.15):  # beda satuan kontrak (mis. 1000PEPE) → pakai harga grafik
         price = ref
     st4, std = structure(d4), structure(d1)
     rows: list[dict] = []
-    vol_ok = u["vol24"] >= cfg["min_volume_usd"]
+    vthr = (cfg.get("vol_major") or {}).get(u["symbol"], cfg["min_volume_usd"])
+    vol_ok = u["vol24"] >= vthr
     ratio = (u["vol24"] / mcap * 100) if mcap else None
     fs, frisk = funding_status(u["funding"]), funding_risk(u["funding"])
     sc = oi_scenario(u["chg24"], oi.get("c24") if oi else None)
@@ -440,21 +455,41 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None):
     def add(key, ok, title, detail, core=False):
         rows.append({"key": key, "ok": None if ok is None else bool(ok), "title": title, "detail": detail, "core": core})
 
-    add("volume", vol_ok, "Volume 24 jam tinggi", f"{usd(u['vol24'])} di {u['n_ex']} bursa (ambang {usd(cfg['min_volume_usd'])}).", True)
-    add("vol_mcap", None if ratio is None else ratio >= 10, "Rasio volume / market cap > 10%",
-        f"{ratio:.1f}%" if ratio is not None else "Market cap tidak tersedia.")
+    add("volume", vol_ok, "Volume futures 24 jam di atas ambang", f"{usd(u['vol24'])} di {u['n_ex']} bursa (ambang {usd(vthr)}"
+        + (" untuk koin ini" if u["symbol"] in (cfg.get("vol_major") or {}) else " untuk altcoin mid-cap") + ")."
+        + ("" if vol_ok else " Volume tipis: skip atau perkecil ukuran posisi drastis."), True)
+    add("vol_mcap", None if ratio is None else ratio >= 10, "Rasio volume / market cap ≥ 10% (velocity)",
+        (f"{ratio:.1f}%" + (" — volume melebihi market cap (sangat responsif)." if ratio >= 100 else "")) if ratio is not None else "Market cap tidak tersedia.", True)
+    ch = u["chg24"]
+    if side in ("bullish", "bearish") and ch is not None:
+        want_up = side == "bullish"
+        add("momentum", (ch > 0) if want_up else (ch < 0), f"Harga 24 jam searah ({'positif' if want_up else 'negatif'})", f"{ch:+.2f}% dalam 24 jam.")
+        fomo = abs(ch) > cfg["max_pump_pct"] and ((ch > 0) == want_up)
+        add("fomo", not fomo, "Tidak mengejar harga yang sudah terbang",
+            f"Sudah bergerak {ch:+.2f}% (> {cfg['max_pump_pct']:g}%) — tunggu pullback sehat, jangan FOMO." if fomo else f"Gerak 24 jam {ch:+.2f}% masih wajar.", True)
+    if spot_vol is not None and u["vol24"]:
+        sr = spot_vol / u["vol24"] * 100
+        add("spot", sr >= 10, "Volume spot ikut aktif", f"Spot {usd(spot_vol)} = {sr:.0f}% dari volume futures"
+            + ("" if sr >= 10 else " — futures ramai tapi spot tipis: kemungkinan permainan leverage (perkiraan, ambang 10%).") + ".")
     f = u["funding"]
     if side == "bearish":
         f_ok = None if f is None else (f >= -0.02 and f < 0.10)
     else:
         f_ok = None if f is None else (-0.05 < f <= 0.03)
     add("funding", f_ok, "Funding rate sehat", f"{f:+.4f}% per 8 jam — {fs['label']} (risiko {frisk})." if f is not None else "Tidak ada data.", True)
+    if fhist and len(fhist) >= 3:
+        jump = fhist[0] - min(fhist[1:4])
+        add("fspike", jump <= 0.03, "Funding tidak melonjak 24 jam", f"Funding OKX 24 jam terakhir: {' → '.join(f'{x:+.3f}%' for x in reversed(fhist[:4]))}"
+            + (f" — naik {jump:+.3f} poin (spike, long makin crowded)." if jump > 0.03 else "."), side == "bullish")
     if sc:
         want = {"bullish": (1,), "bearish": (3,)}.get(side, ())
         oi_ok = sc["code"] in want if side else None
         add("oi", oi_ok, "OI mendukung arah", f"{sc['label']} (harga {u['chg24']:+.2f}%, OI 24j {oi['c24']:+.1f}%): {sc['read']}", True)
     else:
         add("oi", None, "OI mendukung arah", "Perubahan OI 24 jam belum tersedia.", True)
+    if oi and oi.get("c4") is not None:
+        c4 = oi["c4"]
+        add("oi4", c4 > 2, "OI 4 jam naik (uang baru masuk)", f"OI 4 jam {c4:+.1f}%" + (" — ada posisi baru dibuka agresif." if c4 > 2 else " — belum ada uang baru yang berarti."))
     if st4:
         st_ok = side is not None and st4["bias"] == side
         add("struktur", st_ok, "Struktur 4 jam valid",
@@ -500,6 +535,19 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None):
         action = "Pantau. Syarat naik ke Tier 1: " + ", ".join(r["title"].lower() for r in fails) + "."
     else:
         action = "Hindari trading agresif; tinjau ulang nanti."
+    alert_text = None
+    if pl and side in ("bullish", "bearish"):
+        zn = "demand" if side == "bullish" else "supply"
+        why2 = [f"retest zona {zn} 4J {pl['zone_lo']:g}–{pl['zone_hi']:g}"]
+        if oi and oi.get("c24") is not None:
+            why2.append(f"OI 24j {oi['c24']:+.0f}%")
+        if f is not None:
+            why2.append(f"funding {fs['label'].lower()}")
+        alert_text = (f"{u['symbol']}/USDT — {pl['alert']:g} — {', '.join(why2)} — tunggu trigger 1J/15M (rejection/engulfing/BoS minor) "
+                      f"lalu {pl['side']}; SL {pl['sl']:g}, TP1 {pl['tp1']:g}, R:R 1:{pl['rr']}. Close 4J {'di bawah' if side == 'bullish' else 'di atas'} "
+                      f"{pl['invalidation']:g} = setup batal.")
+        if tier == 1 and not ready:
+            action = "Alert: " + alert_text
     quant = None
     if sc and side:
         quant = "Quant trigger mendukung " + ("long" if sc["code"] in (1, 4) and (f or 0) >= -0.05 else "short" if sc["code"] in (2, 3) else "–")
@@ -513,7 +561,7 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None):
         "levels": {"resistance": [r6(x) for x in lv["resistance"]], "support": [r6(x) for x in lv["support"]],
                    "liq_above": lv["liq_above"], "liq_below": lv["liq_below"]},
         "fib": {k: r6(v) for k, v in fz.items()} if fz else None, "plan": pl, "triggers": trig, "checks": rows,
-        "es4": es4, "quant": quant,
+        "es4": es4, "quant": quant, "alert_text": alert_text,
     }
 
 
@@ -560,6 +608,14 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
     for s in pick:
         if by[s]["funding"] is None:
             by[s]["funding"], by[s]["funding_src"] = okx_funding(get_json, s), "okx"
+    spot = {}
+    try:  # volume spot (USDT) OKX untuk cek "futures ramai tapi spot tipis" (SOP Lesson 6)
+        for x in get_json(f"{OKX}/api/v5/market/tickers", "OKX", params={"instType": "SPOT"}).get("data") or []:
+            inst = x.get("instId") or ""
+            if inst.endswith("-USDT"):
+                spot[inst[:-5]] = _f(x.get("volCcy24h"))
+    except Exception:  # noqa: BLE001
+        pass
     mc = {}
     try:
         for c in markets(250, 1):
@@ -607,7 +663,25 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
                     errors.append(f"{s} {tf}: {type(e).__name__}")
         try:
             es4 = ((es_all.get(f"crypto:{s}") or {}).get("4h") or {}).get("signal")
-            r = evaluate(u, dfs["1d"], dfs["4h"], dfs["1h"], oi or {}, cfg, mc.get(s), es4)
+            fh = okx_fund_hist(get_json, s)
+            time.sleep(0.25)
+            r = evaluate(u, dfs["1d"], dfs["4h"], dfs["1h"], oi or {}, cfg, mc.get(s), es4, spot.get(s), fh)
+            if r["tier"] == 1 and not r["ready"] and r["plan"] and r["st4"] and any(c["key"] == "lokasi" and c["ok"] for c in r["checks"]):
+                try:  # SOP Lesson 8: turun ke 15M untuk trigger presisi
+                    d15 = router.get_ohlcv("crypto", s, "15m").df
+                    t15 = triggers(d15, r["side"], {"lo": r["plan"]["zone_lo"], "hi": r["plan"]["zone_hi"]}, r["st4"]["atr"])
+                except Exception:  # noqa: BLE001
+                    t15 = []
+                if t15:
+                    for t in t15:
+                        t["name"] += " (15M)"
+                    r["triggers"] = t15 + r["triggers"]
+                    r["ready"] = True
+                    r["action"] = "SIAP: trigger muncul di zona — eksekusi sesuai rencana & ukuran posisi."
+                    for c in r["checks"]:
+                        if c["key"] == "trigger":
+                            c["ok"], c["title"] = True, "Trigger entry 1 jam / 15 menit"
+                            c["detail"] = "; ".join(t["name"] for t in r["triggers"][:3])
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s}: {type(e).__name__}: {str(e)[:80]}")
             continue
@@ -621,7 +695,13 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
                     ch[tf] = ohlc_fn(dfs[tf], n)
             if ch:
                 charts[f"sop:{s}"] = ch
-    rows.sort(key=lambda r: (r["tier"], not r["ready"], -(r["vol24"] or 0)))
+    # SOP Lesson 1 & 3: urut OI 4 jam terbesar; Tier 1 maks 5, Tier 2 maks 10 (sisanya turun tier)
+    rows.sort(key=lambda r: (r["tier"], not r["ready"], -(r["oi_c4"] if r["oi_c4"] is not None else -999), -(r["vol24"] or 0)))
+    for t, cap in ((1, int(cfg["max_tier1"])), (2, int(cfg["max_tier2"]))):
+        for r in [x for x in rows if x["tier"] == t][cap:]:
+            r["tier"], r["ready"] = t + 1, False
+            r["tier_why"] = f"Tier {t} penuh (maks {cap} koin, SOP watchlist) — prioritas lebih rendah. " + r["tier_why"]
+    rows.sort(key=lambda r: (r["tier"], not r["ready"], -(r["oi_c4"] if r["oi_c4"] is not None else -999), -(r["vol24"] or 0)))
     btc = by.get("BTC")
     return {"generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
             "counts": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
@@ -654,8 +734,7 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
             else:
                 size = f" Ukuran posisi = (modal × {cfg['risk_pct']:g}%) ÷ {per:.6g}."
         if r["tier"] == 1 and p.get("tier") != 1 and pl:
-            evs.append({"kind": "sop_tier1", "short": f"⭐ {s} masuk TIER 1 ({side}) · zona {pl['zone_lo']:g}–{pl['zone_hi']:g} · alert {pl['alert']:g} · "
-                                                    f"SL {pl['sl']:g} · TP1 {pl['tp1']:g} · R:R 1:{pl['rr']}"})
+            evs.append({"kind": "sop_tier1", "short": f"⭐ TIER 1 ({side}) {r.get('alert_text') or s}"})
         if r["ready"] and trig_t and pl and (trig_t != p.get("trig") or not p.get("ready", True)):
             names = ", ".join(t["name"] for t in r["triggers"][:2])
             evs.append({"kind": "sop_entry", "short": f"🎯 {s} SIAP ENTRY {side} — trigger 1 jam: {names}. Harga {r['price']:g} · Entry ±{pl['entry']:g}, "

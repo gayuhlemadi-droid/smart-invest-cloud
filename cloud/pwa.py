@@ -88,4 +88,5 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True)
     for n in (180, 192, 512):
         (out / f"icon-{n}.png").write_bytes(icon(n))
+    print("ikon dibuat:", ", ".join(f"icon-{n}.png" for n in (180, 192, 512)))
     print("lw.js:", lw_lib(out))

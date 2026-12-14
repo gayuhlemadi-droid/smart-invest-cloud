@@ -638,7 +638,9 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
     for r in res["rows"]:
         s, pl = r["symbol"], r["plan"]
         trig_t = max((t["t"] for t in r["triggers"]), default=None)
-        cur[s] = {"tier": r["tier"], "trig": trig_t, "side": r["side"]}
+        loc = next((c["ok"] for c in r["checks"] if c["key"] == "lokasi"), False)
+        zone = bool(r["tier"] == 1 and loc and pl)
+        cur[s] = {"tier": r["tier"], "trig": trig_t, "side": r["side"], "zone": zone, "ready": bool(r["ready"])}
         p = prev.get(s) or {}
         if first:
             continue
@@ -654,10 +656,13 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
         if r["tier"] == 1 and p.get("tier") != 1 and pl:
             evs.append({"kind": "sop_tier1", "short": f"⭐ {s} masuk TIER 1 ({side}) · zona {pl['zone_lo']:g}–{pl['zone_hi']:g} · alert {pl['alert']:g} · "
                                                     f"SL {pl['sl']:g} · TP1 {pl['tp1']:g} · R:R 1:{pl['rr']}"})
-        if r["ready"] and trig_t and trig_t != p.get("trig") and pl:
+        if r["ready"] and trig_t and pl and (trig_t != p.get("trig") or not p.get("ready", True)):
             names = ", ".join(t["name"] for t in r["triggers"][:2])
-            evs.append({"kind": "sop_entry", "short": f"🎯 {s} TRIGGER ENTRY {side} (1 jam): {names}. Entry ±{pl['entry']:g}, SL {pl['sl']:g}, "
-                                                    f"TP1 {pl['tp1']:g}, TP2 {pl['tp2']:g}, R:R 1:{pl['rr']}.{size}"})
+            evs.append({"kind": "sop_entry", "short": f"🎯 {s} SIAP ENTRY {side} — trigger 1 jam: {names}. Harga {r['price']:g} · Entry ±{pl['entry']:g}, "
+                                                    f"SL {pl['sl']:g}, TP1 {pl['tp1']:g}, TP2 {pl['tp2']:g}, R:R 1:{pl['rr']}.{size}"})
+        elif zone and not p.get("zone", zone):  # format lama (tanpa "zone") tidak memicu alert massal
+            evs.append({"kind": "sop_zone", "short": f"📍 {s} MASUK AREA ENTRY {side}: harga {r['price']:g}, zona {pl['zone_lo']:g}–{pl['zone_hi']:g}. "
+                                                   f"Tunggu trigger 1 jam (rejection/engulfing/BoS minor). SL {pl['sl']:g} · TP1 {pl['tp1']:g} · R:R 1:{pl['rr']}."})
         if p.get("tier") == 1 and r["tier"] != 1:
             evs.append({"kind": "sop_drop", "short": f"⚠️ {s} turun dari Tier 1 ke Tier {r['tier']}: {r['tier_why']}"})
     state["sop_last"] = cur

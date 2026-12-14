@@ -392,7 +392,7 @@ def main() -> int:
         urgent = [e for e in evs if e["kind"] in ("sop_zone", "sop_entry")]
         other = [e for e in evs if e not in urgent]
         sent = {}
-        if urgent and tg:
+        if urgent and tg and not os.getenv("SI_FAST"):  # di VPS dikirim langsung oleh cloud/fast.py (detik)
             text = "🚨 SIAP ENTRY · Screening SOP\n\n" + "\n\n".join(e["short"] for e in urgent[:10])
             ok = bool(al.send_telegram((text + "\n\nCek grafik & konfirmasi dulu. Bukan perintah transaksi.")[:4000])[0])
             sent.update({id(e): ok for e in urgent})

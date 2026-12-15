@@ -454,8 +454,10 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None, spot_vol=None, fhist=None):
             import fib
             obs = (lv["resistance"] + [c["lo"] for c in lv["liq_above"]]) if side == "bullish" else (lv["support"] + [c["hi"] for c in lv["liq_below"]])
             fp = fib.fib_plan("LONG" if side == "bullish" else "SHORT", d4, price, obs, cfg["rr_min"])
-            if fp and not fp["invalid"]:
+            if fp and not fp["invalid"] and not fp.get("sl_wide"):
                 pl, zone = fp, {"lo": fp["zone_lo"], "hi": fp["zone_hi"]}
+            else:
+                pl = fib.ladder(pl, cfg["rr_min"])  # TP1 = 1:1
         except Exception:  # noqa: BLE001
             pass
     fz = fib_zone(st4, side) if (st4 and side) else None

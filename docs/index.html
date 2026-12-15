@@ -321,6 +321,20 @@ function alertsPage() {
   return `<div class="grid g2"><div class="card"><h2>Alert terbaru</h2>${ev || '<div class="empty">Belum ada alert. Alert dikirim saat kondisi baru terpenuhi.</div>'}</div>
   <div class="card"><h2>Aturan aktif</h2>${rules}${esw}<p class="small mute">Diperiksa ±tiap 30 menit dan dikirim ke Telegram hanya saat kondisi baru terpenuhi. Untuk menambah/mengubah aturan, minta Claude.</p></div></div>`;
 }
+function walletPage() {
+  const W = D.wallets, sh = (a) => (a && a.length > 14 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "");
+  const usd = (v) => (v == null ? "–" : v >= 1e9 ? "$" + nf(v / 1e9, 2) + " M" : v >= 1e6 ? "$" + nf(v / 1e6, 2) + " jt" : "$" + nf(v, 0));
+  const help = `<div class="small" style="line-height:1.6">Kelola lewat chat Telegram dengan bot <b>@SmartInvestGayuh_bot</b>:<br>
+    <span class="mono">/lacak &lt;alamat&gt; [nama] [min_usd]</span> — mulai melacak (mis. <span class="mono">/lacak 0x28C6…1d60 Binance14 500k</span>)<br>
+    <span class="mono">/lacak &lt;alamat 0x&gt; base|arb|polygon [nama]</span> — alamat 0x di jaringan selain Ethereum<br>
+    <span class="mono">/hapus &lt;nama/alamat&gt;</span> — berhenti · <span class="mono">/wallet</span> — daftar & transfer terakhir</div>
+    <p class="tiny mute" style="margin:8px 0 0">Jaringan: Bitcoin, Ethereum, Base, Arbitrum, Polygon, TRON, Solana (dikenali dari bentuk alamat). Dicek ±tiap 1 menit oleh VPS; transfer ≥ batas (default $100.000) dikirim ke Telegram. Data hanya alamat publik — tidak ada kunci/seed yang diminta.</p>`;
+  if (!W) return `<div class="card"><h2>Pelacak wallet whale</h2>${help}<p class="small warn" style="margin-top:8px">Belum ada data wallet (fitur berjalan di VPS).</p></div>`;
+  const list = W.wallets.map((w) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(w.name)}</b> <span class="mute">${esc(w.net)}</span><div class="tiny mono mute">${esc(sh(w.addr))}</div></span><span style="text-align:right">alert ≥ ${usd(w.min_usd)}<div class="tiny mute">${w.checked ? "dicek " + wib(w.checked * 1000) : "menunggu cek pertama"}</div></span></div>`).join("");
+  const ev = W.events.map((e) => `<a class="ev small" href="${esc(e.url)}" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><span class="mute">${wib(e.t * 1000)} · ${esc(e.name)} · ${esc({ btc: "Bitcoin", eth: "Ethereum", base: "Base", arb: "Arbitrum", polygon: "Polygon", tron: "TRON", sol: "Solana" }[e.chain] || e.chain)}${e.big ? " · 🔔 Telegram" : ""}</span><div><b class="${e.dir === "MASUK" ? "up" : "down"}">${e.dir === "MASUK" ? "⬇ MASUK" : "⬆ KELUAR"}</b> <span class="mono">${nf(e.amt, e.amt >= 1000 ? 0 : 4)} ${esc(e.sym)}</span> <span class="mute">(${usd(e.usd)})</span>${e.cp ? ` <span class="tiny mute">${e.dir === "MASUK" ? "dari" : "ke"} <span class="mono">${esc(sh(e.cp))}</span></span>` : ""}</div></a>`).join("");
+  return `<div class="grid g2"><div class="card"><h2>Pergerakan terbaru</h2>${ev || '<div class="empty">Belum ada transfer tercatat.</div>'}<p class="tiny mute">Ketuk untuk membuka transaksi di explorer.</p></div>
+  <div class="card"><h2>Wallet dilacak (${W.wallets.length})</h2>${list || '<div class="empty">Belum ada wallet. Kirim /lacak di Telegram.</div>'}<div style="margin-top:12px">${help}</div></div></div>`;
+}
 function toolsPage() {
   return `<div class="grid g2"><div class="card"><h2>Kalkulator ukuran posisi ${ii("calc")}</h2>
   <label class="f">Pasar<select id="t_m"><option value="idx">Saham IDX (lot 100 lembar)</option><option value="us">Saham AS</option><option value="crypto">Kripto</option></select></label>
@@ -770,13 +784,13 @@ function chartTick(sym, price) { // emas (PAXG→XAU): geser candle terakhir men
 }
 
 /* ---------- navigasi ---------- */
-const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
+const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["wallet", "Wallet"], ["tools", "Alat & panduan"]];
 function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
 function render() {
   const age = (Date.now() - new Date(D.generated_at)) / 60000;
   $("#upd").innerHTML = `${wib(D.generated_at)}${age > 90 ? ` <span class="warn">· ${nf(age / 60, 1)} jam lalu</span>` : ""}${D.is_demo ? ' <b class="warn">DEMO</b>' : ""}`;
   $("#tabs").innerHTML = TABS.map(([k, n]) => `<button class="${TAB === k ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : TAB === "spot" ? spotPage() : marketPage(TAB);
+  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "wallet" ? walletPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : TAB === "spot" ? spotPage() : marketPage(TAB);
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
   document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = F.flag === b.dataset.flag && b.dataset.flag ? "" : b.dataset.flag; render(); }));

@@ -1149,7 +1149,7 @@ function chartTick(sym, price) { // emas (PAXG→XAU): geser candle terakhir men
 }
 
 /* ---------- navigasi ---------- */
-const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["alerts", "Alert"], ["wallet", "Wallet"], ["pf", "Portofolio"], ["tools", "Alat & panduan"]];
+const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["wallet", "Wallet"], ["pf", "Portofolio"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
 function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
 function render() {
   const age = (Date.now() - new Date(D.generated_at)) / 60000;
@@ -1177,7 +1177,7 @@ function render() {
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
-const VER = "2026-12-15i";
+const VER = "2026-12-15j";
 async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
   try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
     if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}

@@ -189,7 +189,12 @@ async def housekeeping():
             log("rencana Tier 1:", ", ".join(sorted(PLANS)) or "–")
         if first:
             first = False
-            await tg(f"✅ Smart Invest VPS aktif — memantau {len(PLANS)} setup Tier 1 secara live (detik).")
+            STATE.setdefault("_boot_msg", time.time()); save_state()  # pesan aktif sudah dikirim saat pemasangan
+            if time.time() - STATE["_boot_msg"] > 86400:  # pesan aktif maks. 1×/hari (restart karena update kode tidak dikirim)
+                STATE["_boot_msg"] = time.time(); save_state()
+                await tg(f"✅ Smart Invest VPS aktif — memantau {len(PLANS)} setup Tier 1 secara live (detik).")
+            else:
+                log("aktif — memantau", len(PLANS), "setup Tier 1")
         await asyncio.sleep(60)
 
 

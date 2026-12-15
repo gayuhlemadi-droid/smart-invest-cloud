@@ -83,7 +83,7 @@ a{color:var(--acc)}
 .kt{width:100%;border-collapse:collapse;table-layout:fixed}.kt th:first-child{width:21%}.kt th{font-size:11px;color:var(--mute);font-weight:700;text-align:center;padding:4px 2px}.kt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}.kt td:first-child{text-align:left;padding-right:6px}.kt tr{cursor:pointer}.kt .badge{font-size:9.5px;padding:1px 3px;letter-spacing:0}
 .tb1{color:#052e16;background:#22c55e;border-color:#22c55e}.tb2{color:#261802;background:#f5b400;border-color:#f5b400}.tb3{color:#fff;background:#7f1d1d;border-color:#b91c1c}
 .fu{animation:fu 1.4s}.fd{animation:fd 1.4s}@keyframes fu{from{color:var(--up)}}@keyframes fd{from{color:var(--down)}}
-.pfds{display:flex;flex-wrap:wrap;gap:18px}.pfd{display:flex;flex-wrap:wrap;align-items:center;gap:14px;flex:1;min-width:280px}.pfl{flex:1;min-width:200px}.tvst{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-weight:600;background:rgba(11,18,25,.6)}.tvbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}.tvleg{position:absolute;left:8px;top:6px;z-index:3;pointer-events:none;background:rgba(11,18,25,.75);padding:2px 6px;border-radius:6px}.tvleg b{font-weight:700}
+.pfds{display:flex;flex-wrap:wrap;gap:18px}.pfd{display:flex;flex-wrap:wrap;align-items:center;gap:14px;flex:1;min-width:280px}.pfl{flex:1;min-width:200px;max-width:560px}.tvst{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-weight:600;background:rgba(11,18,25,.6)}.tvbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}.tvleg{position:absolute;left:8px;top:6px;z-index:3;pointer-events:none;background:rgba(11,18,25,.75);padding:2px 6px;border-radius:6px}.tvleg b{font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
 </style>
 </head>
@@ -409,13 +409,13 @@ function pfCalc(p) {
   const pnl = x == null ? null : (x - p.avg) * units * sg, val = x == null ? null : p.m === "futures" ? margin + pnl : x * units;
   return { x, units, cost, margin, pnl, val, pct: pnl == null ? null : pnl / margin * 100, cur: pfCur(p.m), lev };
 }
-const PFC = ["#38bdf8", "#f59e0b", "#22c55e", "#a78bfa", "#f472b6", "#eab308", "#14b8a6", "#f97316", "#818cf8", "#84cc16", "#e879f9", "#94a3b8"];
+const PFC = ["#38bdf8", "#f59e0b", "#22c55e", "#f472b6", "#a78bfa", "#ef4444", "#14b8a6", "#eab308", "#6366f1", "#84cc16", "#fb923c", "#94a3b8"];
 function pfDonut(items, cur, title) { // items: [{n, v}] → diagram lingkaran + persentase
   items = items.filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const tot = items.reduce((a, b) => a + b.v, 0); if (!(tot > 0)) return "";
   if (items.length > 9) { const rest = items.slice(8).reduce((a, b) => a + b.v, 0); items = items.slice(0, 8).concat([{ n: "Lainnya", v: rest }]); }
   const R = 60, C = 2 * Math.PI * R; let off = 0;
   const arcs = items.map((x, i) => { const L = x.v / tot * C, a = `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${PFC[i % PFC.length]}" stroke-width="24" stroke-dasharray="${Math.max(L - 1.5, 0.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(x.n)} ${nf(x.v / tot * 100, 1)}%</title></circle>`; off += L; return a; }).join("");
-  return `<div class="pfd"><svg viewBox="0 0 160 160" width="170" height="170">${arcs}<text x="80" y="74" text-anchor="middle" fill="#8696a7" font-size="10">${esc(title)}</text><text x="80" y="92" text-anchor="middle" fill="#e8eef5" font-size="13" font-weight="700">${pfMoney(tot, cur).replace(/,\d+$/, "")}</text></svg>
+  return `<div class="pfd"><svg viewBox="0 0 160 160" width="170" height="170">${arcs}<text x="80" y="74" text-anchor="middle" fill="#8696a7" font-size="10">${esc(title)}</text><text x="80" y="92" text-anchor="middle" fill="#e8eef5" font-size="${pfMoney(tot, cur).length > 12 ? 10.5 : 13}" font-weight="700">${pfMoney(tot, cur).replace(/,\d+$/, "")}</text></svg>
     <div class="pfl">${items.map((x, i) => `<div class="row small" style="gap:8px;padding:3px 0"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PFC[i % PFC.length]};margin-right:6px"></i>${esc(x.n)}</span><span class="sp"></span><span class="mono mute">${pfMoney(x.v, cur)}</span><b class="mono" style="min-width:58px;text-align:right">${nf(x.v / tot * 100, 1)}%</b></div>`).join("")}</div></div>`;
 }
 function pfSignal(p) { // kondisi aset dari analisa dashboard: skor multi-faktor + Tren-Momentum (harian & 4 jam) + Technical Research (futures)
@@ -428,18 +428,27 @@ function pfSignal(p) { // kondisi aset dari analisa dashboard: skor multi-faktor
       out.push(`TR5 ${biasB(t.bias)}${opp ? ' <b class="down">⚠ berlawanan dengan posisi</b>' : ""}`); } }
   return out.length ? `<div class="tiny mute" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center">${out.join("")}</div>` : `<div class="tiny mute" style="margin-top:4px">Belum ada analisa untuk aset ini (tidak ada di watchlist/Futures).</div>`;
 }
+let FX = (() => { try { return JSON.parse(LS.get("si_fx") || "null"); } catch { return null; } })(), FXL = 0;
+async function pfFx() { // kurs USD→IDR otomatis (open.er-api.com, cadangan frankfurter.dev), disimpan 6 jam
+  if ((FX && Date.now() - FX.t < 6 * 3600e3) || Date.now() - FXL < 60e3) return; FXL = Date.now();
+  let r = null;
+  try { r = (await (await fetch("https://open.er-api.com/v6/latest/USD")).json())?.rates?.IDR; } catch {}
+  if (!r) try { r = (await (await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=IDR")).json())?.rates?.IDR; } catch {}
+  if (r > 1000) { FX = { r, t: Date.now() }; LS.set("si_fx", JSON.stringify(FX)); if (TAB === "pf" && $("#sheet").hidden) render(); }
+}
 function pfPage() {
+  pfFx();
   const rows = PF.map((p) => ({ p, c: pfCalc(p) }));
   const tot = {}; for (const { c } of rows) { const t = (tot[c.cur] ||= { cost: 0, val: 0, pnl: 0, miss: 0 }); t.cost += c.margin; if (c.val == null) t.miss++; else { t.val += c.val; t.pnl += c.pnl; } }
-  const kurs = parseFloat(String(LS.get("si_kurs") || "").replace(/\./g, "").replace(",", ".")) || null;
+  const kurs = parseFloat(String(LS.get("si_kurs") || "").replace(/\./g, "").replace(",", ".")) || FX?.r || null;
   const sum = Object.entries(tot).map(([cur, t]) => `<div class="kv" style="margin-top:6px"><div>Modal (${cur})<b class="mono">${pfMoney(t.cost, cur)}</b></div><div>Nilai sekarang<b class="mono" id="pft_v_${cur}">${pfMoney(t.val, cur)}</b></div>
     <div>Untung / rugi<b class="mono ${t.pnl >= 0 ? "up" : "down"}" id="pft_p_${cur}">${t.pnl >= 0 ? "+" : ""}${pfMoney(t.pnl, cur)} (${nf(t.cost ? t.pnl / t.cost * 100 : 0, 2)}%)</b></div>${t.miss ? `<div class="warn">${t.miss} posisi tanpa harga</div>` : ""}</div>`).join("");
-  const all = kurs && tot.USD && tot.IDR ? `<p class="small" style="margin-top:8px">Total gabungan (kurs Rp${nf(kurs, 0)}/USD): <b class="mono">Rp${nf(tot.IDR.val + tot.USD.val * kurs, 0)}</b> · untung/rugi <b class="mono ${tot.IDR.pnl + tot.USD.pnl * kurs >= 0 ? "up" : "down"}">Rp${nf(tot.IDR.pnl + tot.USD.pnl * kurs, 0)}</b></p>` : "";
+  const all = kurs && tot.USD && tot.IDR ? `<p class="small" style="margin-top:8px">Total gabungan (kurs Rp${nf(kurs, 0)}/USD${LS.get("si_kurs") ? "" : " otomatis"}): <b class="mono">Rp${nf(tot.IDR.val + tot.USD.val * kurs, 0)}</b> · untung/rugi <b class="mono ${tot.IDR.pnl + tot.USD.pnl * kurs >= 0 ? "up" : "down"}">Rp${nf(tot.IDR.pnl + tot.USD.pnl * kurs, 0)}</b></p>` : "";
   const view = LS.get("si_pfv") || "aset", key = (p) => view === "pasar" ? PFM[p.m] : (p.m === "gold" ? "Emas" : p.s) + (p.m === "futures" ? " (F)" : "");
   const grp = (f) => { const g = {}; for (const { p, c } of rows) if (c.val != null && f(c)) { const k = key(p); g[k] = (g[k] || 0) + Math.max(0, c.val) * (kurs && c.cur === "USD" ? kurs : 1); } return Object.entries(g).map(([n, v]) => ({ n, v })); };
-  const donuts = !rows.some((x) => x.c.val != null) ? "" : kurs || !(tot.USD && tot.IDR) ? pfDonut(grp(() => true), kurs || !tot.USD ? "IDR" : "USD", "Total") : pfDonut(grp((c) => c.cur === "IDR"), "IDR", "Aset Rupiah") + pfDonut(grp((c) => c.cur === "USD"), "USD", "Aset Dolar");
+  const donuts = !rows.some((x) => x.c.val != null) ? "" : kurs || !(tot.USD && tot.IDR) ? pfDonut(grp(() => true), kurs || !tot.USD ? "IDR" : "USD", "Total aset") : pfDonut(grp((c) => c.cur === "IDR"), "IDR", "Aset Rupiah") + pfDonut(grp((c) => c.cur === "USD"), "USD", "Aset Dolar");
   const alloc = donuts ? `<div class="row" style="margin-top:14px;gap:6px"><b class="small" style="margin-right:auto">Komposisi portofolio</b><button class="chip ${view === "aset" ? "on" : ""}" data-pfv="aset">Per aset</button><button class="chip ${view === "pasar" ? "on" : ""}" data-pfv="pasar">Per pasar</button></div>
-    <div class="pfds">${donuts}</div>${tot.USD && tot.IDR && !kurs ? '<p class="tiny mute">Isi kurs USD→IDR untuk menggabungkan aset Rupiah & Dolar dalam satu diagram.</p>' : ""}` : "";
+    <div class="pfds">${donuts}</div>${tot.USD && tot.IDR && !kurs ? `<p class="tiny mute">Kurs USD→IDR otomatis belum didapat${FXL ? " (koneksi ke layanan kurs gagal)" : ""} — isi kurs manual untuk menggabungkan semua aset dalam satu diagram.</p>` : ""}` : "";
   const list = rows.map(({ p, c }, i) => `<div class="item" data-pf="${i}"><div><span class="sym">${esc(p.m === "gold" ? "Emas" : p.s)}</span> <span class="badge ${p.m === "futures" ? (p.side === "SHORT" ? "b-JUAL" : "b-BELI") : "b-PANTAU"}">${p.m === "futures" ? `${p.side} ${c.lev}×` : p.m === "gold" ? "XAU" : PFM[p.m]}</span>${p.m === "futures" && c.val != null && c.val <= 0 ? ' <span class="badge b-JUAL">⚠ lewat likuidasi</span>' : ""}
     <div class="small">${nf(p.qty, 8)} ${p.m === "idx" ? "lot" : p.m === "gold" ? "oz" : ""} · rata-rata <span class="mono">${px(p.avg)}</span> → <span class="mono"${p.m === "crypto" || p.m === "futures" ? ` data-lp="${esc(p.s)}"` : p.m === "gold" ? ' data-lp="XAU"' : ""}>${px(c.x)}</span></div>
     ${pfSignal(p)}
@@ -447,7 +456,7 @@ function pfPage() {
     <div style="text-align:right"><div class="mono" id="pfv_${i}">${pfMoney(c.val, c.cur)}</div><div class="mono ${c.pnl >= 0 ? "up" : "down"}" id="pfp_${i}">${c.pnl == null ? "–" : (c.pnl >= 0 ? "+" : "") + pfMoney(c.pnl, c.cur)}</div><div class="tiny mono ${c.pnl >= 0 ? "up" : "down"}" id="pfq_${i}">${c.pct == null ? "" : (c.pct >= 0 ? "+" : "") + nf(c.pct, 2) + "%"}</div></div></div>`).join("");
   return `<div class="card"><div class="row"><h2>Portofolio ${ii("pf")}</h2><button class="btn" id="pf_add" style="width:auto;padding:8px 14px">+ Tambah posisi</button></div>
     ${PF.length ? sum + all + alloc : '<p class="small mute">Belum ada posisi. Tekan <b>+ Tambah posisi</b> untuk mencatat aset yang Anda pegang (kripto, futures, saham IDX/AS, emas).</p>'}
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><label class="f" style="margin:0;max-width:200px">Kurs USD→IDR<input id="pf_kurs" inputmode="decimal" value="${esc(LS.get("si_kurs") || "")}" placeholder="mis. 16500"></label>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><label class="f" style="margin:0;max-width:240px">Kurs USD→IDR (kosong = otomatis)<input id="pf_kurs" inputmode="decimal" value="${esc(LS.get("si_kurs") || "")}" placeholder="${FX ? "otomatis " + nf(FX.r, 0) : "mis. 16500"}"></label>
     <span class="sp"></span><button class="chip" id="pf_exp">⬇ Ekspor</button><button class="chip" id="pf_imp">⬆ Impor</button><input type="file" id="pf_file" accept=".json" hidden></div></div>
     <div class="list" style="margin-top:12px">${list}</div>
     <p class="tiny mute" style="margin-top:12px">Data portofolio hanya tersimpan di perangkat/browser ini (tidak dikirim ke server). Pakai Ekspor/Impor untuk memindahkan ke perangkat lain. Harga kripto & emas live; saham dari data terakhir dashboard.</p>`;
@@ -1163,7 +1172,7 @@ function render() {
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
-const VER = "2026-12-15f";
+const VER = "2026-12-15g";
 async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
   try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
     if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}

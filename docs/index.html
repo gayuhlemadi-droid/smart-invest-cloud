@@ -152,6 +152,7 @@ const INFO = {
   score: ["Skor peluang (0–100)", "Gabungan analisis teknikal (tren EMA 20/50/200, RSI, MACD, struktur harga, breakout, volume) dan faktor pendukung (likuiditas, kapitalisasi). <b>85–100</b> Strong Opportunity, <b>70–84</b> Buy Watchlist, <b>50–69</b> Wait/Neutral, <b>30–49</b> Weak, <b>0–29</b> Avoid.<br><br>Skor tinggi bukan jaminan untung; selalu perhatikan stop loss."],
   rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
   es: ["Tren-Momentum: EMA 13/21 + Stochastic 5,3,3", "Sinyal Tren-Momentum memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>6 timeframe</b>: 15 menit, 30 menit, 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Hanya untuk <b>kripto dan emas</b> (saham tidak memakai indikator ini): watchlist dihitung di keenamnya; kripto lain di 4 jam, harian & mingguan.<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam/30 menit/15 menit) untuk waktu masuk. Sinyal 15 & 30 menit cepat berubah dan lebih banyak sinyal palsu, jadi pakai hanya bila searah dengan timeframe besar. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah aturan baku EMA + Stochastic; ambangnya (mis. 20/80) bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 15 menit, 30 menit, 4 jam, harian, atau mingguan; semua perubahan dalam satu pembaruan (±30 menit) digabung menjadi satu pesan."],
+  fibp: ["Rencana Fibonacci", "Rencana entry & TP utama di menu Futures (dan grafik detail aset) memakai Fibonacci:<br><b>1. Impuls</b>: swing low → swing high tertinggi sesudahnya (LONG) atau kebalikannya (SHORT) di grafik 4 jam, minimal 3,5× ATR, belum ditembus titik awalnya.<br><b>2. Entry</b>: retracement <b>0,618–0,705</b> (golden pocket/OTE). 0,5 = entry agresif. <b>0,786 = batas akhir</b> — tembus berarti setup batal.<br><b>3. Stop loss</b>: di balik titik awal impuls (level 1,0) − 0,2× ATR.<br><b>4. Target</b>: TP1 = ujung impuls (swing high/low), TP2 = extension 1,272, TP3 = 1,618, TP4 = 2,0. Bila ada resistance/support kuat ≤ 0,5× ATR sebelum target, target digeser ke depannya (⭐). ⭐ juga = target bertemu area.<br><b>5. Filter</b>: R:R ke TP2 minimal 1:2. Di TP1 ambil sebagian dan geser SL ke titik masuk.<br><br>Bila tidak ada impuls yang memenuhi syarat, aplikasi memakai rencana lama (area/zona). Di grafik detail aset, Fibonacci ditarik dari timeframe yang sedang dibuka. Fibonacci bekerja karena banyak trader memakai level yang sama — bukan jaminan; tetap tunggu trigger."],
   tr: ["Technical Research 5 tahap", "Metode ke-2 di menu Futures, dari materi Technical Research Modul 1–5. Setiap koin dianalisa berurutan:<br><b>1 Trend</b> (timeframe besar mingguan + harian) → <b>2 Area</b> (support/resistance) → <b>3 Pattern</b> → <b>4 Trigger</b> (timeframe kecil) → <b>5 Entry/exit</b> (SL, TP, R:R).<br><br><b>🎯 SIAP ENTRY</b>: bias jelas, harga di area kuat, trigger muncul, R:R ≥ 1:2 — dikirim ke Telegram sekali per setup.<br><b>⏳ TUNGGU TRIGGER</b>: harga sudah di area, belum ada pemicu.<br><b>📍 TUNGGU AREA</b>: bias jelas, harga belum sampai area.<br><b>⛔ HINDARI</b>: sideways / area lemah / R:R kurang.<br><br>Skor 0–100: trend 30 + area 25 + pattern 15 + trigger 15 + R:R 15. Bedanya dengan Screening SOP: metode ini murni price action & indikator (tanpa funding/OI), mengikuti alur modul."],
   tr_1: ["1 · Trend analysis (Modul 1)", "Trend dilihat dari <b>timeframe besar</b> (mingguan & harian). Market structure: <b>HH + HL = bullish</b>, <b>LH + LL = bearish</b>, <b>EH/EL (equal high/low) = sideways</b>. Ditambah <b>trendline</b> (garis dari minimal 2 titik: higher low untuk uptrend, lower high untuk downtrend) dan <b>indikator trend</b>: harga di atas Moving Average (EMA 50) = bullish, posisi terhadap garis tengah Bollinger Bands, dan warna Supertrend (hijau long / merah short).<br><br>Struktur mingguan & harian berbobot 2, lainnya 1. Skor ≥ +3 → bias <b>LONG</b>, ≤ −3 → <b>SHORT</b>, selain itu <b>NETRAL</b> (jangan memaksa posisi). Perpaduan trendline + indikator + structure = confluence tinggi."],
   tr_2: ["2 · Area analysis (Modul 2)", "Area = tempat menaruh transaksi: <b>support/demand (area beli)</b> dan <b>resistance/supply (area jual)</b>. Lima jenis metode yang dipakai:<br>1. <b>Horizontal line / rectangle</b> — kumpulan swing high/low yang berulang (4J & harian).<br>2. <b>Trendline</b> — lower trendline jadi support, upper trendline jadi resistance.<br>3. <b>Indikator</b> — EMA 13 & 21 ('money magnet'), Bollinger atas/bawah, Supertrend.<br>4. <b>Pivot</b> — P = (high + low + close periode sebelumnya) ÷ 3, plus S1/R1 harian & mingguan.<br>5. <b>Harmonic/Fibonacci</b> — retracement 0,5–0,618 dari impuls terakhir.<br><br>Area dianggap kuat bila minimal <b>2 jenis metode</b> bertemu di harga yang sama (toleransi 0,6× ATR 4 jam)."],
@@ -478,7 +479,7 @@ async function openDetail(key) {
     if (!fromB) cs = C?.[key]?.[tf];
     if (tf !== CH.tf || CH.key !== key || !$("#chartwrap")) return;
     if (!cs || !cs.c?.length) { chartKill(); wrap.innerHTML = `<div class="empty small">Grafik ${DN[tf] || tf} untuk ${esc(m === "gold" ? "Emas" : s)} belum tersedia.</div>`; return; }
-    const plan = tf !== "1Y" ? mkPlan(null, entry[0], entry[1], null, sl, tp1, tp2) : null;
+    const plan = tf !== "1Y" ? (fibJS(cs) || mkPlan(null, entry[0], entry[1], null, sl, tp1, tp2)) : null;
     tvChart(wrap, cs, { plan, levels: tf !== "1Y" && !plan ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }, { n: "TP2", v: tp2, c: "#16a34a" }] : [],
       showInd: cg && tf !== "1Y", intraday: ["15m", "30m", "45m", "1h", "4h"].includes(tf), focus: FOC[tf] || 120, key, tf,
       live: cg ? toB(bsym) : "", kline: cg && bsym !== "XAU" && tf !== "45m" && tf !== "1Y" });
@@ -520,7 +521,7 @@ function sopPage1() {
     <div class="small"><span class="mono" data-lp="${esc(r.symbol)}">${px(r.price)}</span> · ${pct(r.chg24)} · vol ${usd(r.vol24)}</div>
     <div class="tiny" style="margin-top:3px">Funding <b class="${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"} ${esc(fs.label || "")}</b> · OI 24j ${pct(r.oi_c24, 1)}${sc ? ` · <span class="mute">${esc(sc.label)}</span>` : ""}</div>
     <div class="tiny mute">Struktur 4J ${r.st4 ? esc(r.st4.labels.join("+") + " " + r.st4.trend) + (r.st4.event ? " · " + esc(r.st4.event) : "") : "–"}</div>
-    <div class="tiny" style="margin-top:3px">${esc(r.action)}</div>${r.plan ? planChip(mkPlan(r.side === "bearish" ? "SHORT" : "LONG", r.plan.zone_lo, r.plan.zone_hi, r.plan.entry, r.plan.sl, r.plan.tp1, r.plan.tp2), r.price) : ""}</div>
+    <div class="tiny" style="margin-top:3px">${esc(r.action)}</div>${r.plan ? planChip(planFrom(r.side === "bearish" ? "SHORT" : "LONG", r.plan), r.price) : ""}</div>
     <div style="text-align:right">${tierB(r.tier)}${r.plan ? `<div class="tiny mono" style="margin-top:6px">R:R 1:${nf(r.plan.rr, 2)}</div>` : ""}</div></div>`; }).join("");
   return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
   <p class="tiny mute" style="margin-top:12px">Heatmap likuidasi Coinglass berbayar, jadi zona likuiditas di sini adalah perkiraan dari equal high/low. Untuk altcoin, utamakan spot/tanpa leverage. Bukan perintah transaksi.</p>`;
@@ -549,7 +550,7 @@ function trPage() {
     <div class="small"><span class="mono" data-lp="${esc(t.symbol)}">${px(t.price)}</span> · trend ${esc(t.trend.weekly || "–")} (Mg) / ${esc(t.trend.daily || "–")} (H) · confluence ${esc(t.trend.confluence)}</div>
     <div class="tiny" style="margin-top:3px">${z ? `Area ${t.bias === "SHORT" ? "resistance" : "support"} <span class="mono">${px(z.lo)}–${px(z.hi)}</span> · ${z.n} jenis metode${z.dist ? ` · ${z.dist > 0 ? "+" : ""}${nf(z.dist, 2)}%` : " · harga di area"}` : "Belum ada area kuat"}</div>
     <div class="tiny mute">${t.patterns.length ? "Pattern: " + t.patterns.map((x) => esc(x.name) + " " + x.tf).join(", ") : "Pattern: –"} · Trigger: ${t.triggers.length ? esc(t.triggers.slice(0, 2).map((x) => x.name).join(", ")) : "–"}</div>
-    <div class="tiny" style="margin-top:3px">${esc(t.why)}</div>${p && z ? planChip(mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2), t.price) : ""}</div>
+    <div class="tiny" style="margin-top:3px">${esc(t.why)}</div>${p && z ? planChip(p.tps ? planFrom(t.bias, p) : mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2), t.price) : ""}</div>
     <div style="text-align:right">${trB(t.status)}<div class="score mono" style="color:${col(t.score)};margin-top:4px">${t.score}</div>${p ? `<div class="tiny mono">R:R 1:${nf(p.rr, 2)}${p.rr2 > p.rr ? ` / ${nf(p.rr2, 1)}` : ""}</div>` : ""}</div></div>`; }).join("");
   return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
   <p class="tiny mute" style="margin-top:12px">Pola & area dideteksi otomatis dari swing point (bukan gambar manual), jadi selalu cek grafik. Skor 0–100 = trend 30 + area 25 + pattern 15 + trigger 15 + R:R 15. Bukan perintah transaksi.</p>`;
@@ -578,9 +579,9 @@ async function openTr(sym) {
   ${t.triggers.length ? `<ul class="clean small">${t.triggers.map((x) => `<li><b>${esc(x.name)}</b> <span class="tiny mute">${x.tf} · ${esc(x.src)}${x.ago ? ` · ${x.ago} candle lalu` : ""}</span><br><span class="tiny">${esc(x.detail)}</span></li>`).join("")}</ul>` : `<p class="small mute">Belum ada trigger. Tunggu ${t.bias === "SHORT" ? "hanging man / shooting star / bearish engulfing, RSI turun dari > 70" : "hammer / inverted hammer / bullish engulfing, RSI naik dari < 30"} saat harga di area.</p>`}
   <h2 style="margin-top:14px">${ck(p ? p.rr_ok : null)} 5 · Entry / exit ${ii("tr_5")}</h2>
   ${p ? `<div class="kv"><div data-info="entry">Entry (${t.bias === "SHORT" ? "di resistance" : "di support"})<b class="mono">${px(p.entry)}</b></div>
-    <div data-info="sl">Stop loss<b class="mono down">${px(p.sl)} <span class="tiny">(${nf(p.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(p.tp1)}</b></div><div data-info="tp">TP2<b class="mono up">${px(p.tp2)}</b></div>
-    <div data-info="rr">R:R TP1 / TP2<b class="mono ${p.rr_ok ? "up" : "down"}">1:${nf(p.rr, 2)} / 1:${nf(p.rr2, 2)}</b></div><div>ATR 4J<b class="mono">${nf(p.atr_pct, 2)}%</b></div></div>
-    <p class="tiny mute">SL di balik swing ${t.bias === "SHORT" ? "high" : "low"} terdekat dan minimal sejauh ATR (${nf(p.atr_pct, 2)}%) agar tidak kena stop hunt. Target dari ${esc(p.tp_src)}. Minimal 1:2, ideal 1:3 (risiko 1% / trade).</p>
+    <div data-info="sl">Stop loss<b class="mono down">${px(p.sl)} <span class="tiny">(${nf(p.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(p.tp1)}</b></div><div data-info="tp">TP2<b class="mono up">${px(p.tp2)}</b></div>${p.tp3 ? `<div data-info="tp">TP3<b class="mono up">${px(p.tp3)}</b></div>` : ""}${p.tp4 ? `<div data-info="tp">TP4<b class="mono up">${px(p.tp4)}</b></div>` : ""}
+    <div data-info="rr">R:R ${p.tps ? "TP2 / TP" + p.tps.length : "TP1 / TP2"}<b class="mono ${p.rr_ok ? "up" : "down"}">1:${nf(p.rr, 2)} / 1:${nf(p.rr2, 2)}</b></div><div>ATR 4J<b class="mono">${nf(p.atr_pct, 2)}%</b></div></div>
+    <p class="tiny mute">SL di balik swing ${t.bias === "SHORT" ? "high" : "low"} terdekat dan minimal sejauh ATR (${nf(p.atr_pct, 2)}%) agar tidak kena stop hunt. Target dari ${esc(p.tp_src)}. Minimal 1:2, ideal 1:3 (risiko 1% / trade).</p>${fibBox(p, t.bias !== "SHORT")}
     <div class="card" style="margin-top:6px"><h2>Ukuran posisi</h2><div class="row" style="gap:8px"><label class="f" style="flex:1;margin:0">Modal (USD)<input id="sz_cap" inputmode="decimal" value="${esc(LS.get("si_capusd") || "")}" placeholder="mis. 5000"></label><label class="f" style="width:90px;margin:0">Risiko %<input id="sz_r" inputmode="decimal" value="${esc(LS.get("si_riskp") || "1")}"></label></div><div id="sz_out" class="kv"></div></div>` : '<p class="small mute">Belum ada rencana (bias netral atau area belum ada).</p>'}
   <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
   $("#sheet").hidden = false; liveApply(false); $("#close").onclick = () => ($("#sheet").hidden = true);
@@ -597,7 +598,7 @@ async function openTr(sym) {
     if (tf !== SOPCH || !$("#trchart")) return;
     if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${tf} untuk ${esc(sym)} belum tersedia.</div>`; return; }
     const n = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 120, "1d": 180, "1w": 156 }[tf];
-    const plan = p && z ? mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2) : null;
+    const plan = p && z ? (p.tps ? planFrom(t.bias, p) : mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2)) : null;
     tvChart(w, cs, { levels: plan || !z ? [] : [{ n: "area", v: z.hi, c: "#22c55e" }, { n: "", v: z.lo, c: "#22c55e" }], plan, showInd: true, intraday: !["1d", "1w"].includes(tf), focus: n, key: "tr:" + sym, tf, live: sym, kline: tf !== "45m" }); };
   document.querySelectorAll("#trr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#trr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
   try { await loadCharts(); } catch {} paint();
@@ -620,8 +621,8 @@ async function openSop(sym) {
     <div data-info="entry">Zona ${r.side === "bearish" ? "supply" : "demand"}<b class="mono">${px(pl.zone_lo)}–${px(pl.zone_hi)}</b></div><div data-info="sop_trig">Alert sentuh<b class="mono">${px(pl.alert)}</b></div>
     <div data-info="sl">Invalidasi (close 4J)<b class="mono down">${px(pl.invalidation)}</b></div><div data-info="entry">Entry (limit)<b class="mono">${px(pl.entry)}</b></div>
     <div data-info="sl">Stop loss<b class="mono down">${px(pl.sl)} <span class="tiny">(${nf(pl.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(pl.tp1)}</b></div>
-    <div data-info="tp">TP2<b class="mono up">${px(pl.tp2)}</b></div><div data-info="rr">Risk : Reward<b class="mono ${pl.rr_ok ? "up" : "down"}">1 : ${nf(pl.rr, 2)}</b></div></div>
-    <p class="tiny mute">Target dari ${esc(pl.tp_from)}. SL di luar swing + buffer 0,3× ATR (anti stop hunt).</p>
+    <div data-info="tp">TP2<b class="mono up">${px(pl.tp2)}</b></div>${pl.tp3 ? `<div data-info="tp">TP3<b class="mono up">${px(pl.tp3)}</b></div>` : ""}${pl.tp4 ? `<div data-info="tp">TP4<b class="mono up">${px(pl.tp4)}</b></div>` : ""}<div data-info="rr">Risk : Reward${pl.tps ? " (TP2)" : ""}<b class="mono ${pl.rr_ok ? "up" : "down"}">1 : ${nf(pl.rr, 2)}</b></div></div>
+    <p class="tiny mute">Target dari ${esc(pl.tp_from)}. ${pl.tps ? "SL di balik titik awal impuls − 0,2× ATR." : "SL di luar swing + buffer 0,3× ATR (anti stop hunt)."}</p>${fibBox(pl, r.side !== "bearish")}
     <div class="card" style="margin-top:6px"><h2>Ukuran posisi ${ii("sop_risk")}</h2><div class="row" style="gap:8px"><label class="f" style="flex:1;margin:0">Modal (USD)<input id="sz_cap" inputmode="decimal" value="${esc(LS.get("si_capusd") || "")}" placeholder="mis. 5000"></label><label class="f" style="width:90px;margin:0">Risiko %<input id="sz_r" inputmode="decimal" value="${esc(LS.get("si_riskp") || "1")}"></label></div><div id="sz_out" class="kv"></div></div>` : ""}
   <h2 style="margin-top:14px">Data futures</h2><div class="kv">
     <div data-info="sop_fund">Funding /8 jam<b class="mono ${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"}</b><span class="tiny">${esc(fs.label || "")} · risiko ${esc(r.funding_risk || "–")}</span></div>
@@ -654,7 +655,7 @@ async function openSop(sym) {
     if (tf !== SOPCH || !$("#sopchart")) return;
     if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${tf} untuk ${esc(sym)} belum tersedia.</div>`; return; }
     const n = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 120 }[tf];
-    const plan = pl ? mkPlan(r.side === "bearish" ? "SHORT" : "LONG", pl.zone_lo, pl.zone_hi, pl.entry, pl.sl, pl.tp1, pl.tp2) : null;
+    const plan = planFrom(r.side === "bearish" ? "SHORT" : "LONG", pl);
     tvChart(w, cs, { levels: [], plan, showInd: true, intraday: true, focus: n, key: "sop:" + sym, tf, live: sym, kline: tf !== "45m" }); };
   document.querySelectorAll("#sopr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#sopr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
   try { await loadCharts(); paint(); } catch (err) { const w = $("#sopchart"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }
@@ -860,10 +861,45 @@ function mkPlan(side, lo, hi, entry, sl, tp1, tp2) {
   if (!tps.length) return null;
   return { L, lo, hi, e, sl, R, tps: tps.map((t, i) => ({ n: "TP" + (i + 1), v: t.v, x: t.x, rr: Math.abs(t.v - e) / R })) };
 }
+function planFrom(side, pl) { // rencana dari server: Fibonacci (punya tps) atau lama (tp1/tp2)
+  if (!pl) return null;
+  if (!pl.tps) return mkPlan(side, pl.zone_lo, pl.zone_hi, pl.entry, pl.sl, pl.tp1, pl.tp2);
+  const L = side === "LONG", e = pl.entry, R = Math.abs(e - pl.sl); if (!(R > 0)) return null;
+  return { L, lo: pl.zone_lo, hi: pl.zone_hi, e, sl: pl.sl, R, inv: pl.invalidation, fib: pl.fib,
+    tps: pl.tps.map((t) => ({ n: t.n, v: t.v, rr: t.rr, f: t.fib, star: t.star })) };
+}
+function fibJS(full, long = true) { // Fibonacci dari candle grafik yang dibuka (detail aset): aturan sama dengan cloud/fib.py
+  const n = full.c.length; if (n < 60) return null;
+  const H = full.h, Lo = full.l, C = full.c, k = 3; let tr = [];
+  for (let i = 1; i < n; i++) tr.push(Math.max(H[i] - Lo[i], Math.abs(H[i] - C[i - 1]), Math.abs(Lo[i] - C[i - 1])));
+  const a = tr.slice(-14).reduce((x, y) => x + y, 0) / 14; if (!(a > 0)) return null;
+  const price = C[n - 1], sg = long ? 1 : -1;
+  for (let i = n - k - 1; i >= Math.max(k, n - 150); i--) {
+    let isL = true, isH = true;
+    for (let j = i - k; j <= i + k; j++) { if (j === i) continue; if (j < i ? Lo[j] <= Lo[i] : Lo[j] < Lo[i]) isL = false; if (j < i ? H[j] >= H[i] : H[j] > H[i]) isH = false; }
+    if (long ? !isL : !isH) continue;
+    const s0 = long ? Lo[i] : H[i]; let jx = i, ok = true;
+    for (let j = i; j < n; j++) { if (long ? Lo[j] < s0 : H[j] > s0) { ok = false; break; } if (long ? H[j] > H[jx] : Lo[j] < Lo[jx]) jx = j; }
+    if (!ok) continue;
+    const s1 = long ? H[jx] : Lo[jx], R = Math.abs(s1 - s0); if (jx - i < 3 || R < 3.5 * a) continue;
+    const ret = (x) => s1 - sg * x * R, ext = (x) => s0 + sg * x * R;
+    const zlo = Math.min(ret(0.618), ret(0.705)), zhi = Math.max(ret(0.618), ret(0.705)), inv = ret(0.786), sl = s0 - sg * 0.2 * a;
+    if (long ? price < inv : price > inv) continue; // sudah tembus 0,786 → batal
+    const e = long ? (price > zhi ? zhi : price >= inv ? price : zlo) : (price < zlo ? zlo : price <= inv ? price : zhi), risk = Math.abs(e - sl);
+    const tps = [[s1, "Swing " + (long ? "high" : "low")], [ext(1.272), "Fib 1,272"], [ext(1.618), "Fib 1,618"], [ext(2), "Fib 2,0"]].map(([v, f], q) => ({ n: "TP" + (q + 1), v, f, rr: Math.abs(v - e) / risk, star: false }));
+    return { L: long, lo: zlo, hi: zhi, e, sl, R: risk, inv, tps, fib: { start: s0, end: s1, t0: full.t[i], t1: full.t[jx], levels: { "0.5": ret(0.5), "0.618": ret(0.618), "0.705": ret(0.705), "0.786": inv } }, local: true };
+  }
+  return null;
+}
+const fibBox = (pl, long) => pl && pl.fib ? `<div class="explain" style="margin-top:8px"><b>📐 Fibonacci ${ii("fibp")}</b>
+  <p class="small">Impuls 4J <span class="mono">${px(pl.fib.start)} → ${px(pl.fib.end)}</span>. Entry di retracement <b>0,618–0,705</b> (<span class="mono">${px(pl.zone_lo)}–${px(pl.zone_hi)}</span>) · 0,5 agresif <span class="mono">${px(pl.fib.levels["0.5"])}</span> · <b class="down">0,786 = batas akhir</b> <span class="mono">${px(pl.invalidation)}</span>. SL di balik titik awal impuls (1,0).</p>
+  <ul class="clean small">${pl.tps.map((t) => `<li><b class="up">${t.n}</b> <span class="mono">${px(t.v)}</span> · ${esc(t.fib)}${t.shift ? ` (digeser ke depan ${long ? "resistance" : "support"})` : ""} · R:R 1:${nf(t.rr, 2)}${t.star ? " ⭐" : ""}</li>`).join("")}</ul>
+  <p class="tiny mute">Kelola posisi: di TP1 ambil sebagian lalu pindahkan SL ke titik masuk (break-even); sisanya ke TP2–TP4. Syarat R:R ke TP2 ≥ 1:2. ${pl.invalid ? '<b class="down">Harga sudah menembus 0,786 — setup batal.</b>' : ""}</p></div>` : "";
 function planState(p, x) {
   if (!p || !(x > 0)) return null;
   const s = p.L ? 1 : -1, last = p.tps[p.tps.length - 1], hit = p.tps.filter((t) => s * (x - t.v) >= 0).length;
   const dz = Math.abs((x / (p.L ? p.hi : p.lo) - 1) * 100), rrNow = Math.abs(last.v - x) / Math.max(Math.abs(x - p.sl), 1e-12);
+  if (p.inv != null && s * (x - p.inv) < 0 && s * (x - p.sl) > 0) return { c: "#f04444", s: "❌ Tembus Fib 0,786", t: `❌ Harga menembus Fibonacci 0,786 (${px(p.inv)}) — setup batal, jangan masuk. Tunggu impuls & tarikan Fibonacci baru.` };
   if (s * (x - p.sl) <= 0) return { c: "#f04444", s: "❌ Kena SL", t: `❌ Harga sudah menyentuh SL ${px(p.sl)} — rencana batal, tunggu setup baru.` };
   if (hit) return { c: "#38bdf8", s: `🚀 Sudah ${p.tps[hit - 1].n}`, t: `🚀 Harga sudah mencapai ${p.tps[hit - 1].n} (${p.L ? "+" : "−"}${nf(dz, 2)}% dari zona entry) — sudah bergerak, terlambat masuk. Tunggu setup baru / pullback besar.` };
   if (x >= p.lo && x <= p.hi) return { c: "#22c55e", s: "✅ Di zona entry", t: `✅ Harga DI ZONA ENTRY ${px(p.lo)}–${px(p.hi)} — masih bisa masuk sesuai rencana (R:R ke ${last.n} 1:${nf(rrNow, 1)}).` };
@@ -891,7 +927,15 @@ function planOverlay(chart, cs, p, n) {
     const line = (v, c, dash) => { const yy = y(v); if (!vis(yy)) return; g.strokeStyle = c; g.lineWidth = 1.3; g.setLineDash(dash || [6, 5]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); };
     const ya = y(p.hi), yb = y(p.lo);
     if (ya != null && yb != null) { const t = Math.min(ya, yb), h = Math.max(4, Math.abs(yb - ya)); g.fillStyle = "rgba(249,115,22,.30)"; g.fillRect(x0, t, x1 - x0, h); g.strokeStyle = "#f97316"; g.lineWidth = 1; g.strokeRect(x0 + .5, t + .5, x1 - x0 - 1, h - 1); }
+    if (p.fib) { const F = p.fib, xs = ts.timeToCoordinate(F.t0 + WIB_S), xe = ts.timeToCoordinate(F.t1 + WIB_S), ys = y(F.start), ye = y(F.end), fx = xs == null ? 0 : xs;
+      if (ys != null && ye != null && xe != null) { g.strokeStyle = "rgba(167,139,250,.8)"; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(fx, ys); g.lineTo(xe, ye); g.stroke(); g.setLineDash([]); }
+      g.textAlign = "left"; g.font = "600 10px system-ui, sans-serif";
+      [["0", F.end], ["0,5", F.levels["0.5"]], ["0,618", F.levels["0.618"]], ["0,705", F.levels["0.705"]], ["0,786", F.levels["0.786"]], ["1", F.start]].forEach(([nm, v]) => { const yy = y(v); if (!vis(yy)) return;
+        g.strokeStyle = nm === "0,786" ? "rgba(248,113,113,.55)" : "rgba(167,139,250,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(fx, yy); g.lineTo(x0, yy); g.stroke();
+        g.fillStyle = nm === "0,786" ? "#f87171" : "#a78bfa"; g.fillText(nm, Math.max(2, fx + 2), yy - 6); });
+      g.textAlign = "right"; g.font = "700 11px system-ui, sans-serif"; }
     line(p.sl, "#f04444");
+    if (p.inv != null) line(p.inv, "rgba(248,113,113,.6)", [2, 4]);
     p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; line(tp.v, done ? "rgba(34,197,94,.45)" : "#2dd4bf", done ? [] : null); });
     const yE = y(p.e), lastTp = p.tps[p.tps.length - 1], yT = y(lastTp.v);
     if (yE != null && yT != null) { const ax0 = x0 + 14, ax1 = x0 + (x1 - x0) * 0.5, ty = Math.max(4, Math.min(H - 4, yT));
@@ -899,10 +943,10 @@ function planOverlay(chart, cs, p, n) {
       const a = Math.atan2(ty - yE, ax1 - ax0); g.fillStyle = "#2dd4bf"; g.beginPath(); g.moveTo(ax1, ty); g.lineTo(ax1 - 9 * Math.cos(a - 0.45), ty - 9 * Math.sin(a - 0.45)); g.lineTo(ax1 - 9 * Math.cos(a + 0.45), ty - 9 * Math.sin(a + 0.45)); g.closePath(); g.fill(); }
     lab(`ENTRY ${px(p.lo)}–${px(p.hi)}`, ya != null && yb != null ? (ya + yb) / 2 : null, "#fb923c");
     lab(`SL ${px(p.sl)} (${nf(Math.abs(p.sl / p.e - 1) * 100, 2)}%)`, y(p.sl), "#f87171");
-    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓ " : ""}${tp.n} ${px(tp.v)} · ${tp.x ? Math.round(tp.rr) + "R" : "1:" + nf(tp.rr, 1)}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓ " : ""}${tp.n} ${px(tp.v)} · ${tp.f ? tp.f + " · " : ""}${tp.x ? Math.round(tp.rr) + "R" : "1:" + nf(tp.rr, 1)}${tp.star ? " ⭐" : ""}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
     [[p.sl, "SL"], ...p.tps.map((t) => [t.v, t.n])].forEach(([v, nm]) => { const yy = y(v); if (yy == null || vis(yy)) return; const up = yy < 0; lab(`${up ? "↑" : "↓"} ${nm} ${px(v)}`, up ? 30 : H - 12, nm === "SL" ? "#f87171" : "#2dd4bf"); });
-    g.textAlign = "right"; g.fillStyle = "#e8eef5"; g.font = "700 12px system-ui, sans-serif"; g.fillText(`Plan ${p.L ? "LONG" : "SHORT"} · Max RR 1:${nf(lastTp.rr, 1)}`, x1 - 4, 34);
-    const st = planState(p, price), el = $("#tvst"); if (el && st) { el.innerHTML = st.t; el.style.borderColor = st.c; el.style.color = st.c; }
+    g.textAlign = "right"; g.fillStyle = "#e8eef5"; g.font = "700 12px system-ui, sans-serif"; g.fillText(`Plan ${p.L ? "LONG" : "SHORT"}${p.fib ? " Fibonacci" : ""} · Max RR 1:${nf(lastTp.rr, 1)}`, x1 - 4, 34);
+    const st = planState(p, price), el = $("#tvst"); if (el && st) { el.innerHTML = st.t + (p.local ? ` <span class="tiny mute">(Fibonacci dari grafik ${esc(CHL.tf || "")} yang dibuka)</span>` : ""); el.style.borderColor = st.c; el.style.color = st.c; }
   };
   requestAnimationFrame(draw);
 }

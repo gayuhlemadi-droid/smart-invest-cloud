@@ -17,6 +17,7 @@ while true; do
     .venv/bin/python - <<'PY'
 import json; p = "out/status.json"; s = json.load(open(p)); s["runner"] = "vps"; json.dump(s, open(p, "w"), indent=1, ensure_ascii=False)
 PY
+    mkdir -p live && cp out/data.enc live/.data.enc && mv -f live/.data.enc live/data.enc   # rencana untuk fast.py
     cp -r docs/. out/ && .venv/bin/python cloud/pwa.py out >/dev/null && touch out/.nojekyll
     ( cd out
       export GIT_DIR=../.git GIT_WORK_TREE=. GIT_INDEX_FILE="$RUNNER_TEMP/site.index"

@@ -87,7 +87,10 @@ def once(key: str) -> bool:
 
 def reload_plans() -> bool:
     try:
-        d = decrypt(json.loads((ROOT / "out" / "data.enc").read_text()), PW)
+        f = ROOT / "live" / "data.enc"  # salinan stabil dari loop.sh (out/ dihapus tiap siklus)
+        if not f.exists():
+            f = ROOT / "out" / "data.enc"
+        d = decrypt(json.loads(f.read_text()), PW)
     except Exception as e:  # noqa: BLE001
         log("rencana belum bisa dibaca:", type(e).__name__); return False
     rows = (d.get("sop") or {}).get("rows") or []

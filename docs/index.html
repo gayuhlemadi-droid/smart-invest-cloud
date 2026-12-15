@@ -42,6 +42,7 @@ h3{margin:22px 2px 10px;font-size:16px;display:flex;align-items:center;gap:6px}
 .b-BUY,.b-BELI{color:var(--up);border-color:#166534;background:#052e16}.b-SELL,.b-AVOID,.b-JUAL{color:var(--down);border-color:#7f1d1d;background:#2a0a0a}
 .b-WAIT,.b-HOLD,.b-INSUFFICIENT_DATA,.b-WASPADA{color:var(--warn);border-color:#713f12;background:#261802}
 .b-TAHAN{color:#7dd3fc;border-color:#0c4a6e;background:#06202f}.b-PANTAU{color:#c4b5fd;border-color:#4c1d95;background:#1a1030}.b-HINDARI{color:#94a3b8;border-color:#334155;background:#111827}
+.star{background:none;border:0;color:#5b6b7c;font-size:17px;line-height:1;padding:0 6px 0 0;cursor:pointer;vertical-align:-1px}.star.on{color:#facc15}
 .pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:#15202c;color:#a9b8c8;margin:3px 4px 0 0}
 .tile{cursor:pointer}.tile .val{font-size:20px;font-weight:800}
 .list{display:grid;gap:8px}
@@ -170,6 +171,7 @@ const INFO = {
   chart: ["Membaca grafik", "Grafik interaktif (gaya TradingView): <b>geser</b> ke kiri/kanan untuk melihat riwayat, <b>cubit</b> (HP) atau <b>scroll</b> (laptop) untuk zoom, tarik angka di sumbu harga untuk merenggangkan. Ketuk atau arahkan ke candle untuk melihat O/H/L/C di kiri atas.<br><br>Candle hijau = tutup lebih tinggi dari buka; merah = sebaliknya. Batang di dasar grafik = volume. Untuk <b>kripto & emas</b>: garis <b style='color:#38bdf8'>EMA 13</b> dan <b style='color:#f59e0b'>EMA 21</b>, panel bawah Stochastic 5,3,3 (%K putih, %D ungu, batas 20/80), panah <b class='up'>B</b> = pemicu beli dan <b class='down'>S</b> = pemicu jual Tren-Momentum; candle terakhir bergerak live. Garis putus-putus = rencana trading (entry, SL, TP1, TP2) dengan label harga di sumbu kanan — tampil di semua timeframe kecuali 1T. Pilih timeframe di atas grafik — <b>kripto & emas</b>: 15m, 30m, 45m, 1J, 4J, 1H (harian), 1Mg (mingguan), 1B (bulanan), 1T (tahunan), data live Binance; <b>saham</b>: 1J, 4J (khusus saham watchlist), 1H, 1Mg, 1B, 1T."],
   flags: ["Sinyal tambahan", "<b>Breakout</b>: harga menembus titik tertinggi 20 candle dengan volume. <b>Dekat breakout</b>: < 2% di bawah titik tertinggi. <b>Volume tak biasa</b>: volume > 2× rata-rata. <b>Momentum naik</b>: RSI/MACD menguat. <b>Akumulasi</b>: volume naik saat harga sideways. <b>Potensi berbalik</b>: jenuh jual dengan tanda pembalikan."],
   unlock: ["Token unlock", "Jadwal pelepasan token yang sebelumnya terkunci (tim, investor, insentif). Unlock ≥ 1% dari suplai beredar dalam waktu dekat bisa menambah tekanan jual. Sumber: DefiLlama."],
+  wallet: ["Membaca analisa wallet", "Aplikasi melacak wallet besar (bursa & whale) dan mencatat setiap transfer bernilai. Cara membacanya (aturan umum analisa on-chain):<br><br><b>Koin MASUK ke wallet bursa</b> → biasanya disetor untuk dijual → stok siap jual naik → <span class='down'>cenderung negatif</span>.<br><b>Koin KELUAR dari wallet bursa</b> → ditarik untuk disimpan → stok di bursa turun → <span class='up'>cenderung positif</span>.<br><b>Stablecoin (USDT/USDC) masuk bursa</b> → dana siap membeli → <span class='up'>positif</span>.<br><b>Whale menambah saldo</b> = akumulasi (<span class='up'>positif</span>); <b>whale kirim ke alamat berlabel bursa</b> = potensi jual (<span class='down'>negatif</span>); whale diam lama = HODL.<br><br><b>Skor arus bersih</b> = arus keluar bursa BTC/ETH + ½ stablecoin masuk bursa + akumulasi whale − whale ke bursa (USD, 24 jam). Di atas +$20 juta: cenderung positif; di bawah −$20 juta: cenderung negatif.<br><br>Keterbatasan: perpindahan internal bursa (hot ↔ cold) ikut terhitung; hanya wallet yang dilacak; data on-chain bukan sinyal waktu masuk — gunakan bersama grafik & screening."],
   calc: ["Kalkulator ukuran posisi", "Menghitung berapa banyak yang dibeli agar kerugian bila kena stop loss tetap sesuai batas risiko Anda. Contoh: modal Rp50 juta, risiko 1% = maksimal rugi Rp500 ribu. Jumlah = Rp500 ribu ÷ (entry − stop loss). Untuk saham IDX dibulatkan ke lot (100 lembar)."],
 };
 function showInfo(k) { const x = INFO[k]; if (!x) return; $("#infobody").innerHTML = `<div class="row"><b style="font-size:17px">${x[0]}</b><button class="ib" id="ic">Tutup</button></div><div class="small" style="margin-top:10px;line-height:1.6">${x[1]}</div>`; $("#info").hidden = false; $("#ic").onclick = () => ($("#info").hidden = true); }
@@ -251,8 +253,12 @@ function marketTile(name, m, s, x) {
   <div class="val mono"${m === "crypto" || m === "gold" ? ` data-lp="${s}"` : ""}>${px(x?.price ?? lastC(`${m}:${s}`))}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
   <canvas data-s="${m}:${s}" data-h="44"></canvas>${esBadges(m, s)}</div>`;
 }
+// Watchlist pribadi (disimpan di perangkat ini): ketuk ☆ untuk menambah/menghapus, chip "⭐ Watchlist" untuk menyaring.
+const WL = new Set((() => { try { return JSON.parse(LS.get("si_wl") || "[]"); } catch { return []; } })());
+function wlToggle(k) { WL.has(k) ? WL.delete(k) : WL.add(k); LS.set("si_wl", JSON.stringify([...WL])); }
+const wlStar = (k) => `<button class="star${WL.has(k) ? " on" : ""}" data-star="${esc(k)}" title="${WL.has(k) ? "Hapus dari watchlist" : "Tambah ke watchlist"}">${WL.has(k) ? "★" : "☆"}</button>`;
 function assetItem(r, m) {
-  return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
+  return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div>${wlStar(m + ":" + r.symbol)}<span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
   <div class="small"><span class="mono"${m === "crypto" ? ` data-lp="${esc(r.symbol)}"` : ""}>${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
   <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>${esBadges(m, r.symbol)}</div>
   <div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}<canvas data-s="${m}:${esc(r.symbol)}" data-h="30" style="width:90px;margin-top:4px"></canvas></div></div>`;
@@ -295,11 +301,12 @@ function marketPage(m) {
   let rows = (D.screener?.[m] || []).slice();
   if (F.q) rows = rows.filter((r) => (r.symbol + " " + (r.name || "") + " " + (r.sector || "")).toLowerCase().includes(F.q.toLowerCase()));
   const sigOf = (r) => esOf(m, r.symbol)?.[F.estf]?.signal;
-  if (F.flag === "BUY") rows = rows.filter((r) => r.recommendation === "BUY"); else if (F.flag === "strong") rows = rows.filter((r) => r.score >= 70);
+  if (F.flag === "wl") rows = rows.filter((r) => WL.has(m + ":" + r.symbol)); else if (F.flag === "BUY") rows = rows.filter((r) => r.recommendation === "BUY"); else if (F.flag === "strong") rows = rows.filter((r) => r.score >= 70);
   else if (F.flag.startsWith("es:")) rows = rows.filter((r) => sigOf(r) === F.flag.slice(3)); else if (F.flag) rows = rows.filter((r) => (r.flags || []).includes(F.flag));
   const chg = (r) => changeOf(D.series?.[`${m}:${r.symbol}`], 1) ?? -999;
   rows.sort(F.sort === "chg" ? (a, b) => chg(b) - chg(a) : F.sort === "az" ? (a, b) => a.symbol.localeCompare(b.symbol) : F.sort === "es" ? (a, b) => (ESORD[sigOf(a)] ?? 9) - (ESORD[sigOf(b)] ?? 9) || b.score - a.score : (a, b) => b.score - a.score);
-  const chips = [["", "Semua"], ["strong", "Skor ≥70"], ["BUY", "BUY"], ["breakout", "Breakout"], ["near_breakout", "Dekat breakout"], ["unusual_volume", "Volume"], ["accumulation", "Akumulasi"], ["reversal_potential", "Berbalik"]];
+  const nwl = (D.screener?.[m] || []).filter((r) => WL.has(m + ":" + r.symbol)).length;
+  const chips = [["", "Semua"], ["wl", `⭐ Watchlist (${nwl})`], ["strong", "Skor ≥70"], ["BUY", "BUY"], ["breakout", "Breakout"], ["near_breakout", "Dekat breakout"], ["unusual_volume", "Volume"], ["accumulation", "Akumulasi"], ["reversal_potential", "Berbalik"]];
   let esBox = "";
   if (m === "crypto") {
     const cnt = {}; (D.screener?.[m] || []).forEach((r) => { const s = esOf(m, r.symbol)?.[F.estf]?.signal; if (s) cnt[s] = (cnt[s] || 0) + 1; });
@@ -311,7 +318,7 @@ function marketPage(m) {
   return `${esBox}<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option>${m === "crypto" ? '<option value="es">Urut: sinyal Tren-Momentum</option>' : ""}<option value="az">Urut: A–Z</option></select></div>
   <div class="toolbar">${chips.map(([k, n]) => `<button class="chip ${F.flag === k ? "on" : ""}" data-flag="${k}">${n}</button>`).join("")} ${ii("flags")}</div>
   <div class="small mute" style="margin:0 2px 8px">${rows.length} aset · ketuk untuk detail, grafik & penjelasan</div>
-  <div class="list">${rows.map((r) => assetItem(r, m)).join("") || '<div class="empty">Tidak ada aset yang cocok.</div>'}</div>`;
+  <div class="list">${rows.map((r) => assetItem(r, m)).join("") || (F.flag === "wl" ? '<div class="empty">Watchlist masih kosong. Ketuk ☆ di samping nama aset (atau di halaman detailnya) untuk menambahkan.</div>' : '<div class="empty">Tidak ada aset yang cocok.</div>')}</div>`;
 }
 function alertsPage() {
   const ev = (D.events || []).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}${e.telegram ? " · terkirim ke Telegram" : ""}</span>\n${esc(e.message)}</div>`).join("");
@@ -321,19 +328,58 @@ function alertsPage() {
   return `<div class="grid g2"><div class="card"><h2>Alert terbaru</h2>${ev || '<div class="empty">Belum ada alert. Alert dikirim saat kondisi baru terpenuhi.</div>'}</div>
   <div class="card"><h2>Aturan aktif</h2>${rules}${esw}<p class="small mute">Diperiksa ±tiap 30 menit dan dikirim ke Telegram hanya saat kondisi baru terpenuhi. Untuk menambah/mengubah aturan, minta Claude.</p></div></div>`;
 }
+const WCH = { btc: "Bitcoin", eth: "Ethereum", base: "Base", arb: "Arbitrum", polygon: "Polygon", tron: "TRON", sol: "Solana" };
+const wsh = (a) => (a && a.length > 14 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "");
+const wusd = (v) => (v == null ? "–" : Math.abs(v) >= 1e9 ? "$" + nf(Math.abs(v) / 1e9, 2) + " M" : Math.abs(v) >= 1e6 ? "$" + nf(Math.abs(v) / 1e6, 2) + " jt" : "$" + nf(Math.abs(v), 0));
+const wsg = (v) => (v == null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : v < 0 ? "−" : ""}${wusd(v)}</span>`);
+const wtone = (t) => (t === "pos" ? "b-BELI" : t === "neg" ? "b-JUAL" : "b-TAHAN");
+const wamt = (v, sym) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf(Math.abs(v), Math.abs(v) >= 100 ? 0 : 3)} ${esc(sym || "")}`);
+function walletEv(e) {
+  return `<a class="ev small" href="${esc(e.url)}" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><span class="mute">${wib(e.t * 1000)} · ${esc(e.name)} · ${esc(WCH[e.chain] || e.chain)}${e.big ? " · 🔔 Telegram" : ""}</span><div><b class="${e.dir === "MASUK" ? "up" : "down"}">${e.dir === "MASUK" ? "⬇ MASUK" : "⬆ KELUAR"}</b> <span class="mono">${nf(e.amt, e.amt >= 1000 ? 0 : 4)} ${esc(e.sym)}</span> <span class="mute">(${wusd(e.usd)})</span>${e.cp ? ` <span class="tiny mute">${e.dir === "MASUK" ? "dari" : "ke"} ${e.cpl ? `<b>${esc(e.cpl)}</b> ` : ""}<span class="mono">${esc(wsh(e.cp))}</span></span>` : ""}</div></a>`;
+}
 function walletPage() {
-  const W = D.wallets, sh = (a) => (a && a.length > 14 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "");
-  const usd = (v) => (v == null ? "–" : v >= 1e9 ? "$" + nf(v / 1e9, 2) + " M" : v >= 1e6 ? "$" + nf(v / 1e6, 2) + " jt" : "$" + nf(v, 0));
+  const W = D.wallets;
   const help = `<div class="small" style="line-height:1.6">Kelola lewat chat Telegram dengan bot <b>@SmartInvestGayuh_bot</b>:<br>
-    <span class="mono">/lacak &lt;alamat&gt; [nama] [min_usd]</span> — mulai melacak (mis. <span class="mono">/lacak 0x28C6…1d60 Binance14 500k</span>)<br>
+    <span class="mono">/lacak &lt;alamat&gt; [nama] [min_usd]</span> — tambah wallet sendiri (mis. <span class="mono">/lacak 0x28C6…1d60 Binance14 500k</span>)<br>
     <span class="mono">/lacak &lt;alamat 0x&gt; base|arb|polygon [nama]</span> — alamat 0x di jaringan selain Ethereum<br>
-    <span class="mono">/hapus &lt;nama/alamat&gt;</span> — berhenti · <span class="mono">/wallet</span> — daftar & transfer terakhir</div>
-    <p class="tiny mute" style="margin:8px 0 0">Jaringan: Bitcoin, Ethereum, Base, Arbitrum, Polygon, TRON, Solana (dikenali dari bentuk alamat). Dicek ±tiap 1 menit oleh VPS; transfer ≥ batas (default $100.000) dikirim ke Telegram. Data hanya alamat publik — tidak ada kunci/seed yang diminta.</p>`;
-  if (!W) return `<div class="card"><h2>Pelacak wallet whale</h2>${help}<p class="small warn" style="margin-top:8px">Belum ada data wallet (fitur berjalan di VPS).</p></div>`;
-  const list = W.wallets.map((w) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(w.name)}</b> <span class="mute">${esc(w.net)}</span><div class="tiny mono mute">${esc(sh(w.addr))}</div></span><span style="text-align:right">alert ≥ ${usd(w.min_usd)}<div class="tiny mute">${w.checked ? "dicek " + wib(w.checked * 1000) : "menunggu cek pertama"}</div></span></div>`).join("");
-  const ev = W.events.map((e) => `<a class="ev small" href="${esc(e.url)}" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><span class="mute">${wib(e.t * 1000)} · ${esc(e.name)} · ${esc({ btc: "Bitcoin", eth: "Ethereum", base: "Base", arb: "Arbitrum", polygon: "Polygon", tron: "TRON", sol: "Solana" }[e.chain] || e.chain)}${e.big ? " · 🔔 Telegram" : ""}</span><div><b class="${e.dir === "MASUK" ? "up" : "down"}">${e.dir === "MASUK" ? "⬇ MASUK" : "⬆ KELUAR"}</b> <span class="mono">${nf(e.amt, e.amt >= 1000 ? 0 : 4)} ${esc(e.sym)}</span> <span class="mute">(${usd(e.usd)})</span>${e.cp ? ` <span class="tiny mute">${e.dir === "MASUK" ? "dari" : "ke"} <span class="mono">${esc(sh(e.cp))}</span></span>` : ""}</div></a>`).join("");
-  return `<div class="grid g2"><div class="card"><h2>Pergerakan terbaru</h2>${ev || '<div class="empty">Belum ada transfer tercatat.</div>'}<p class="tiny mute">Ketuk untuk membuka transaksi di explorer.</p></div>
-  <div class="card"><h2>Wallet dilacak (${W.wallets.length})</h2>${list || '<div class="empty">Belum ada wallet. Kirim /lacak di Telegram.</div>'}<div style="margin-top:12px">${help}</div></div></div>`;
+    <span class="mono">/hapus &lt;nama&gt;</span> · <span class="mono">/bawaan</span> (pulihkan wallet besar bawaan) · <span class="mono">/wallet</span></div>
+    <p class="tiny mute" style="margin:8px 0 0">Jaringan: Bitcoin, Ethereum, Base, Arbitrum, Polygon, TRON, Solana. Wallet sendiri dicek ±tiap 1 menit, wallet bawaan ±tiap 5 menit, saldo ±tiap 30 menit. Hanya alamat publik — tidak ada kunci/seed.</p>`;
+  if (!W) return `<div class="card"><h2>Pelacak wallet whale ${ii("wallet")}</h2>${help}<p class="small warn" style="margin-top:8px">Belum ada data wallet (fitur berjalan di VPS).</p></div>`;
+  const S = W.summary || {}, ws = W.wallets || [];
+  const sum = S.mood ? `<div class="card" style="margin-bottom:12px"><h2>Analisa on-chain 24 jam ${ii("wallet")}</h2>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><div><span class="badge ${wtone(S.tone)}" style="font-size:13px">${esc(S.mood)}</span>
+    <div class="tiny mute" style="margin-top:4px">Skor arus bersih ${wsg(S.score)} · ${S.big24 || 0} transfer di atas batas alert · ${wib((S.at || 0) * 1000)}</div></div></div>
+    <div class="kv"><div data-info="wallet">Bursa · BTC<b>${wsg(-(S.ex_btc || 0))}</b><span class="tiny mute">${(S.ex_btc || 0) > 0 ? "masuk bursa" : (S.ex_btc || 0) < 0 ? "keluar bursa" : "–"}</span></div>
+    <div data-info="wallet">Bursa · ETH<b>${wsg(-(S.ex_eth || 0))}</b><span class="tiny mute">${(S.ex_eth || 0) > 0 ? "masuk bursa" : (S.ex_eth || 0) < 0 ? "keluar bursa" : "–"}</span></div>
+    <div data-info="wallet">Stablecoin ke bursa<b>${wsg(S.ex_stable || 0)}</b><span class="tiny mute">daya beli</span></div>
+    <div data-info="wallet">Whale non-bursa<b>${wsg(S.whale_net || 0)}</b><span class="tiny mute">+ akumulasi / − distribusi</span></div>
+    <div data-info="wallet">Whale → bursa<b>${(S.whale_to_ex || 0) ? `<span class="down">${wusd(S.whale_to_ex)}</span>` : "–"}</b><span class="tiny mute">potensi jual</span></div></div>
+    <div class="explain"><b>Kesimpulan</b><ul class="clean small" style="margin:6px 0 0">${(S.points || []).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    <p class="tiny mute" style="margin:8px 0 0">Angka hijau = positif untuk harga (koin keluar dari bursa, stablecoin masuk bursa, whale menambah saldo); merah = sebaliknya. Ini aturan umum membaca arus on-chain, bukan kepastian arah harga — konfirmasi dengan grafik & screening.</p></div></div>` : "";
+  const list = ws.map((w) => `<div class="item" data-wal="${esc(w.key)}" style="margin-bottom:8px"><div><b>${esc(w.name)}</b> <span class="tiny mute">${esc(w.net)}</span>
+    <div class="tiny mono mute">${esc(wsh(w.addr))}</div>
+    <div class="small" style="margin-top:4px">Saldo <b class="mono">${w.bal ? `${nf(w.bal.amt, w.bal.amt >= 100 ? 0 : 3)} ${esc(w.bal.sym)}` : "–"}</b>${w.bal?.usd ? ` <span class="mute">(${wusd(w.bal.usd)})</span>` : ""} · 24j <span class="mono ${w.d24 > 0 ? "up" : w.d24 < 0 ? "down" : ""}">${wamt(w.d24, w.bal?.sym)}</span> · 7h <span class="mono ${w.d7 > 0 ? "up" : w.d7 < 0 ? "down" : ""}">${wamt(w.d7, w.bal?.sym)}</span></div>
+    <div class="tiny mute" style="margin-top:2px">Arus 24 jam: masuk ${wusd(w.in24)} · keluar ${wusd(w.out24)} · ${w.n7 || 0} transfer/7 hari</div></div>
+    <div style="text-align:right"><span class="badge ${wtone(w.tone)}">${esc(w.verdict || "–")}</span><div class="tiny mute" style="margin-top:4px">alert ≥ ${wusd(w.min_usd)}</div></div></div>`).join("");
+  const ev = (W.events || []).map(walletEv).join("");
+  return `${sum}<div class="grid g2"><div class="card"><h2>Wallet dilacak (${ws.length})</h2><p class="tiny mute" style="margin:0 0 8px">Ketuk wallet untuk analisa lengkap & riwayatnya.</p>${list || '<div class="empty">Belum ada wallet. Kirim /lacak di Telegram.</div>'}</div>
+  <div class="card"><h2>Pergerakan terbaru</h2>${ev || '<div class="empty">Belum ada transfer tercatat.</div>'}<p class="tiny mute">Ketuk untuk membuka transaksi di explorer.</p><div style="margin-top:14px">${help}</div></div></div>`;
+}
+function openWallet(k) {
+  const w = (D.wallets?.wallets || []).find((x) => x.key === k); if (!w) return;
+  const ev = (D.wallets.events || []).filter((e) => e.k ? e.k === k : e.name === w.name).map(walletEv).join("");
+  const exu = { btc: "https://mempool.space/address/", eth: "https://etherscan.io/address/", base: "https://basescan.org/address/", arb: "https://arbiscan.io/address/", polygon: "https://polygonscan.com/address/", tron: "https://tronscan.org/#/address/", sol: "https://solscan.io/account/" }[w.chain] || "";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(w.name)}</div><div class="small mute">${esc(w.net)}${w.group ? " · " + esc(w.group) : ""}</div></div><span class="badge ${wtone(w.tone)}">${esc(w.verdict || "–")}</span></div>
+    <div class="tiny mono" style="margin-top:6px;word-break:break-all">${exu ? `<a href="${esc(exu + w.addr)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(w.addr)}</a>` : esc(w.addr)}</div>
+    <div class="kv"><div>Saldo<b class="mono">${w.bal ? `${nf(w.bal.amt, w.bal.amt >= 100 ? 0 : 4)} ${esc(w.bal.sym)}` : "–"}</b><span class="tiny mute">${w.bal?.usd ? wusd(w.bal.usd) : "nilai belum ada"}</span></div>
+    <div>Perubahan 24 jam<b class="mono ${w.d24 > 0 ? "up" : w.d24 < 0 ? "down" : ""}">${wamt(w.d24, w.bal?.sym)}</b></div><div>Perubahan 7 hari<b class="mono ${w.d7 > 0 ? "up" : w.d7 < 0 ? "down" : ""}">${wamt(w.d7, w.bal?.sym)}</b></div>
+    <div>Masuk 24 jam<b class="up">${wusd(w.in24)}</b></div><div>Keluar 24 jam<b class="down">${wusd(w.out24)}</b></div><div>Masuk / keluar 7 hari<b>${wusd(w.in7)} / ${wusd(w.out7)}</b></div>
+    <div>Transfer 24j / 7h<b>${w.n24 || 0} / ${w.n7 || 0}</b></div><div>Terbesar 7 hari<b>${wusd(w.max7)}</b></div><div>Ke bursa 24 jam<b class="${w.to_ex24 ? "down" : ""}">${wusd(w.to_ex24)}</b></div><div>Batas alert<b>${wusd(w.min_usd)}</b></div></div>
+    <div class="explain"><b>Penjelasan</b><p class="small" style="margin:6px 0 0">${esc(w.why || "")}</p>
+    <p class="tiny mute" style="margin:8px 0 0">${w.group === "bursa" ? "Ini wallet milik bursa: saldo di sini adalah dana nasabah. Arus MASUK besar = koin disetor ke bursa (sering untuk dijual); arus KELUAR = ditarik nasabah/dipindah ke penyimpanan. Perpindahan antar-wallet milik bursa yang sama tidak bisa selalu dibedakan." : "Ini wallet whale/individu: saldo bertambah = akumulasi; saldo berkurang ke alamat berlabel bursa = potensi jual; berkurang ke alamat lain = pindah wallet, OTC, atau DeFi."} Saldo & perubahan hanya koin utama jaringan (${esc(w.bal?.sym || "-")}); token lain terlihat di riwayat transfer.</p></div>
+    <h2 style="margin-top:12px">Riwayat transfer</h2>${ev || '<div class="empty small">Belum ada transfer tercatat sejak dilacak.</div>'}
+    <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true);
 }
 function toolsPage() {
   return `<div class="grid g2"><div class="card"><h2>Kalkulator ukuran posisi ${ii("calc")}</h2>
@@ -396,7 +442,7 @@ async function openDetail(key) {
   const DTF = cg ? [["15m", "15m"], ["30m", "30m"], ["45m", "45m"], ["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]]
     : [["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]];
   CH = { key, tf: CH.key === key && DTF.some(([k]) => k === CH.tf) ? CH.tf : "1d" };
-  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${m !== "gold" ? wlStar(key) : ""}${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
     ${score != null ? `<div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div>` : ""}</div>
     <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800"${m === "crypto" || m === "gold" ? ` data-lp="${esc(s)}"` : ""}>${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
     <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="ranges">${DTF.map(([tf, n]) => `<button data-tf="${tf}" class="${CH.tf === tf ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
@@ -415,6 +461,7 @@ async function openDetail(key) {
     <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
   $("#sheet").hidden = false; liveApply(false);
   $("#close").onclick = () => ($("#sheet").hidden = true);
+  const stb = $("#sheetbody [data-star]"); if (stb) stb.onclick = (ev) => { ev.stopPropagation(); wlToggle(key); stb.classList.toggle("on", WL.has(key)); stb.textContent = WL.has(key) ? "★" : "☆"; render(); };
   $("#tocalc").onclick = () => { $("#sheet").hidden = true; go("tools"); $("#t_m").value = m; const r6 = (x) => (x == null ? "" : String(+Number(x).toPrecision(6))); $("#t_e").value = r6(entry[1] ?? price); $("#t_sl").value = r6(sl); $("#t_tp").value = r6(tp1); calc(); };
   const DN = { "15m": "15 menit", "30m": "30 menit", "45m": "45 menit", "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan", "1M": "bulanan", "1Y": "tahunan" };
   const FOC = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 150, "1d": 180, "1w": 156, "1M": 120, "1Y": 30 };
@@ -793,6 +840,8 @@ function render() {
   $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "wallet" ? walletPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : TAB === "spot" ? spotPage() : marketPage(TAB);
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
+  document.querySelectorAll("[data-wal]").forEach((el) => (el.onclick = () => openWallet(el.dataset.wal)));
+  document.querySelectorAll("[data-star]").forEach((el) => (el.onclick = (e) => { e.stopPropagation(); wlToggle(el.dataset.star); render(); }));
   document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = F.flag === b.dataset.flag && b.dataset.flag ? "" : b.dataset.flag; render(); }));
   document.querySelectorAll("[data-sop]").forEach((el) => (el.onclick = () => openSop(el.dataset.sop)));
   document.querySelectorAll("[data-spot]").forEach((el) => (el.onclick = () => openSpot(el.dataset.spot)));

@@ -441,6 +441,11 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
             plan = {"side": bias, "entry": r6(entry), "sl": r6(sl), "tp1": r6(tp1), "tp2": r6(tp2), "rr": round(rr1, 2), "rr2": round(rr2, 2),
                     "sl_pct": round(risk / entry * 100, 2), "atr_pct": ar["atr4_pct"], "tp_src": "area berlawanan" if tg else "kelipatan risiko",
                     "rr_ok": max(rr1, rr2) >= rr_min, "risk_pct": cfg.get("risk_pct", 1)}
+            try:  # TP1 = 1:1, target area menjadi TP2/TP3
+                import fib
+                plan = fib.ladder(plan, rr_min)
+            except Exception:  # noqa: BLE001
+                pass
     # Fibonacci (rencana utama bila impuls 4J valid): entry 0,618–0,705, SL di balik titik awal impuls, TP extension.
     # Area tahap 2 yang bertemu zona Fibonacci dihitung sebagai confluence; target digeser ke depan area berlawanan.
     fp = None
@@ -448,7 +453,7 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
         try:
             import fib
             obs = [x["lo"] for x in ar["_res"] if x["n"] >= 2] if bias == "LONG" else [x["hi"] for x in ar["_sup"] if x["n"] >= 2]
-            fp = fib.fib_plan(bias, d4, price, obs, rr_min)
+            fp = fib.fib_plan(bias, d4, price, obs, rr_min, float(cfg.get("max_sl_pct", 15)))
         except Exception:  # noqa: BLE001
             fp = None
     if fp:
@@ -465,6 +470,8 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
     rr_ok = bool(plan and plan["rr_ok"])
     if bias == "NETRAL":
         status, why = "HINDARI", "Trend tidak jelas / sideways di timeframe besar — modul 1: tentukan bias dulu, jangan memaksa posisi."
+    elif plan and plan.get("sl_pct", 0) > float(cfg.get("max_sl_pct", 15)):
+        status, why = "HINDARI", f"Jarak stop loss {plan['sl_pct']:g}% terlalu lebar (maks. {float(cfg.get('max_sl_pct', 15)):g}%) — impuls/area terlalu besar, tunggu struktur baru yang lebih rapat."
     elif plan and plan.get("invalid"):
         status, why = "HINDARI", f"Harga menembus Fibonacci 0,786 ({plan['invalidation']:g}) — setup Fibonacci batal, tunggu impuls baru."
     elif not z or z["n"] < (1 if plan and plan.get("method") == "fib" else 2):

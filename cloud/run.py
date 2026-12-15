@@ -429,6 +429,23 @@ def main() -> int:
             sent.update({id(e): ok for e in other})
         sop_events = [{"time": now.isoformat(timespec="minutes"), "kind": e["kind"], "message": e["short"], "telegram": sent.get(id(e), False)}
                       for e in urgent + other]
+        # Metode ke-2 (Technical Research 5 tahap): kabari sekali saat setup baru menjadi SIAP ENTRY
+        try:
+            import tr5
+            ready = [r["tr5"] for r in sres["rows"] if (r.get("tr5") or {}).get("status") == "SIAP ENTRY" and r["tr5"].get("plan")]
+            tkey = lambda t: f"{t['symbol']}:{t['bias']}"  # noqa: E731
+            prev = set(state.get("tr5_ready") or [])
+            fresh = [t for t in ready if tkey(t) not in prev]
+            state["tr5_ready"] = [tkey(t) for t in ready]
+            if fresh:
+                ok = False
+                if tg and tgc.get("tr5", True):
+                    ok = bool(al.send_telegram(("\n\n".join(tr5.event_text(t) for t in fresh[:8])
+                                                + "\n\nCek grafik & konfirmasi dulu. Bukan perintah transaksi.")[:4000])[0])
+                sop_events += [{"time": now.isoformat(timespec="minutes"), "kind": "tr5_entry", "message": tr5.event_text(t).replace("\n", " · "),
+                                "telegram": ok} for t in fresh]
+        except Exception as e:  # noqa: BLE001
+            log.warning("TR5 event: %s", type(e).__name__)
 
     # 7) Pelacak wallet whale (data dari VPS: cloud/wallets.py, dikelola lewat perintah Telegram)
     try:

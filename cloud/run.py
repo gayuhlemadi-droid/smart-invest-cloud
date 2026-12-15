@@ -430,6 +430,13 @@ def main() -> int:
         sop_events = [{"time": now.isoformat(timespec="minutes"), "kind": e["kind"], "message": e["short"], "telegram": sent.get(id(e), False)}
                       for e in urgent + other]
 
+    # 7) Pelacak wallet whale (data dari VPS: cloud/wallets.py, dikelola lewat perintah Telegram)
+    try:
+        import wallets
+        out["wallets"] = wallets.load_public(ROOT)
+    except Exception as e:  # noqa: BLE001
+        log.warning("wallet: %s", type(e).__name__)
+
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
         new_events = [{"time": e.created_at.astimezone(WIB).isoformat(timespec="minutes"), "kind": e.kind, "message": e.message,

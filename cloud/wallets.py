@@ -77,8 +77,31 @@ class Tracker:
         self.d.setdefault("wallets", [])
         self.d.setdefault("events", [])
         self.d.setdefault("seen", {})
+        self.d.setdefault("removed", [])  # wallet bawaan yang dihapus pengguna (tidak ditambahkan lagi)
         self.prices: dict[str, float] = {}
         self.p_at = 0.0
+        self.preset_f, self.preset_m = root / "cloud" / "whales.json", None
+        self.load_presets()
+
+    def load_presets(self):
+        """Wallet besar bawaan dari cloud/whales.json (dibaca ulang bila file berubah)."""
+        try:
+            m = self.preset_f.stat().st_mtime
+            if m == self.preset_m:
+                return
+            self.preset_m = m
+            pre = json.loads(self.preset_f.read_text()).get("wallets") or []
+        except Exception:  # noqa: BLE001
+            return
+        have = {w["key"] for w in self.d["wallets"]}
+        for p in pre:
+            key = f"{p['chain']}:{p['addr']}"
+            if key in have or key in self.d["removed"] or p["chain"] not in NAMES:
+                continue
+            self.d["wallets"].append({"key": key, "addr": p["addr"], "chain": p["chain"], "name": p["name"][:30],
+                                      "min_usd": int(p.get("min_usd") or DEFAULT_MIN), "group": p.get("group", ""),
+                                      "preset": True, "added": int(time.time())})
+        self.save()
 
     # ---------- penyimpanan ----------
     def save(self):
@@ -253,7 +276,7 @@ class Tracker:
         seen.extend(x["id"] for x in new)
         w["checked"] = int(time.time())
         if first:  # transaksi lama saat mulai dilacak tidak dikirim
-            for x in sorted(new, key=lambda x: x["t"], reverse=True)[:5]:
+            for x in sorted(new, key=lambda x: x["t"], reverse=True)[:2 if w.get("preset") else 5]:
                 self.d["events"].append(self._ev(w, x, sent=False))
             self.d["events"].sort(key=lambda e: e["t"], reverse=True)
             return
@@ -275,7 +298,10 @@ class Tracker:
     async def loop(self, every: int = 60):
         async with httpx.AsyncClient(timeout=25, headers=UA, follow_redirects=True) as c:
             while True:
+                self.load_presets()
                 for w in list(self.d["wallets"]):
+                    if w.get("checked") and time.time() - w["checked"] < (240 if w.get("preset") else 50):
+                        continue  # wallet bawaan dicek ±tiap 5 menit, wallet pilihan sendiri ±tiap 1 menit
                     await self.check(c, w, first=not w.get("checked"))
                     await asyncio.sleep(1.5)
                 if self.d["wallets"]:
@@ -306,7 +332,7 @@ class Tracker:
                 if w["key"] == key:
                     w.update({"name": name, "min_usd": mn}); self.save()
                     return f"Diperbarui: {name} ({NAMES[ch]}) · alert ≥ {fmt_usd(mn)}"
-            if len(self.d["wallets"]) >= 30:
+            if sum(1 for w in self.d["wallets"] if not w.get("preset")) >= 30:
                 return "Maksimal 30 wallet. Hapus dulu dengan /hapus <nama>."
             self.d["wallets"].append({"key": key, "addr": addr, "chain": ch, "name": name, "min_usd": mn, "added": int(time.time())})
             self.save()
@@ -320,12 +346,24 @@ class Tracker:
                 return "Wallet tidak ditemukan. Ketik /wallet untuk melihat daftar."
             for w in ws:
                 self.d["wallets"].remove(w)
+                if w.get("preset"):
+                    self.d["removed"].append(w["key"])
             self.save()
             return "🗑 Berhenti melacak: " + ", ".join(w["name"] for w in ws)
+        if cmd in ("/bawaan", "/preset"):
+            self.d["removed"] = []
+            self.preset_m = None
+            self.load_presets()
+            return f"Daftar wallet besar bawaan dipulihkan ({sum(1 for w in self.d['wallets'] if w.get('preset'))} wallet)."
         if cmd in ("/wallet", "/wallets"):
             if not self.d["wallets"]:
                 return "Belum ada wallet yang dilacak.\nTambah: /lacak <alamat> [nama] [min_usd]"
-            lines = [f"• {w['name']} — {NAMES[w['chain']]} {short(w['addr'])} · alert ≥ {fmt_usd(w['min_usd'])}" for w in self.d["wallets"]]
+            own = [w for w in self.d["wallets"] if not w.get("preset")]
+            pre = [w for w in self.d["wallets"] if w.get("preset")]
+            lines = [f"• {w['name']} — {NAMES[w['chain']]} {short(w['addr'])} · alert ≥ {fmt_usd(w['min_usd'])}" for w in own]
+            if pre:
+                lines.append(f"\nWallet besar bawaan ({len(pre)}): " + ", ".join(w["name"] for w in pre)
+                             + "\n(bursa: alert ≥ $50 jt · whale/individu: ≥ $5 jt; /hapus <nama> untuk melepas)")
             ev = [e for e in self.d["events"] if e.get("usd")][:3]
             if ev:
                 lines.append("\nTerakhir:")
@@ -333,7 +371,7 @@ class Tracker:
             return "🐋 Wallet dilacak\n" + "\n".join(lines)
         if cmd in ("/start", "/bantuan", "/help"):
             return ("Perintah pelacak wallet:\n/lacak <alamat> [nama] [min_usd] — mulai melacak\n/lacak <alamat 0x> base|arb|polygon [nama] — jaringan lain\n"
-                    "/hapus <alamat/nama> — berhenti\n/wallet — daftar & transfer terakhir\nDefault alert ≥ $100.000.")
+                    "/hapus <alamat/nama> — berhenti\n/wallet — daftar & transfer terakhir\n/bawaan — pulihkan daftar wallet besar bawaan\nDefault alert ≥ $100.000.")
         return None
 
 
@@ -368,5 +406,7 @@ def load_public(root: Path) -> dict | None:
         d = json.loads((root / ".wallets.json").read_text())
     except Exception:  # noqa: BLE001
         return None
-    return {"wallets": [{k: w.get(k) for k in ("addr", "chain", "name", "min_usd", "checked")} | {"net": NAMES.get(w["chain"], w["chain"])}
-                        for w in d.get("wallets") or []], "events": (d.get("events") or [])[:60]}
+    ws = sorted(d.get("wallets") or [], key=lambda w: bool(w.get("preset")))  # wallet pilihan sendiri di atas
+    return {"wallets": [{k: w.get(k) for k in ("addr", "chain", "name", "min_usd", "checked")}
+                        | {"net": NAMES.get(w["chain"], w["chain"]) + (" · bawaan" if w.get("preset") else "")} for w in ws],
+            "events": (d.get("events") or [])[:60]}

@@ -1,0 +1,180 @@
+{
+ "_info": "Daftar wallet besar yang otomatis dilacak (sumber: daftar 10 alamat BTC terbesar di 99bitcoins/BitInfoCharts per 14 Des 2026 dan Top Accounts Etherscan). Kontrak (Beacon Deposit, WETH, bridge, Tornado) tidak dimasukkan. Wallet bursa diberi batas alert $50 juta agar Telegram tidak ramai; whale/individu $5 juta. Hapus dari daftar lewat Telegram: /hapus <nama>.",
+ "wallets": [
+  {
+   "chain": "btc",
+   "addr": "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo",
+   "name": "Binance Cold (BTC)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2",
+   "name": "Robinhood Cold (BTC)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97",
+   "name": "Bitfinex Cold (BTC)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "btc",
+   "addr": "3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6",
+   "name": "Binance Cold 2 (BTC)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4",
+   "name": "Tether (BTC)",
+   "min_usd": 20000000,
+   "group": "perusahaan"
+  },
+  {
+   "chain": "btc",
+   "addr": "1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF",
+   "name": "MtGox-Hack (BTC)",
+   "min_usd": 5000000,
+   "group": "lainnya"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt",
+   "name": "Whale BTC #5",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1qd4ysezhmypwty5dnw7c8nqy5h5nxg0xqsvaefd0qn5kq32vwnwqqgv4rzr",
+   "name": "Whale BTC #7",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1q8yj0herd4r4yxszw3nkfvt53433thk0f5qst4g",
+   "name": "Whale BTC #9",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "btc",
+   "addr": "bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6",
+   "name": "Whale BTC #10",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "eth",
+   "addr": "0xBE0eB53F46cd790Cd13851d5EFf43D12404d33E8",
+   "name": "Binance Cold 7 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x40B38765696e3d5d8d9d834D8AaD4bB6e418E489",
+   "name": "Robinhood (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x0E58e8993100F1CBe45376c410F97f4893d9BfCD",
+   "name": "Upbit 41 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+   "name": "Bitfinex 2 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0xF977814e90dA44bFA03b6295A0616a897441aceC",
+   "name": "Binance Cold 20 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0xE92d1A43df510F82C66382592a047d288f85226f",
+   "name": "Bitfinex 19 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x5a52E96BAcdaBb82fd05763E25335261B270Efcb",
+   "name": "Binance Cold 28 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x9f1799Fb47b1514f453BcEbbC37ecFe883756e83",
+   "name": "Kraken Cold 4 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0xAFCD96e580138CFa2332C632E66308eACD45C5dA",
+   "name": "Gemini Cold (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x8103683202aa8DA10536036EDef04CDd865C225E",
+   "name": "Bitfinex 20 (ETH)",
+   "min_usd": 50000000,
+   "group": "bursa"
+  },
+  {
+   "chain": "eth",
+   "addr": "0xcA8Fa8f0b631EcdB18Cda619C4Fc9d197c8aFfCa",
+   "name": "Whale ETH 325rb",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x1d48963DD8FAdA6aB5C2C7b92Eba81ECC5030270",
+   "name": "Whale ETH 322rb",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x2B6eD29A95753C3Ad948348e3e7b1A251080Ffb9",
+   "name": "Rain Lohmus (ETH)",
+   "min_usd": 5000000,
+   "group": "individu"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x220866B1A2219f40e72f5c628B65D54268cA3A9D",
+   "name": "Vitalik 'Vb 3' (ETH)",
+   "min_usd": 5000000,
+   "group": "individu"
+  },
+  {
+   "chain": "eth",
+   "addr": "0x28CaC9a54B762422239Bac2698ce7aFc72280624",
+   "name": "Whale ETH 189rb",
+   "min_usd": 5000000,
+   "group": "tanpa label"
+  }
+ ]
+}

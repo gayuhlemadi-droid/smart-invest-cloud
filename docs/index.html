@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://api.coingecko.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://api.coingecko.com https://open.er-api.com https://api.frankfurter.dev; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1172,7 +1172,7 @@ function render() {
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
-const VER = "2026-12-15g";
+const VER = "2026-12-15h";
 async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
   try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
     if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}

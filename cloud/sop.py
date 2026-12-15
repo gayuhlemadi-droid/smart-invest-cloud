@@ -449,6 +449,15 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None, spot_vol=None, fhist=None):
     zone = zone_from(d4, st4, side) if (st4 and side) else None
     lv = levels(d4, st4, price) if st4 else {"resistance": [], "support": [], "liq_above": [], "liq_below": []}
     pl = plan(side, zone, st4, lv, price, cfg["rr_min"]) if st4 else None
+    if st4 and side:  # rencana utama Fibonacci (entry 0,618–0,705, TP extension); rencana lama jadi cadangan
+        try:
+            import fib
+            obs = (lv["resistance"] + [c["lo"] for c in lv["liq_above"]]) if side == "bullish" else (lv["support"] + [c["hi"] for c in lv["liq_below"]])
+            fp = fib.fib_plan("LONG" if side == "bullish" else "SHORT", d4, price, obs, cfg["rr_min"])
+            if fp and not fp["invalid"]:
+                pl, zone = fp, {"lo": fp["zone_lo"], "hi": fp["zone_hi"]}
+        except Exception:  # noqa: BLE001
+            pass
     fz = fib_zone(st4, side) if (st4 and side) else None
     trig = triggers(h1, side, zone, st4["atr"]) if (st4 and side) else []
 

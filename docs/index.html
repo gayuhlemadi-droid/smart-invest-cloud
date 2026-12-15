@@ -934,13 +934,6 @@ function planOverlay(chart, cs, p, n) {
     const line = (v, c, dash) => { const yy = y(v); if (!vis(yy)) return; g.strokeStyle = c; g.lineWidth = 1.3; g.setLineDash(dash || [6, 5]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); };
     const ya = y(p.hi), yb = y(p.lo);
     if (ya != null && yb != null) { const t = Math.min(ya, yb), h = Math.max(4, Math.abs(yb - ya)); g.fillStyle = "rgba(249,115,22,.30)"; g.fillRect(x0, t, x1 - x0, h); g.strokeStyle = "#f97316"; g.lineWidth = 1; g.strokeRect(x0 + .5, t + .5, x1 - x0 - 1, h - 1); }
-    if (p.fib) { const F = p.fib, xs = ts.timeToCoordinate(F.t0 + WIB_S), xe = ts.timeToCoordinate(F.t1 + WIB_S), ys = y(F.start), ye = y(F.end), fx = xs == null ? 0 : xs;
-      if (ys != null && ye != null && xe != null) { g.strokeStyle = "rgba(167,139,250,.8)"; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(fx, ys); g.lineTo(xe, ye); g.stroke(); g.setLineDash([]); }
-      g.textAlign = "left"; g.font = "600 10px system-ui, sans-serif";
-      [["0", F.end], ["0,5", F.levels["0.5"]], ["0,618", F.levels["0.618"]], ["0,705", F.levels["0.705"]], ["0,786", F.levels["0.786"]], ["1", F.start]].forEach(([nm, v]) => { const yy = y(v); if (!vis(yy)) return;
-        g.strokeStyle = nm === "0,786" ? "rgba(248,113,113,.55)" : "rgba(167,139,250,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(fx, yy); g.lineTo(x0, yy); g.stroke();
-        g.fillStyle = nm === "0,786" ? "#f87171" : "#a78bfa"; g.fillText(nm, Math.max(2, fx + 2), yy - 6); });
-      g.textAlign = "right"; g.font = "700 11px system-ui, sans-serif"; }
     line(p.sl, "#f04444");
     if (p.inv != null) line(p.inv, "rgba(248,113,113,.6)", [2, 4]);
     p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; line(tp.v, done ? "rgba(34,197,94,.45)" : "#2dd4bf", done ? [] : null); });
@@ -1062,7 +1055,7 @@ function render() {
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
-const VER = "2026-12-15c";
+const VER = "2026-12-15d";
 async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
   try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
     if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}

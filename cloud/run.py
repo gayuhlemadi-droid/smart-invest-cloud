@@ -3,7 +3,7 @@
 Memakai mesin analisis yang sama dengan aplikasi Smart Invest di laptop, lalu:
   1. memeriksa aturan alert (cloud/rules.json) dan mengirim ke Telegram HANYA saat kondisi baru terpenuhi,
   2. menghitung rekomendasi untuk watchlist (cloud/watchlist.json) + alert bila rekomendasi berubah,
-  3. mengirim ringkasan harian sekali sehari setelah 07:30 WIB,
+  3. mengirim ringkasan pagi & sore (jam di watchlist.json → "telegram"),
   4. menghitung sinyal Tren-Momentum (EMA 13/21 + Stochastic 5,3,3) untuk kripto & emas, 15 menit–mingguan,
      + alert saat sinyal watchlist berubah menjadi BELI/JUAL,
   4b. Screening SOP futures (cloud/sop.py): Tier 1/2/3, rencana entry/SL/TP, trigger 1 jam + alert Telegram,
@@ -212,13 +212,17 @@ def main() -> int:
     rules = json.loads((ROOT / "cloud" / "rules.json").read_text())
     watch = json.loads((ROOT / "cloud" / "watchlist.json").read_text())
     alert_tfs = [t for t in watch.get("alert_timeframes", ["4h", "1d", "1w"]) if t in TF_NAME]
+    # Pilihan Telegram (cloud/watchlist.json → "telegram"): hanya yang penting dikirim; sisanya tetap tercatat di dashboard.
+    tgc = {"tren_momentum": False, "sop_tier": False, "daily_times": ["07:30", "17:00"],
+           "rule_timeframes": ["1h", "4h", "1d", "1w"], **(watch.get("telegram") or {})}
+    rule_tfs = set(tgc["rule_timeframes"])
     with SessionLocal() as db:
         for k, v in (state.get("recs") or {}).items():
             m, s = k.split(":", 1)
             db.add(RecommendationRecord(market=m, symbol=s, recommendation=v["rec"], score=v.get("score"), payload={}))
         for r in rules:
             db.add(AlertRule(market=r["market"], symbol=r["symbol"].upper(), kind=r["kind"], timeframe=r.get("timeframe", "1d"),
-                             threshold=r.get("threshold") or {}, active=True, telegram=True,
+                             threshold=r.get("threshold") or {}, active=True, telegram=r.get("timeframe", "1d") in rule_tfs,
                              state=(state.get("rules") or {}).get(rkey(r)) or {}))
         db.commit()
 
@@ -253,15 +257,22 @@ def main() -> int:
                                                        "main_risks", "previous")})
     out["watchlist"] = recs
 
-    # 3) Ringkasan harian sekali sehari setelah 07:30 WIB
+    # 3) Ringkasan pagi & sore (jam di "telegram.daily_times", WIB); hanya slot terakhir yang sudah lewat hari ini
     today = now.date().isoformat()
-    if (now.hour, now.minute) >= DAILY_AT and state.get("last_daily") != today:
+    slots = sorted(tuple(int(x) for x in t.split(":")) for t in tgc["daily_times"])
+    slot = max((t for t in slots if (now.hour, now.minute) >= t), default=None)
+    daily_key = f"{today} {slot[0]:02d}:{slot[1]:02d}" if slot else None
+    for k in ("last_daily", "last_sop_daily"):  # format lama (tanggal saja) = slot pagi sudah terkirim
+        if state.get(k) == today:
+            state[k] = f"{today} {slots[0][0]:02d}:{slots[0][1]:02d}"
+    daily_label = ("🌅 Ringkasan pagi" if slot and slot[0] < 12 else "🌇 Ringkasan sore") if slot else ""
+    if daily_key and state.get("last_daily") != daily_key:
         with SessionLocal() as db:
             p = step("daily", lambda: intel.build_daily(db))
         if p:
             if tg:
-                al.send_telegram(intel.daily_telegram_text(p))
-            state["last_daily"] = today
+                al.send_telegram(f"{daily_label}\n\n" + intel.daily_telegram_text(p))
+            state["last_daily"] = daily_key
             state["daily"] = {"generated_at": p["generated_at"], "headline": p["headline"], "buy": p["buy"][:5], "watch": p["watch"][:5]}
     out["daily"] = state.get("daily")
 
@@ -361,7 +372,7 @@ def main() -> int:
             es_prev[k] = cur["signal"]
     state["es_last"] = es_prev
     # Semua perubahan sinyal dalam satu pembaruan dikirim sebagai SATU pesan Telegram (tidak membanjiri HP).
-    if es_events and tg:
+    if es_events and tg and tgc["tren_momentum"]:
         lines = [e["short"] for e in es_events]
         shown = lines[:30]
         text = "🔔 Smart Invest · Sinyal Tren-Momentum (EMA13/21 + Stoch 5,3,3)\n\n" + "\n".join(shown)
@@ -377,7 +388,7 @@ def main() -> int:
     # 6) Screening SOP futures (volume → funding → OI → struktur → trigger → rencana & ukuran posisi), lihat cloud/sop.py
     import sop
 
-    send_sop_daily = (now.hour, now.minute) >= DAILY_AT and state.get("last_sop_daily") != today
+    send_sop_daily = bool(daily_key) and state.get("last_sop_daily") != daily_key
     sres = step("sop", lambda: sop.run(watch.get("sop") or {}, watch.get("crypto", []), state, now, es, ohlc, charts))
     sop_events = []
     if sres:
@@ -385,9 +396,9 @@ def main() -> int:
         status["sop"] = {"coins": len(sres["rows"]), "tiers": sres["counts"], "source": sres["source"], "errors": sres["errors"][:20]}
         evs, sop_daily = sop.events(sres, state, now, send_sop_daily)
         if sop_daily:
-            state["last_sop_daily"] = today
+            state["last_sop_daily"] = daily_key
             if tg:
-                al.send_telegram(sop_daily[:4000])
+                al.send_telegram(f"{daily_label} · Screening\n\n{sop_daily}"[:4000])
         # Peringatan SIAP ENTRY (harga masuk zona entry / trigger entry) dikirim LEBIH DULU sebagai pesan tersendiri.
         urgent = [e for e in evs if e["kind"] in ("sop_zone", "sop_entry")]
         other = [e for e in evs if e not in urgent]
@@ -396,7 +407,7 @@ def main() -> int:
             text = "🚨 SIAP ENTRY · Screening SOP\n\n" + "\n\n".join(e["short"] for e in urgent[:10])
             ok = bool(al.send_telegram((text + "\n\nCek grafik & konfirmasi dulu. Bukan perintah transaksi.")[:4000])[0])
             sent.update({id(e): ok for e in urgent})
-        if other and tg:
+        if other and tg and tgc["sop_tier"]:
             text = "🧭 Smart Invest · Screening SOP\n\n" + "\n\n".join(e["short"] for e in other[:15])
             if len(other) > 15:
                 text += f"\n\n…dan {len(other) - 15} lainnya (lihat dashboard)."

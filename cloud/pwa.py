@@ -83,6 +83,23 @@ def icon(n: int) -> bytes:
     return png(n, n, px)
 
 
+def inject_sync(out: Path) -> str:
+    """Sisipkan sync.js (sinkron antar perangkat) ke out/index.html: tag script, izin ntfy.sh di CSP, dan versi (VER)
+    ikut berubah bila sync.js berubah agar dashboard yang sedang terbuka memuat ulang otomatis."""
+    import re
+    idx, js = out / "index.html", out / "sync.js"
+    if not (idx.exists() and js.exists()):
+        return "lewati"
+    h = idx.read_text(encoding="utf-8")
+    if 'src="sync.js' not in h:
+        tag = hashlib.sha256(js.read_bytes()).hexdigest()[:8]
+        h = h.replace("</body>", f'<script src="sync.js?v={tag}"></script>\n</body>', 1)
+        h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) if "ntfy.sh" in m.group(1) else m.group(1) + " https://ntfy.sh", h, 1)
+        h = re.sub(r'const VER = "([^"]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)
+        idx.write_text(h, encoding="utf-8")
+    return "ok"
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
     out.mkdir(exist_ok=True)
@@ -90,3 +107,9 @@ if __name__ == "__main__":
         (out / f"icon-{n}.png").write_bytes(icon(n))
     print("ikon dibuat:", ", ".join(f"icon-{n}.png" for n in (180, 192, 512)))
     print("lw.js:", lw_lib(out))
+    print("sync.js:", inject_sync(out))
+    try:
+        import sync
+        print("sync.enc:", sync.archive(out))
+    except Exception as e:  # noqa: BLE001
+        print("sync.enc gagal:", type(e).__name__)

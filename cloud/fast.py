@@ -36,7 +36,8 @@ CHATS = [c for c in re.split(r"[,;\s]+", os.environ.get("TELEGRAM_CHAT_ID", ""))
 STATE_F = ROOT / ".fast_state.json"
 OKX_WS = "wss://ws.okx.com:8443/ws/v5/public"
 OKX = "https://www.okx.com"
-SELF_MTIME = Path(__file__).stat().st_mtime
+CODE = [Path(__file__), ROOT / "cloud" / "wallets.py"]  # bila salah satu berubah → restart
+SELF_MTIME = [p.stat().st_mtime for p in CODE]
 PLANS: dict[str, dict] = {}
 PRICE: dict[str, float] = {}
 TOUCHED: dict[str, float] = {}  # simbol → waktu terakhir harga di area entry
@@ -184,7 +185,7 @@ async def ws_loop():
 async def housekeeping():
     first = True
     while True:
-        if Path(__file__).stat().st_mtime != SELF_MTIME:  # kode diperbarui → keluar, systemd menyalakan ulang
+        if [p.stat().st_mtime for p in CODE] != SELF_MTIME:  # kode diperbarui → keluar, systemd menyalakan ulang
             log("kode berubah, restart"); os._exit(0)
         if reload_plans() or first:
             log("rencana Tier 1:", ", ".join(sorted(PLANS)) or "–")

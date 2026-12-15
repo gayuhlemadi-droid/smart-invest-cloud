@@ -441,11 +441,33 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
             plan = {"side": bias, "entry": r6(entry), "sl": r6(sl), "tp1": r6(tp1), "tp2": r6(tp2), "rr": round(rr1, 2), "rr2": round(rr2, 2),
                     "sl_pct": round(risk / entry * 100, 2), "atr_pct": ar["atr4_pct"], "tp_src": "area berlawanan" if tg else "kelipatan risiko",
                     "rr_ok": max(rr1, rr2) >= rr_min, "risk_pct": cfg.get("risk_pct", 1)}
+    # Fibonacci (rencana utama bila impuls 4J valid): entry 0,618–0,705, SL di balik titik awal impuls, TP extension.
+    # Area tahap 2 yang bertemu zona Fibonacci dihitung sebagai confluence; target digeser ke depan area berlawanan.
+    fp = None
+    if bias != "NETRAL":
+        try:
+            import fib
+            obs = [x["lo"] for x in ar["_res"] if x["n"] >= 2] if bias == "LONG" else [x["hi"] for x in ar["_sup"] if x["n"] >= 2]
+            fp = fib.fib_plan(bias, d4, price, obs, rr_min)
+        except Exception:  # noqa: BLE001
+            fp = None
+    if fp:
+        lo, hi = fp["zone_lo"], fp["zone_hi"]
+        near = [x for x in (ar["_sup"] if bias == "LONG" else ar["_res"]) if x["lo"] - 0.3 * a4 <= hi and x["hi"] + 0.3 * a4 >= lo]
+        fam = sorted({"Fibonacci", *[f for x in near for f in x["fam"]]})
+        by = ["Fibonacci 0,618–0,705 (4J)"] + sorted({b for x in near for b in x["by"]})
+        dist = 0.0 if lo <= price <= hi else round(((hi if bias == "LONG" else lo) / price - 1) * 100, 2)
+        z = {"lo": lo, "hi": hi, "by": by, "fam": fam, "n": len(fam), "dist": dist}
+        at = (fp["invalidation"] <= price <= hi + 0.25 * a4) if bias == "LONG" else (lo - 0.25 * a4 <= price <= fp["invalidation"])
+        ar.update(zone=z, at=bool(at), ok=True, fib=None)
+        plan = {**fp, "tp_src": fp["tp_from"], "rr2": fp["tps"][-1]["rr"]}
     # status & skor
     rr_ok = bool(plan and plan["rr_ok"])
     if bias == "NETRAL":
         status, why = "HINDARI", "Trend tidak jelas / sideways di timeframe besar — modul 1: tentukan bias dulu, jangan memaksa posisi."
-    elif not z or z["n"] < 2:
+    elif plan and plan.get("invalid"):
+        status, why = "HINDARI", f"Harga menembus Fibonacci 0,786 ({plan['invalidation']:g}) — setup Fibonacci batal, tunggu impuls baru."
+    elif not z or z["n"] < (1 if plan and plan.get("method") == "fib" else 2):
         status, why = "HINDARI", "Belum ada area support/resistance yang kuat (minimal 2 jenis metode area bertemu) di arah bias."
     elif not rr_ok:
         status, why = "HINDARI", f"Risk:reward kurang dari 1:{rr_min:g} — modul 5: lewati setup ini."
@@ -468,4 +490,5 @@ def event_text(r: dict) -> str:
     tr = "; ".join(x["name"] + f" ({x['tf']})" for x in r["triggers"][:2])
     return (f"🎯 {r['symbol']} SIAP ENTRY {r['bias']} · Technical Research 5 tahap\n"
             f"Trend {r['trend']['confluence']} · area {r['area']['zone']['lo']:g}–{r['area']['zone']['hi']:g} ({r['area']['zone']['n']} metode) · trigger: {tr}\n"
-            f"Entry ±{p['entry']:g} · SL {p['sl']:g} ({p['sl_pct']}%) · TP1 {p['tp1']:g} · TP2 {p['tp2']:g} · R:R 1:{p['rr']}")
+            f"Entry ±{p['entry']:g} · SL {p['sl']:g} ({p['sl_pct']}%) · TP1 {p['tp1']:g} · TP2 {p['tp2']:g}"
+            + (f" · TP3 {p['tp3']:g}" if p.get("tp3") else "") + f" · R:R 1:{p['rr']}" + (" (Fibonacci)" if p.get("method") == "fib" else ""))

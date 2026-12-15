@@ -4,7 +4,7 @@
    File ini dimuat setelah skrip utama index.html (disisipkan cloud/pwa.py saat terbit) dan membungkus fungsinya. */
 (() => {
 /* ---------- Sinkron antar perangkat: portofolio, ⭐ watchlist, kurs (terenkripsi dengan kata sandi dashboard, lewat ntfy.sh + arsip sync.enc) ---------- */
-const SY = { topic: null, timer: null, busy: false, ok: 0, err: 0 };
+const SY = { topic: null, timer: null, busy: false, ok: 0, err: 0, remote: 0, bad: 0, msg: "" };
 async function syTopic() { if (SY.topic) return SY.topic; const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PW + ":sync"))); return (SY.topic = "si-" + [...h].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32)); }
 async function encryptJS(obj, pw) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), ITER = 310000;
@@ -37,8 +37,8 @@ function syApply(d, t, merge) {
   } finally { SY.applying = false; }
   if ($("#sheet").hidden) render();
 }
-async function syPull() {
-  if (!PW || SY.busy) return; SY.busy = true;
+async function syPull(force) {
+  if (!PW || SY.busy) return; SY.busy = true; SY.bad = 0;
   try {
     const cands = [];
     try { const r = await fetch("sync.enc?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.env) cands.push({ t: +j.t, env: j.env }); } } catch {}
@@ -49,13 +49,17 @@ async function syPull() {
       for (const [t, p] of Object.entries(parts)) if (Object.keys(p.c).length === p.n) { try { cands.push({ t: +t, env: JSON.parse(Array.from({ length: p.n }, (_, k) => p.c[k]).join("")) }); } catch {} } } catch {}
     cands.sort((a, b) => b.t - a.t);
     const lt = +LS.get("si_sync_t") || 0, hasLocal = PF.length || WL.size; let applied = false;
-    for (const c of cands) { if (lt && c.t <= lt) break; try { const d = await decrypt(c.env, PW); syApply(d, c.t, !lt && hasLocal); applied = true; break; } catch {} }
-    if (!applied && hasLocal && (!lt || !cands.length || lt > cands[0].t)) { if (!lt) LS.set("si_sync_t", String(Date.now())); await syPush(); }
+    SY.remote = cands.length ? cands[0].t : 0;
+    for (const c of cands) { if (lt && c.t <= lt && !force) break; try { const d = await decrypt(c.env, PW); syApply(d, c.t, force || (!lt && hasLocal)); applied = true; SY.msg = force ? `Data perangkat lain (${new Date(c.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}) digabung.` : ""; break; } catch { SY.bad++; } }
+    if (force && !applied) SY.msg = !cands.length ? "Belum ada data dari perangkat lain." : "Data perangkat lain tidak bisa dibuka — pastikan kata sandi dashboard sama persis di semua perangkat.";
+    if (!applied && !force && hasLocal && (!lt || !cands.length || lt > cands[0].t)) { if (!lt) LS.set("si_sync_t", String(Date.now())); await syPush(); }
     if (net) { SY.ok = Date.now(); SY.err = 0; } else SY.err = Date.now();
   } finally { SY.busy = false; syInd(); }
 }
 function syInd(msg) { const el = $("#syst"); if (!el) return;
-  el.innerHTML = msg || (SY.err && SY.err >= SY.ok ? '<span class="warn">⚠ sinkron gagal — data tetap tersimpan di perangkat ini, dicoba lagi otomatis</span>' : SY.ok ? `<span class="up">☁ tersinkron</span> <span class="mute">${new Date(SY.ok).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</span>` : '<span class="mute">☁ menyinkronkan…</span>'); }
+  el.innerHTML = msg || (SY.err && SY.err >= SY.ok ? '<span class="warn">⚠ sinkron gagal — data tetap tersimpan di perangkat ini, dicoba lagi otomatis</span>' : SY.ok ? `<span class="up">☁ tersinkron</span> <span class="mute">${new Date(SY.ok).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}${SY.bad ? " · " + SY.bad + " data tak terbaca" : ""}</span>` : '<span class="mute">☁ menyinkronkan…</span>')
+    + ` <button class="chip" id="sy_force" style="padding:2px 8px;font-size:11px">⟳ Ambil dari perangkat lain</button>${SY.msg ? `<div class="tiny" style="margin-top:3px">${SY.msg}</div>` : ""}`;
+  const b = $("#sy_force"); if (b) b.onclick = async () => { b.disabled = true; b.textContent = "menarik…"; await syPull(true); }; }
 setInterval(() => { if (PW && document.visibilityState === "visible") syPull(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (PW && document.visibilityState === "visible") syPull(); });
 

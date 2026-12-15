@@ -28,6 +28,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cloud"))
 import sop  # noqa: E402  (fungsi trigger yang sama dengan screening)
+import wallets  # noqa: E402  (pelacak wallet whale, dikelola lewat perintah Telegram)
 
 PW = os.environ.get("DASH_PASSWORD", "")
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -198,10 +199,39 @@ async def housekeeping():
         await asyncio.sleep(60)
 
 
+async def tg_poll(tr):
+    """Perintah Telegram (/lacak, /hapus, /wallet) — hanya dari chat ID yang terdaftar di VPS."""
+    if not (TOKEN and CHATS):
+        return
+    off = STATE.get("_tg_offset", 0)
+    async with httpx.AsyncClient(timeout=40) as c:
+        while True:
+            try:
+                j = (await c.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", params={"offset": off, "timeout": 25})).json()
+                for u in j.get("result") or []:
+                    off = u["update_id"] + 1
+                    msg = u.get("message") or {}
+                    chat, text = str((msg.get("chat") or {}).get("id", "")), msg.get("text") or ""
+                    if chat not in CHATS or not text.startswith("/"):
+                        continue
+                    try:
+                        resp = tr.command(text)
+                    except Exception as e:  # noqa: BLE001
+                        resp = f"Perintah gagal: {type(e).__name__}"
+                    if resp:
+                        await c.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", json={"chat_id": chat, "text": resp[:4000],
+                                                                                              "disable_web_page_preview": True})
+                if STATE.get("_tg_offset") != off:
+                    STATE["_tg_offset"] = off; save_state()
+            except Exception as e:  # noqa: BLE001  (token tidak pernah dicetak)
+                log("Telegram getUpdates:", type(e).__name__); await asyncio.sleep(10)
+
+
 async def main():
     if not PW:
         sys.exit("DASH_PASSWORD belum diisi")
-    await asyncio.gather(housekeeping(), ws_loop(), trigger_loop())
+    tr = wallets.Tracker(ROOT, tg, log)
+    await asyncio.gather(housekeeping(), ws_loop(), trigger_loop(), tr.loop(), tg_poll(tr))
 
 
 if __name__ == "__main__":

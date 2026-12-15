@@ -1064,7 +1064,7 @@ function planOverlay(chart, cs, p, n) {
       const a = Math.atan2(ty - yE, ax1 - ax0); g.fillStyle = "#2dd4bf"; g.beginPath(); g.moveTo(ax1, ty); g.lineTo(ax1 - 9 * Math.cos(a - 0.45), ty - 9 * Math.sin(a - 0.45)); g.lineTo(ax1 - 9 * Math.cos(a + 0.45), ty - 9 * Math.sin(a + 0.45)); g.closePath(); g.fill(); }
     lab(`ENTRY ${px(p.lo)}–${px(p.hi)}`, ya != null && yb != null ? (ya + yb) / 2 : null, "#fb923c");
     lab(`SL ${px(p.sl)} (${nf(Math.abs(p.sl / p.e - 1) * 100, 2)}%)`, y(p.sl), "#f87171");
-    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓ " : ""}${tp.n} ${px(tp.v)} · ${tp.f && !/^(1:1|\dR|Area)$/.test(tp.f) ? tp.f + " · " : ""}1:${nf(tp.rr, 1)}${tp.star ? " ⭐" : ""}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓ " : ""}${tp.n} ${px(tp.v)} · 1:${nf(tp.rr, 1)}${tp.star ? " ⭐" : ""}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
     [[p.sl, "SL"], ...p.tps.map((t) => [t.v, t.n])].forEach(([v, nm]) => { const yy = y(v); if (yy == null || vis(yy)) return; const up = yy < 0; lab(`${up ? "↑" : "↓"} ${nm} ${px(v)}`, up ? 30 : H - 12, nm === "SL" ? "#f87171" : "#2dd4bf"); });
     g.textAlign = "right"; g.fillStyle = "#e8eef5"; g.font = "700 12px system-ui, sans-serif"; g.fillText(`Plan ${p.L ? "LONG" : "SHORT"}${p.fib ? " Fibonacci" : ""} · Max RR 1:${nf(lastTp.rr, 1)}`, x1 - 4, 34);
     const st = planState(p, price), el = $("#tvst"); if (el && st) { el.innerHTML = st.t + (p.local ? ` <span class="tiny mute">(Fibonacci dari grafik ${esc(CHL.tf || "")} yang dibuka)</span>` : ""); el.style.borderColor = st.c; el.style.color = st.c; }
@@ -1177,7 +1177,7 @@ function render() {
 }
 window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
 
-const VER = "2026-12-15j";
+const VER = "2026-12-15k";
 async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
   try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
     if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}

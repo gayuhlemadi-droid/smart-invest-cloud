@@ -685,6 +685,21 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s}: {type(e).__name__}: {str(e)[:80]}")
             continue
+        try:  # metode ke-2: Technical Research 5 tahap (cloud/tr5.py)
+            import tr5
+            try:
+                dw = router.get_ohlcv("crypto", s, "1w").df
+            except Exception:  # noqa: BLE001
+                dw = None
+            t5 = tr5.analyze(s, r["price"], dfs["1d"], dfs["4h"], dfs["1h"], None, dw, cfg)
+            if t5 and t5["status"] == "TUNGGU TRIGGER":  # modul 4: turun ke 15 menit untuk trigger presisi
+                try:
+                    t5 = tr5.analyze(s, r["price"], dfs["1d"], dfs["4h"], dfs["1h"], router.get_ohlcv("crypto", s, "15m").df, dw, cfg) or t5
+                except Exception:  # noqa: BLE001
+                    pass
+            r["tr5"] = t5
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{s} TR5: {type(e).__name__}: {str(e)[:80]}")
         rows.append(r)
         key = f"crypto:{s}"
         have = charts.get(key) or {}

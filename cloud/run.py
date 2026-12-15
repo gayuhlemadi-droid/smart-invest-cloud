@@ -160,6 +160,11 @@ def weekly(df):
     return w
 
 
+def period(df, rule: str):
+    """Candle bulanan ("MS") / tahunan ("YS") dari candle harian atau mingguan; periode berjalan ikut ditampilkan."""
+    return df.resample(rule).agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna(subset=["close"])
+
+
 GOLD = {"XAU": ("us", "GC=F")}
 GOLD_NAME = "Emas XAU/USD (kontrak berjangka COMEX, Yahoo GC=F)"
 TF_NAME = {"15m": "15 menit", "30m": "30 menit", "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan"}
@@ -327,13 +332,22 @@ def main() -> int:
             sig = {"1d": es_signal(d1)}
             full = key in watch_keys
             tfs = ("15m", "30m", "1h", "4h", "1w") if full else (("4h",) if m == "crypto" else ())
+            base = d1  # sumber candle bulanan/tahunan (mingguan 10 tahun bila ada)
             for tf in tfs:
                 try:
                     dx = fetch(key, m, s, tf)
                     charts[key][tf] = ohlc(dx, BARS[tf])
                     sig[tf] = es_signal(dx)
+                    if tf == "1w" and len(dx) > len(d1) / 5:
+                        base = dx
                 except Exception:  # noqa: BLE001
                     sig[tf] = None
+            if m in ("idx", "us", "gold"):  # saham & emas: timeframe seperti Spot (1B, 1T); kripto langsung dari Binance di browser
+                try:
+                    charts[key]["1M"] = ohlc(period(base, "MS"), 120)
+                    charts[key]["1Y"] = ohlc(period(base, "YS"), 30)
+                except Exception:  # noqa: BLE001
+                    pass
             if "1w" not in charts[key]:
                 dw = weekly(d1)
                 if len(dw) >= 30:

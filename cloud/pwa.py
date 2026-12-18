@@ -83,21 +83,26 @@ def icon(n: int) -> bytes:
     return png(n, n, px)
 
 
+EXTRA_JS = ("sync.js", "moon.js")  # dimuat setelah skrip utama index.html
+
+
 def inject_sync(out: Path) -> str:
-    """Sisipkan sync.js (sinkron antar perangkat) ke out/index.html: tag script, izin ntfy.sh di CSP, dan versi (VER)
-    ikut berubah bila sync.js berubah agar dashboard yang sedang terbuka memuat ulang otomatis."""
+    """Sisipkan skrip tambahan (sync.js: sinkron antar perangkat, moon.js: tab Potensi 2×) ke out/index.html: tag script,
+    izin ntfy.sh di CSP, dan versi (VER) ikut berubah bila skrip berubah agar dashboard yang terbuka memuat ulang otomatis."""
     import re
-    idx, js = out / "index.html", out / "sync.js"
-    if not (idx.exists() and js.exists()):
+    idx = out / "index.html"
+    js = [n for n in EXTRA_JS if (out / n).exists()]
+    if not (idx.exists() and js):
         return "lewati"
     h = idx.read_text(encoding="utf-8")
-    if 'src="sync.js' not in h:
-        tag = hashlib.sha256(js.read_bytes()).hexdigest()[:8]
-        h = h.replace("</body>", f'<script src="sync.js?v={tag}"></script>\n</body>', 1)
+    tag = hashlib.sha256(b"".join((out / n).read_bytes() for n in js)).hexdigest()[:8]
+    tags = "".join(f'<script src="{n}?v={hashlib.sha256((out / n).read_bytes()).hexdigest()[:8]}"></script>\n' for n in js if f'src="{n}' not in h)
+    if tags:
+        h = h.replace("</body>", tags + "</body>", 1)
         h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) if "ntfy.sh" in m.group(1) else m.group(1) + " https://ntfy.sh", h, 1)
-        h = re.sub(r'const VER = "([^"]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)
+        h = re.sub(r'const VER = "([^"+]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)
         idx.write_text(h, encoding="utf-8")
-    return "ok"
+    return "ok: " + ", ".join(js)
 
 
 if __name__ == "__main__":
@@ -113,3 +118,8 @@ if __name__ == "__main__":
         print("sync.enc:", sync.archive(out))
     except Exception as e:  # noqa: BLE001
         print("sync.enc gagal:", type(e).__name__)
+    try:
+        import moon
+        print("moon.enc:", moon.archive(out))
+    except Exception as e:  # noqa: BLE001
+        print("moon.enc gagal:", type(e).__name__)

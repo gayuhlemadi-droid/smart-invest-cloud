@@ -370,7 +370,7 @@ def analyze_coin(u: dict, w: pd.DataFrame, d: pd.DataFrame | None, f: pd.DataFra
     label = "Tinggi" if score >= 70 else "Sedang" if score >= 55 else "Spekulatif" if score >= 40 else "Rendah"
     ys = 0.3 if room >= 2 else 0.0
     return {
-        "symbol": u["sym"], "name": u["name"], "rank": u.get("rank"), "price": r6(price), "score": round(score, 1), "label": label,
+        "symbol": u["sym"], "name": u["name"], "cg_id": u.get("id"), "rank": u.get("rank"), "price": r6(price), "score": round(score, 1), "label": label,
         "tscore": round(tscore, 1), "parts": {k: round(v, 3) for k, v in parts.items()}, "penalty": round(pen + liq_pen, 3),
         "mc": mc, "fdv": fdv, "fdv_mc": r6(fdv_mc) if fdv_mc else None, "vol24": vol24, "ath": r6(ath), "ath_date": u.get("ath_date"),
         "room": round(room, 2), "chg7": u.get("chg7"), "chg30": u.get("chg30"), "chg200": u.get("chg200"), "chg1y": u.get("chg1y"),
@@ -426,11 +426,19 @@ def build() -> dict:
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s}: {type(e).__name__}")
     rows.sort(key=lambda r: r["score"], reverse=True)
+    rows = rows[:60]
     for r in rows:
         r.pop("_ys", None)
-    return {"generated_at": pd.Timestamp.now(tz="Asia/Jakarta").isoformat(timespec="minutes"), "t": int(time.time()),
-            "btc": btc, "backtest": bt, "universe": len(uni), "analyzed": len(rows), "rows": rows[:60],
-            "weights": W, "errors": errors[:20], "duration_sec": round(time.time() - t0, 1)}
+    narr = {}
+    try:  # fundamental, narasi, tim & berita (penalti risiko ke skor) — best-effort
+        import fund
+        narr = fund.enrich(rows, umap, btc, errors)
+        rows.sort(key=lambda r: r["score"], reverse=True)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"fundamental: {type(e).__name__}: {str(e)[:80]}")
+    return {"narr": narr, "generated_at": pd.Timestamp.now(tz="Asia/Jakarta").isoformat(timespec="minutes"), "t": int(time.time()),
+            "btc": btc, "backtest": bt, "universe": len(uni), "analyzed": len(feats) - 1, "rows": rows,
+            "weights": W, "errors": errors[:30], "duration_sec": round(time.time() - t0, 1)}
 
 
 def _previous() -> dict | None:

@@ -28,13 +28,30 @@ def _decrypt(env: dict, pw: str):
     return json.loads(gzip.decompress(raw) if env.get("gzip") else raw)
 
 
+LOCAL = Path(__file__).resolve().parent.parent / ".cache" / "sync.enc"  # salinan di VPS (tidak ikut git reset)
+SITE = "https://raw.githubusercontent.com/gayuhlemadi-droid/smart-invest-cloud/site/sync.enc"
+
+
 def _previous() -> dict | None:
+    """Arsip terakhir: branch site (FETCH_HEAD) → salinan lokal VPS → unduh langsung dari branch site.
+    Ambil yang paling baru, supaya arsip tidak pernah hilang hanya karena satu langkah git fetch gagal."""
+    found = []
     try:
-        b = subprocess.run(["git", "show", "FETCH_HEAD:sync.enc"], capture_output=True, check=True, timeout=30).stdout
-        d = json.loads(b)
-        return d if d.get("env") else None
+        found.append(json.loads(subprocess.run(["git", "show", "FETCH_HEAD:sync.enc"], capture_output=True, check=True, timeout=30).stdout))
     except Exception:  # noqa: BLE001
-        return None
+        pass
+    try:
+        found.append(json.loads(LOCAL.read_text()))
+    except Exception:  # noqa: BLE001
+        pass
+    if not found:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(SITE, headers={"User-Agent": "smart-invest"}), timeout=20) as r:
+                found.append(json.loads(r.read()))
+        except Exception:  # noqa: BLE001
+            pass
+    found = [d for d in found if isinstance(d, dict) and d.get("env")]
+    return max(found, key=lambda d: int(d.get("t", 0))) if found else None
 
 
 def _latest(pw: str, after: int) -> dict | None:
@@ -80,4 +97,9 @@ def archive(out: Path) -> str:
             note += f" (ntfy: {type(e).__name__})"
     if best:
         (out / "sync.enc").write_text(json.dumps(best))
+        try:
+            LOCAL.parent.mkdir(parents=True, exist_ok=True)
+            LOCAL.write_text(json.dumps(best))
+        except Exception:  # noqa: BLE001
+            pass
     return note

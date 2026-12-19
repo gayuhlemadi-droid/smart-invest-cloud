@@ -442,12 +442,29 @@ def build() -> dict:
             "weights": W, "errors": errors[:30], "duration_sec": round(time.time() - t0, 1)}
 
 
+LOCAL = Path(__file__).resolve().parent.parent / ".cache" / "moon.enc"
+
+
 def _previous() -> dict | None:
+    found = []
     try:
-        b = subprocess.run(["git", "show", "FETCH_HEAD:moon.enc"], capture_output=True, check=True, timeout=30).stdout
-        return json.loads(b)
+        found.append(json.loads(subprocess.run(["git", "show", "FETCH_HEAD:moon.enc"], capture_output=True, check=True, timeout=30).stdout))
     except Exception:  # noqa: BLE001
-        return None
+        pass
+    try:
+        found.append(json.loads(LOCAL.read_text()))
+    except Exception:  # noqa: BLE001
+        pass
+    found = [d for d in found if isinstance(d, dict) and d.get("ct")]
+    return max(found, key=lambda d: (int(d.get("s") or 0), int(d.get("t", 0)))) if found else None
+
+
+def _keep(env: dict) -> None:
+    try:
+        LOCAL.parent.mkdir(parents=True, exist_ok=True)
+        LOCAL.write_text(json.dumps(env))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def archive(out: Path) -> str:
@@ -462,6 +479,7 @@ def archive(out: Path) -> str:
             env = encrypt(res, pw)
             env["t"], env["s"] = res["t"], SCHEMA
             (out / "moon.enc").write_text(json.dumps(env))
+            _keep(env)
             return f"dihitung ({res['analyzed']} koin, {res['duration_sec']} dtk)"
         except Exception as e:  # noqa: BLE001
             note = f"gagal: {type(e).__name__}: {str(e)[:80]}"

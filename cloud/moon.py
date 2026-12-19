@@ -40,6 +40,7 @@ import pandas as pd
 BN = "https://data-api.binance.vision/api/v3"
 CG = "https://api.coingecko.com/api/v3"
 EVERY_H = 6
+SCHEMA = 2  # naikkan bila isi hasil berubah (2 = + fundamental/tim/berita)
 HORIZON_W = 26
 STABLE = {"USDT", "USDC", "DAI", "FDUSD", "TUSD", "USDE", "USDD", "PYUSD", "BUSD", "USD1", "USDP", "USDS", "EURC", "EUR",
           "GBP", "JPY", "AEUR", "EURI", "XUSD", "BFUSD", "RLUSD", "USDF", "FRAX", "LUSD", "GHO", "CRVUSD", "USDB", "PAXG", "XAUT"}
@@ -453,17 +454,19 @@ def archive(out: Path) -> str:
     """Dipanggil cloud/pwa.py: hitung ulang tiap EVERY_H jam (butuh DASH_PASSWORD), selebihnya teruskan hasil lama."""
     prev = _previous()
     pw = os.getenv("DASH_PASSWORD", "").strip()
-    due = not prev or time.time() - int(prev.get("t", 0)) >= EVERY_H * 3600 or os.getenv("MOON_FORCE")
+    due = (not prev or time.time() - int(prev.get("t", 0)) >= EVERY_H * 3600 or os.getenv("MOON_FORCE")
+           or prev.get("s") != SCHEMA)  # format hasil berubah → hitung ulang segera
     if pw and due:
         try:
             res = build()
             env = encrypt(res, pw)
-            env["t"] = res["t"]
+            env["t"], env["s"] = res["t"], SCHEMA
             (out / "moon.enc").write_text(json.dumps(env))
             return f"dihitung ({res['analyzed']} koin, {res['duration_sec']} dtk)"
         except Exception as e:  # noqa: BLE001
             note = f"gagal: {type(e).__name__}: {str(e)[:80]}"
         if prev:
+            prev["s"] = SCHEMA  # jangan ulangi tiap siklus bila gagal; coba lagi setelah EVERY_H jam
             (out / "moon.enc").write_text(json.dumps(prev))
         return note
     if prev:

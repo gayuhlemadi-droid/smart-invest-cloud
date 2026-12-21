@@ -576,6 +576,50 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None, spot_vol=None, fhist=None):
     }
 
 
+# ---------------------------------------------------------------- hanya kripto
+TRADFI = {"XAU", "XAG", "XPT", "XPD", "WTI", "BRENT", "NATGAS", "COPPER", "SPX", "NDX", "DJI", "US30", "NAS100", "SPX500", "EURUSD", "GBPUSD",
+          "USDJPY", "AUDUSD", "DXY", "VIX", "TSLA", "NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "GOOG", "META", "NFLX", "AMD", "INTC", "MU", "COIN",
+          "MSTR", "HOOD", "PLTR", "ORCL", "AVGO", "TSM", "BABA", "CRCL", "SPY", "QQQ", "ANTHROPIC", "OPENAI", "SPACEX", "STRIPE", "CIRCLE"}
+
+
+def crypto_only(uni: list[dict], get_json, markets) -> tuple[list[dict], list[str]]:
+    """Kontrak dianggap kripto bila (1) OKX tidak menandainya sebagai TradFi (instCategory ≠ 1), (2) koinnya punya pasar SPOT
+    kripto (OKX/Binance) atau masuk 250 besar CoinGecko, dan (3) bukan ticker saham/komoditas yang dikenal."""
+    cat, crypto = {}, set()
+    try:  # OKX: instCategory 1 = kripto, 3 = saham, 4 = komoditas, 5 = forex, 6 = obligasi (bila tersedia)
+        for x in get_json(f"{OKX}/api/v5/public/instruments", "OKX", params={"instType": "SWAP"}).get("data") or []:
+            inst = x.get("instId") or ""
+            if inst.endswith("-USDT-SWAP") and x.get("instCategory") not in (None, ""):
+                cat[inst[:-10]] = str(x.get("instCategory"))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        for x in get_json(f"{OKX}/api/v5/market/tickers", "OKX", params={"instType": "SPOT"}).get("data") or []:
+            inst = x.get("instId") or ""
+            if inst.endswith("-USDT"):
+                crypto.add(inst[:-5])
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        for x in get_json("https://data-api.binance.vision/api/v3/ticker/price", "Binance") or []:
+            sy = x.get("symbol") or ""
+            if sy.endswith("USDT"):
+                crypto.add(sy[:-4])
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        for c in markets(250, 1):
+            crypto.add((c.get("symbol") or "").upper())
+    except Exception:  # noqa: BLE001
+        pass
+    keep, drop = [], []
+    for u in uni:
+        s = u["symbol"]
+        bad = s in TRADFI or cat.get(s, "1") != "1" or (len(crypto) > 200 and s not in crypto)
+        (drop if bad else keep).append(u if not bad else s)
+    return keep, drop
+
+
 # ---------------------------------------------------------------- runner
 def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, ohlc_fn, charts: dict) -> dict:
     from app.data import router
@@ -613,6 +657,12 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
         src += f" · {note}"
     if not uni:
         raise RuntimeError("universe futures kosong")
+    # Futures khusus kripto: buang perpetual saham AS / komoditas / forex (mis. MU, ANTHROPIC, TSLA, XAU).
+    uni, dropped = crypto_only(uni, get_json, markets)
+    if dropped:
+        log.info("SOP: %d perpetual non-kripto dibuang (%s)", len(dropped), ", ".join(dropped[:15]))
+    if not uni:
+        raise RuntimeError("universe futures kripto kosong")
     by = {u["symbol"]: u for u in uni}
     pick = [u["symbol"] for u in uni[: int(cfg["universe"])]]
     pick += [s for s in watch_crypto if s in by and s not in pick]

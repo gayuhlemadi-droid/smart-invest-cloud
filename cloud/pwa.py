@@ -83,7 +83,7 @@ def icon(n: int) -> bytes:
     return png(n, n, px)
 
 
-EXTRA_JS = ("sync.js", "moon.js", "pa.js")  # dimuat setelah skrip utama index.html
+EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js")  # dimuat setelah skrip utama index.html
 
 
 def inject_sync(out: Path) -> str:
@@ -99,7 +99,7 @@ def inject_sync(out: Path) -> str:
     tags = "".join(f'<script src="{n}?v={hashlib.sha256((out / n).read_bytes()).hexdigest()[:8]}"></script>\n' for n in js if f'src="{n}' not in h)
     if tags:
         h = h.replace("</body>", tags + "</body>", 1)
-        h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) if "ntfy.sh" in m.group(1) else m.group(1) + " https://ntfy.sh", h, 1)
+        h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) + "".join(" " + x for x in ("https://ntfy.sh", "wss://fstream.binance.com") if x not in m.group(1)), h, 1)
         h = re.sub(r'const VER = "([^"+]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)
         idx.write_text(h, encoding="utf-8")
     return "ok: " + ", ".join(js)

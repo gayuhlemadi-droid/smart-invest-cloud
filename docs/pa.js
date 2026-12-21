@@ -129,14 +129,14 @@ function featAt(P, end, Q, fut) {
   const sup = Z.filter((z) => (z.role === "S" || z.role === "IN") && z.score >= 60 && price <= z.hi + 0.5 * a && price >= z.lo - 0.5 * a).sort((p, q) => q.score - p.score)[0];
   const res = Z.filter((z) => (z.role === "R" || z.role === "IN") && z.score >= 60 && price >= z.lo - 0.5 * a && price <= z.hi + 0.5 * a).sort((p, q) => q.score - p.score)[0];
   x.loc = sup && x.htf >= 0 ? 1 : res && x.htf <= 0 ? -1 : sup ? 0.3 : res ? -0.3 : 0;
-  if (sup) why.push(["loc", `Harga di support kuat ${px(sup.lo)}–${px(sup.hi)} (skor ${sup.score}, ${sup.touches}× pantulan)`]);
-  else if (res) why.push(["loc", `Harga di resistance kuat ${px(res.lo)}–${px(res.hi)} (skor ${res.score}, ${res.touches}× pantulan)`]);
+  if (sup) why.push(["loc", `Harga di support kuat ${pxs(sup.lo)}–${pxs(sup.hi)} (skor ${sup.score}, ${sup.touches}× pantulan)`]);
+  else if (res) why.push(["loc", `Harga di resistance kuat ${pxs(res.lo)}–${pxs(res.hi)} (skor ${res.score}, ${res.touches}× pantulan)`]);
   else why.push(["loc", "Harga tidak di zona kuat (di tengah)"]);
   const cp = patsAtZones(P, end - 2, end, Z); x.cdl = clip(cp.reduce((s, p) => s + p.dir * p.w, 0));
   if (cp.length) why.push(["cdl", "Pola di zona: " + cp.map((p) => p.nm).join(", ")]);
   x.swp = 0; for (let i = end - 2; i <= end; i++) for (const z of Z) {
-    if (z.role !== "R" && F.l[i] < z.lo && F.c[i] > z.lo) { x.swp = 1; why.push(["swp", `Sweep di bawah support ${px(z.lo)} lalu close kembali (stop hunt)`]); }
-    if (z.role !== "S" && F.h[i] > z.hi && F.c[i] < z.hi) { x.swp = -1; why.push(["swp", `Sweep di atas resistance ${px(z.hi)} lalu close kembali`]); } }
+    if (z.role !== "R" && F.l[i] < z.lo && F.c[i] > z.lo) { x.swp = 1; why.push(["swp", `Sweep di bawah support ${pxs(z.lo)} lalu close kembali (stop hunt)`]); }
+    if (z.role !== "S" && F.h[i] > z.hi && F.c[i] < z.hi) { x.swp = -1; why.push(["swp", `Sweep di atas resistance ${pxs(z.hi)} lalu close kembali`]); } }
   const vr = P.vs[end] ? (F.v[end] || 0) / P.vs[end] : 1; x.vol = vr >= 1.5 ? Math.sign(F.c[end] - F.o[end]) * clip((vr - 1) / 1.5, 0, 1) : 0;
   if (x.vol) why.push(["vol", `Volume ${nf(vr, 1)}× rata-rata pada candle ${F.c[end] >= F.o[end] ? "naik" : "turun"}`]);
   x.fut = 0;
@@ -168,33 +168,78 @@ function analyze(F, tf, Fh, fut) {
   const noEdge = Math.abs(f.p - 0.5) < 0.03 || (tr && tr.hit <= tr.base);
   return { ...f, tf, P, tr, mark, noEdge, ev: f.S.ev.slice(-2), live: F.c[n - 1] };
 }
+/* ---------------- harga sangat kecil (mis. PEPE 0,000004123): tampilkan 4 angka penting ---------------- */
+const decOf = (v) => { const a = Math.abs(v); return a >= 1000 ? 0 : a >= 1 ? 2 : Math.min(12, Math.max(4, 3 - Math.floor(Math.log10(a || 1e-12)))); };
+const pxs = (v) => v == null || isNaN(v) ? "–" : Math.abs(v) >= 0.01 ? px(v) : Number(v).toLocaleString("id-ID", { minimumFractionDigits: decOf(v), maximumFractionDigits: decOf(v) });
+const PLX = (W, xl) => Math.max(xl == null ? W * 0.7 : xl + 8, W * 0.7); // area rencana = ±30% kanan grafik
+planOverlay = function (chart, cs, p, n) {
+  const box = $("#tvc").parentElement, cv = document.createElement("canvas");
+  cv.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2"; box.appendChild(cv);
+  [[p.sl, "#f04444"], [p.lo, "#f97316"], [p.hi, "#f97316"], ...p.tps.map((t) => [t.v, "#14b8a6"])].forEach(([v, c]) => cs.createPriceLine({ price: v, color: c, lineVisible: false, axisLabelVisible: true, title: "" }));
+  let sig = "";
+  const draw = () => {
+    if (!CHL || CHL.chart !== chart || !cv.isConnected) return; requestAnimationFrame(draw);
+    const ts = chart.timeScale(), Wd = ts.width(); let H; try { H = chart.panes()[0].getHeight(); } catch { H = box.clientHeight; }
+    const y = (v) => cs.priceToCoordinate(v), xl = ts.logicalToCoordinate(n - 1), price = CHL.last?.close;
+    const key = [Wd, H, y(p.sl), y(p.tps[p.tps.length - 1].v), y(p.e), xl, price].join("|"); if (key === sig || !Wd || !H) return; sig = key;
+    const dpr = window.devicePixelRatio || 1; cv.width = Wd * dpr; cv.height = H * dpr; cv.style.width = Wd + "px"; cv.style.height = H + "px";
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wd, H);
+    const x1 = Wd - 2, x0 = Math.min(PLX(Wd, xl), Wd - 60), vis = (yy) => yy != null && yy > -2 && yy < H + 2;
+    g.font = "700 10px system-ui, sans-serif"; g.textBaseline = "middle"; g.textAlign = "right";
+    const used = [], lab = (t, yy, c) => { if (!vis(yy) || used.some((u) => Math.abs(u - yy) < 12)) return; used.push(yy); const w = g.measureText(t).width + 6; g.fillStyle = "rgba(11,18,25,.85)"; g.fillRect(x1 - w, yy - 7, w, 14); g.fillStyle = c; g.fillText(t, x1 - 3, yy); };
+    const line = (v, c, dash) => { const yy = y(v); if (!vis(yy)) return; g.strokeStyle = c; g.lineWidth = 1.2; g.setLineDash(dash || [5, 4]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); };
+    const ya = y(p.hi), yb = y(p.lo);
+    if (ya != null && yb != null) { const t = Math.min(ya, yb), h = Math.max(4, Math.abs(yb - ya)); g.fillStyle = "rgba(249,115,22,.28)"; g.fillRect(x0, t, x1 - x0, h); g.strokeStyle = "#f97316"; g.lineWidth = 1; g.strokeRect(x0 + .5, t + .5, x1 - x0 - 1, h - 1); }
+    line(p.sl, "#f04444");
+    if (p.inv != null) line(p.inv, "rgba(248,113,113,.55)", [2, 4]);
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; line(tp.v, done ? "rgba(34,197,94,.45)" : "#2dd4bf", done ? [] : null); });
+    const yE = y(p.e), lastTp = p.tps[p.tps.length - 1], yT = y(lastTp.v);
+    if (yE != null && yT != null) { const ax0 = x0 + 6, ax1 = x0 + (x1 - x0) * 0.45, ty = Math.max(4, Math.min(H - 4, yT));
+      g.strokeStyle = "rgba(45,212,191,.8)"; g.lineWidth = 1.4; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(ax0, yE); g.lineTo(ax1, ty); g.stroke(); g.setLineDash([]);
+      const an = Math.atan2(ty - yE, ax1 - ax0); g.fillStyle = "#2dd4bf"; g.beginPath(); g.moveTo(ax1, ty); g.lineTo(ax1 - 8 * Math.cos(an - 0.45), ty - 8 * Math.sin(an - 0.45)); g.lineTo(ax1 - 8 * Math.cos(an + 0.45), ty - 8 * Math.sin(an + 0.45)); g.closePath(); g.fill(); }
+    lab("ENTRY", ya != null && yb != null ? (ya + yb) / 2 : null, "#fb923c");
+    lab(`SL ${nf(Math.abs(p.sl / p.e - 1) * 100, 1)}%`, y(p.sl), "#f87171");
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓" : ""}${tp.n}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
+    [[p.sl, "SL"], ...p.tps.map((t) => [t.v, t.n])].forEach(([v, nm]) => { const yy = y(v); if (yy == null || vis(yy)) return; const up = yy < 0; lab(`${up ? "↑" : "↓"} ${nm}`, up ? 30 : H - 12, nm === "SL" ? "#f87171" : "#2dd4bf"); });
+    g.textAlign = "right"; g.fillStyle = "rgba(232,238,245,.75)"; g.font = "700 10px system-ui, sans-serif"; g.fillText(`${p.L ? "LONG" : "SHORT"} · RR maks 1:${nf(lastTp.rr, 1)}`, x1 - 3, 14);
+    const st = planState(p, price), el = $("#tvst");
+    if (el && st) { let t = st.t; if (Math.abs(p.e) < 0.01) { const vals = t.startsWith("❌ Harga menembus") ? [p.inv] : t.startsWith("❌") ? [p.sl] : [p.lo, p.hi]; for (const v of vals) t = t.replace(px(v), pxs(v)); }
+      el.innerHTML = esc(t) + (p.local ? ` <span class="tiny mute">(Fibonacci dari grafik ${esc(CHL.tf || "")} yang dibuka)</span>` : ""); el.style.borderColor = st.c; el.style.color = st.c; }
+  };
+  requestAnimationFrame(draw);
+};
 /* ---------------- gambar di grafik ---------------- */
-function overlay(chart, cs, R, n) {
+function overlay(chart, cs, R, n, hasPlan) {
   const box = $("#tvc").parentElement, cv = document.createElement("canvas");
   cv.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:1"; box.appendChild(cv);
+  const k = (z) => z.score * Math.exp(-Math.abs(z.mid - R.live) / (8 * R.a));
+  const show = [...R.Z.filter((z) => z.role === "IN" && z.score >= 40), ...R.Z.filter((z) => z.role === "R").sort((a, b) => k(b) - k(a)).slice(0, 2), ...R.Z.filter((z) => z.role === "S").sort((a, b) => k(b) - k(a)).slice(0, 2)];
+  const ev = R.ev.slice(-1), mk = R.mark.filter((m) => R.P.F.c.length - 1 - m.i <= 20).slice(-1);
   let sig = "";
   const draw = () => {
     if (!CHL || CHL.chart !== chart || !cv.isConnected) return; requestAnimationFrame(draw);
     const ts = chart.timeScale(), Wd = ts.width(); let Hh; try { Hh = chart.panes()[0].getHeight(); } catch { Hh = box.clientHeight; }
-    const y = (v) => cs.priceToCoordinate(v), x = (i) => ts.logicalToCoordinate(i);
-    const key = [Wd, Hh, y(R.price), x(n - 1), x(n - 60), PA.on].join("|"); if (key === sig || !Wd || !Hh) return; sig = key;
+    const y = (v) => cs.priceToCoordinate(v), x = (i) => ts.logicalToCoordinate(i), xl = x(n);
+    const key = [Wd, Hh, y(R.price), xl, x(n - 60), PA.on].join("|"); if (key === sig || !Wd || !Hh) return; sig = key;
     const dpr = window.devicePixelRatio || 1; cv.width = Wd * dpr; cv.height = Hh * dpr; cv.style.width = Wd + "px"; cv.style.height = Hh + "px";
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wd, Hh); if (!PA.on) return;
-    g.font = "700 10px system-ui, sans-serif"; g.textBaseline = "middle"; const used = [];
-    for (const z of R.Z) {
+    const xr = hasPlan ? Math.min(PLX(Wd, xl), Wd - 60) - 4 : Wd; // jangan menimpa area rencana di kanan
+    g.font = "600 9px system-ui, sans-serif"; g.textBaseline = "middle"; const used = [];
+    for (const z of show) {
       const y1 = y(z.hi), y2 = y(z.lo); if (y1 == null || y2 == null || (y1 < 0 && y2 < 0) || (y1 > Hh && y2 > Hh)) continue;
       const col = z.flip ? "192,132,252" : z.role === "S" ? "34,197,94" : z.role === "R" ? "240,68,68" : "234,179,8";
-      const xs = Math.max(0, x(z.first) ?? 0), t = Math.min(y1, y2), h = Math.max(3, Math.abs(y2 - y1)), al = 0.07 + 0.2 * z.score / 100;
-      g.fillStyle = `rgba(${col},${al})`; g.fillRect(xs, t, Wd - xs, h);
-      g.strokeStyle = `rgba(${col},${0.35 + 0.5 * z.score / 100})`; g.lineWidth = z.score >= 60 ? 1.4 : 1; g.setLineDash(z.breaks ? [4, 4] : []); g.strokeRect(xs + 0.5, t + 0.5, Wd - xs - 1, h - 1); g.setLineDash([]);
-      if (used.some((u) => Math.abs(u - (t + h / 2)) < 13)) continue; used.push(t + h / 2);
-      const lab = `${z.flip ? "FLIP " : ""}${z.role === "S" ? "S" : z.role === "R" ? "R" : "Z"} ${z.score}`, tw = g.measureText(lab).width + 6, lx = Math.min(Math.max(xs + 2, 2), Wd - tw - 80);
-      g.fillStyle = "rgba(11,18,25,.75)"; g.fillRect(lx, t + h / 2 - 7, tw, 14); g.fillStyle = `rgb(${col})`; g.textAlign = "left"; g.fillText(lab, lx + 3, t + h / 2);
+      const xs = Math.max(0, Math.min(x(z.first) ?? 0, xr - 40)), t = Math.min(y1, y2), h = Math.max(2, Math.abs(y2 - y1));
+      g.fillStyle = `rgba(${col},${0.05 + 0.11 * z.score / 100})`; g.fillRect(xs, t, xr - xs, h);
+      g.strokeStyle = `rgba(${col},${0.25 + 0.35 * z.score / 100})`; g.lineWidth = 1; g.setLineDash(z.breaks ? [3, 4] : []);
+      g.beginPath(); g.moveTo(xs, t + .5); g.lineTo(xr, t + .5); g.moveTo(xs, t + h - .5); g.lineTo(xr, t + h - .5); g.stroke(); g.setLineDash([]);
+      const ly = t + h / 2; if (used.some((u) => Math.abs(u - ly) < 12)) continue; used.push(ly);
+      const lab = `${z.flip ? "flip " : ""}${z.role === "S" ? "S" : z.role === "R" ? "R" : "zona"} ${z.score}`, tw = g.measureText(lab).width + 5;
+      g.fillStyle = "rgba(11,18,25,.7)"; g.fillRect(2, ly - 6, tw, 12); g.fillStyle = `rgba(${col},.95)`; g.textAlign = "left"; g.fillText(lab, 4.5, ly);
     }
-    for (const e of R.ev) { const yy = y(e.lvl), xa = x(e.from), xb = x(e.b); if (yy == null || xa == null || xb == null || yy < 0 || yy > Hh) continue;
-      const c = e.dir > 0 ? "#38bdf8" : "#fb923c"; g.strokeStyle = c; g.lineWidth = 1.2; g.setLineDash(e.t === "CHoCH" ? [3, 3] : []); g.beginPath(); g.moveTo(xa, yy); g.lineTo(xb, yy); g.stroke(); g.setLineDash([]);
-      g.fillStyle = c; g.textAlign = "center"; g.fillText(e.t, (xa + xb) / 2, yy + (e.dir > 0 ? -8 : 8)); }
-    for (const m of R.mark) { const xx = x(m.i), F = R.P.F; if (xx == null || xx < 0 || xx > Wd) continue; const yy = m.dir > 0 ? y(F.l[m.i]) + 14 : y(F.h[m.i]) - 14; if (yy == null) continue;
+    for (const e of ev) { const yy = y(e.lvl), xa = x(e.from), xb = x(e.b); if (yy == null || xa == null || xb == null || yy < 0 || yy > Hh || xb > xr) continue;
+      const c = e.dir > 0 ? "rgba(56,189,248,.85)" : "rgba(251,146,60,.85)"; g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(e.t === "CHoCH" ? [3, 3] : []); g.beginPath(); g.moveTo(xa, yy); g.lineTo(xb, yy); g.stroke(); g.setLineDash([]);
+      g.fillStyle = c; g.textAlign = "center"; g.fillText(e.t, (xa + xb) / 2, yy + (e.dir > 0 ? -7 : 7)); }
+    for (const m of mk) { const xx = x(m.i), F = R.P.F; if (xx == null || xx < 0 || xx > xr) continue; const yy = m.dir > 0 ? y(F.l[m.i]) + 12 : y(F.h[m.i]) - 12; if (yy == null) continue;
       g.fillStyle = m.dir > 0 ? "#4ade80" : "#f87171"; g.textAlign = "center"; g.fillText(`${m.dir > 0 ? "▲" : "▼"}${m.k}`, xx, yy); }
   };
   requestAnimationFrame(draw);
@@ -206,7 +251,7 @@ function panel(R, sym) {
   const head = dir ? `<b class="${dir > 0 ? "up" : "down"}">${dir > 0 ? "Condong NAIK" : "Condong TURUN"} — peluang ${dir > 0 ? "naik" : "turun"} ≈${pct0(dir > 0 ? pu : 1 - pu)}</b>` : `<b class="warn">TIDAK ADA EDGE — peluang naik ${pct0(pu)}</b>`;
   const contrib = R.why.map(([k, t]) => ({ k, t, v: W[k] * (R.x[k] || 0) })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   const T = R.tr, H = CFG[R.tf][3];
-  const zl = (z) => `<li><span class="mono">${px(z.lo)}–${px(z.hi)}</span> · ${z.flip ? '<b style="color:#c084fc">flip</b> ' : ""}<b class="${z.role === "S" ? "up" : z.role === "R" ? "down" : "warn"}">${z.role === "S" ? "support" : z.role === "R" ? "resistance" : "harga di dalam zona"}</b> · kekuatan <b>${z.score}</b>/100 <span class="tiny mute">(${z.touches}× pantulan${z.htf ? " · searah zona TF besar" : ""}${z.rn ? " · angka bulat" : ""}${z.hvn ? " · volume padat" : ""}${z.breaks ? ` · ${z.breaks}× ditembus` : ""} · ${nf(Math.abs(z.mid / R.live - 1) * 100, 2)}% dari harga)</span></li>`;
+  const zl = (z) => `<li><span class="mono">${pxs(z.lo)}–${pxs(z.hi)}</span> · ${z.flip ? '<b style="color:#c084fc">flip</b> ' : ""}<b class="${z.role === "S" ? "up" : z.role === "R" ? "down" : "warn"}">${z.role === "S" ? "support" : z.role === "R" ? "resistance" : "harga di dalam zona"}</b> · kekuatan <b>${z.score}</b>/100 <span class="tiny mute">(${z.touches}× pantulan${z.htf ? " · searah zona TF besar" : ""}${z.rn ? " · angka bulat" : ""}${z.hvn ? " · volume padat" : ""}${z.breaks ? ` · ${z.breaks}× ditembus` : ""} · ${nf(Math.abs(z.mid / R.live - 1) * 100, 2)}% dari harga)</span></li>`;
   const sup = R.Z.filter((z) => z.role !== "R").sort((a, b) => b.mid - a.mid), res = R.Z.filter((z) => z.role === "R").sort((a, b) => a.mid - b.mid);
   return `<div class="card" style="margin-top:10px"><div class="row"><h2 style="margin:0">Analisa price action ${TFN[R.tf]}</h2><span class="sp"></span><button class="chip" id="pa_tg" style="padding:2px 8px;font-size:11px">${PA.on ? "Sembunyikan zona" : "Tampilkan zona"}</button></div>
   <p class="small" style="margin:8px 0 4px">${head} <span class="tiny mute">dalam ±${H} candle (${TFN[R.tf]}) ke depan</span></p>
@@ -217,8 +262,8 @@ function panel(R, sym) {
   <ul class="clean small">${contrib.map((c) => `<li>${c.v > 0.004 ? "🟢" : c.v < -0.004 ? "🔴" : "⚪"} ${esc(c.t)}</li>`).join("")}</ul>
   <h2 style="margin-top:12px">Resistance terdekat</h2><ul class="clean small">${res.map(zl).join("") || '<li class="mute">Tidak ada zona di atas harga dalam data ini.</li>'}</ul>
   <h2 style="margin-top:12px">Support terdekat</h2><ul class="clean small">${sup.map(zl).join("") || '<li class="mute">Tidak ada zona di bawah harga dalam data ini.</li>'}</ul>
-  ${R.mark.length ? `<h2 style="margin-top:12px">Pola candle di zona (60 candle terakhir)</h2><ul class="clean small">${R.mark.map((m) => `<li>${m.dir > 0 ? "▲" : "▼"} <b>${m.nm}</b> <span class="tiny mute">${R.P.F.c.length - 1 - m.i} candle lalu, di ${m.z.role === "S" ? "support" : m.z.role === "R" ? "resistance" : "zona"} ${px(m.z.lo)}–${px(m.z.hi)}</span></li>`).join("")}</ul>` : ""}
-  ${R.ev.length ? `<p class="small" style="margin-top:8px">Struktur: ${R.ev.map((e) => `<b>${e.t}</b> ${e.dir > 0 ? "naik" : "turun"} di <span class="mono">${px(e.lvl)}</span> (${R.P.F.c.length - 1 - e.b} candle lalu)`).join(" · ")}</p>` : ""}
+  ${R.mark.length ? `<h2 style="margin-top:12px">Pola candle di zona (60 candle terakhir)</h2><ul class="clean small">${R.mark.map((m) => `<li>${m.dir > 0 ? "▲" : "▼"} <b>${m.nm}</b> <span class="tiny mute">${R.P.F.c.length - 1 - m.i} candle lalu, di ${m.z.role === "S" ? "support" : m.z.role === "R" ? "resistance" : "zona"} ${pxs(m.z.lo)}–${pxs(m.z.hi)}</span></li>`).join("")}</ul>` : ""}
+  ${R.ev.length ? `<p class="small" style="margin-top:8px">Struktur: ${R.ev.map((e) => `<b>${e.t}</b> ${e.dir > 0 ? "naik" : "turun"} di <span class="mono">${pxs(e.lvl)}</span> (${R.P.F.c.length - 1 - e.b} candle lalu)`).join(" · ")}</p>` : ""}
   <details class="tiny" style="margin-top:8px"><summary>Cara membaca & dasar riset</summary><p style="line-height:1.5">
   <b>Kotak hijau</b> = support, <b>merah</b> = resistance, <b>ungu (FLIP)</b> = level yang sudah ditembus dan berganti peran, <b>kuning</b> = harga sedang di dalam zona; makin pekat = makin kuat. Garis putus-putus = zona pernah ditembus.
   Kekuatan zona naik bila sering memantulkan harga, masih baru, bervolume besar, searah zona timeframe besar, dekat angka bulat, atau di area volume padat — sesuai riset Osler (Federal Reserve NY, 2000) dan Chung & Bellotti (2021): level yang sering memantul cenderung memantul lagi, tetapi kekuatannya meluruh seiring waktu.
@@ -230,6 +275,11 @@ function panel(R, sym) {
 const _tv = tvChart;
 tvChart = function (wrap, full, o) {
   _tv(wrap, full, o);
+  const lastP = full.c[full.c.length - 1];
+  if (CHL && Math.abs(lastP) < 0.01) { try { // koin harga sangat kecil: sumbu & legenda pakai 4 angka penting
+    const d = decOf(lastP), C0 = CHL; C0.chart.applyOptions({ localization: { locale: "id-ID", priceFormatter: pxs } }); C0.cs.applyOptions({ priceFormat: { type: "price", precision: d, minMove: Math.pow(10, -d) } });
+    const leg = $("#tvleg"), lg = (b) => { if (!b || !leg) return; const up = b.close >= b.open; leg.innerHTML = `<span class="mute">${new Date((b.time - 7 * 3600) * 1000).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })}</span> O <b>${pxs(b.open)}</b> H <b>${pxs(b.high)}</b> L <b>${pxs(b.low)}</b> C <b class="${up ? "up" : "down"}">${pxs(b.close)}</b>`; };
+    C0.legend = lg; lg(C0.last); C0.chart.subscribeCrosshairMove((p) => { const b = p && p.time != null ? p.seriesData.get(C0.cs) : null; lg(b || C0.last); }); } catch {} }
   const key = o && o.key || "", isF = key.startsWith("sop:") || key.startsWith("tr:");
   const old = document.getElementById("pabox"); if (old && !isF) old.remove();
   if (!isF || !CHL || !CFG[o.tf]) return;
@@ -245,7 +295,7 @@ tvChart = function (wrap, full, o) {
     let R = null; try { R = analyze(full, tf, Fh ? { ...Fh, c: Fh.c.slice(0, -1), o: Fh.o.slice(0, -1), h: Fh.h.slice(0, -1), l: Fh.l.slice(0, -1), t: Fh.t.slice(0, -1), v: (Fh.v || []).slice(0, -1) } : null, fut); } catch (e) { console.log("pa", e); }
     if (token !== PA.tok) return;
     PA.res = R; box.innerHTML = panel(R, sym);
-    if (R) overlay(chart, cs, R, n - 1);
+    if (R) overlay(chart, cs, R, n - 1, !!o.plan);
     const tg = document.getElementById("pa_tg"); if (tg) tg.onclick = () => { PA.on = !PA.on; LS.set("si_pa", PA.on ? "1" : "0"); tg.textContent = PA.on ? "Sembunyikan zona" : "Tampilkan zona"; };
   })();
 };

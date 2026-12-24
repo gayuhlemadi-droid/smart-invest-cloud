@@ -78,5 +78,30 @@ setInterval(() => {
   else if (L.close !== p) chartBar({ time: L.time, open: L.open, high: Math.max(L.high, p), low: Math.min(L.low, p), close: p });
 }, 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fsConnect(); });
-Object.assign(window, { FS });
+/* Data server: cek status.json (kecil) tiap 20 detik dan saat aplikasi dibuka lagi; data lengkap diambil hanya bila ada yang baru.
+   Ditunda selama lembar detail terbuka atau ada isian yang sedang diketik, supaya tidak hilang. */
+const UP = { busy: false, pend: false, at: 0 };
+const typing = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest("#main")) return true;
+  return TAB === "pf" && [...document.querySelectorAll("#main input:not([type=checkbox]),#main textarea")].some((e) => e.value !== e.defaultValue); };
+const idle = () => $("#sheet").hidden && !typing();
+async function upLoad() { if (UP.busy) return; UP.busy = true; try { await load(PW); UP.pend = false; } catch {} UP.busy = false; }
+async function upCheck() {
+  if (!D || !PW || document.visibilityState !== "visible" || UP.busy || Date.now() - UP.at < 5000) return; UP.at = Date.now();
+  try { const r = await fetch("status.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return; const g = (await r.json()).generated_at;
+    if (g && Date.parse(g) > Date.parse(D.generated_at)) { UP.pend = true; if (idle()) upLoad(); } } catch {}
+}
+setInterval(upCheck, 20000);
+setInterval(() => { if (UP.pend && D && PW && idle()) upLoad(); }, 1000);
+document.addEventListener("visibilitychange", upCheck); window.addEventListener("focus", upCheck);
+/* Label rencana di daftar Futures ("Di zona entry", "Kena SL", …) dihitung ulang tiap detik dari harga live. */
+function chips() {
+  if (!D || TAB !== "sop" || !$("#sheet").hidden) return;
+  document.querySelectorAll("#main .item[data-sop],#main .item[data-tr]").forEach((el) => {
+    const s = el.dataset.sop || el.dataset.tr, x = LV.p[s], r = x > 0 && (D.sop?.rows || []).find((q) => q.symbol === s), c = r && el.querySelector('[data-chip],div[style*="font-weight:700"]'); if (!c) return; c.dataset.chip = 1;
+    let p = null; if (el.dataset.sop) p = r.plan && planFrom(r.side === "bearish" ? "SHORT" : "LONG", r.plan);
+    else { const t = r.tr5, z = t?.area?.zone, q = t?.plan; p = q && z ? (q.tps ? planFrom(t.bias, q) : mkPlan(t.bias, z.lo, z.hi, q.entry, q.sl, q.tp1, q.tp2)) : null; }
+    const st = p && planState(p, x); if (st && c.textContent !== st.s) { c.textContent = st.s; c.style.color = st.c; } });
+}
+setInterval(chips, 1000);
+Object.assign(window, { FS, UP });
 })();

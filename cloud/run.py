@@ -454,6 +454,22 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         log.warning("wallet: %s", type(e).__name__)
 
+    # 8) Pemindaian harian semua saham IDX & S&P 500 (dicicil tiap siklus, hanya di VPS), lihat cloud/scan.py
+    scan_events = []
+    try:
+        import scan as daily_scan
+        if os.getenv("SI_FAST"):
+            from app.data import yahoo
+            from app.data.http import get_json
+            sc = step("scan", lambda: daily_scan.step(get_json, yahoo.BASE, state, watch, now,
+                                                      lambda t: tg and tgc.get("scan", True) and al.send_telegram(t)[0]))
+            if sc:
+                scan_events = sc.pop("events", [])
+                status["scan"] = sc
+        out["scan"] = daily_scan.public(state)
+    except Exception as e:  # noqa: BLE001
+        log.warning("pemindaian: %s", type(e).__name__)
+
     # 5) Riwayat alert (gabung yang baru dengan yang lama, simpan 60 terakhir)
     with SessionLocal() as db:
         new_events = [{"time": e.created_at.astimezone(WIB).isoformat(timespec="minutes"), "kind": e.kind, "message": e.message,
@@ -462,7 +478,7 @@ def main() -> int:
         last_recs = {}
         for rr in db.scalars(select(RecommendationRecord).order_by(RecommendationRecord.id)):
             last_recs[f"{rr.market}:{rr.symbol}"] = {"rec": rr.recommendation, "score": rr.score}
-    new_events = sop_events + es_events + new_events
+    new_events = scan_events + sop_events + es_events + new_events
     old = [{**e, "message": str(e.get("message", "")).replace("Kalimasada", "Tren-Momentum"),
             "kind": "tren_momentum" if e.get("kind") == "kalimasada" else e.get("kind")} for e in (state.get("events") or [])]
     events = (new_events + old)[:60]

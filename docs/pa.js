@@ -201,7 +201,7 @@ planOverlay = function (chart, cs, p, n) {
     lab(`SL ${nf(Math.abs(p.sl / p.e - 1) * 100, 1)}%`, y(p.sl), "#f87171");
     p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓" : ""}${tp.n}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
     [[p.sl, "SL"], ...p.tps.map((t) => [t.v, t.n])].forEach(([v, nm]) => { const yy = y(v); if (yy == null || vis(yy)) return; const up = yy < 0; lab(`${up ? "↑" : "↓"} ${nm}`, up ? 30 : H - 12, nm === "SL" ? "#f87171" : "#2dd4bf"); });
-    g.textAlign = "right"; g.fillStyle = "rgba(232,238,245,.75)"; g.font = "700 10px system-ui, sans-serif"; g.fillText(`${p.L ? "LONG" : "SHORT"} · RR maks 1:${nf(lastTp.rr, 1)}`, x1 - 3, 14);
+    g.textAlign = "right"; g.fillStyle = "rgba(232,238,245,.75)"; g.font = "700 10px system-ui, sans-serif"; g.fillText(`${p.L ? "LONG" : "SHORT"} · RR maks 1:${nf(lastTp.rr, 1)}`, x1 - 3, 40);
     const st = planState(p, price), el = $("#tvst");
     if (el && st) { let t = st.t; if (Math.abs(p.e) < 0.01) { const vals = t.startsWith("❌ Harga menembus") ? [p.inv] : t.startsWith("❌") ? [p.sl] : [p.lo, p.hi]; for (const v of vals) t = t.replace(px(v), pxs(v)); }
       el.innerHTML = esc(t) + (p.local ? ` <span class="tiny mute">(Fibonacci dari grafik ${esc(CHL.tf || "")} yang dibuka)</span>` : ""); el.style.borderColor = st.c; el.style.color = st.c; }

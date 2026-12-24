@@ -83,7 +83,7 @@ def icon(n: int) -> bytes:
     return png(n, n, px)
 
 
-EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js")  # dimuat setelah skrip utama index.html
+EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js", "scan.js")  # dimuat setelah skrip utama index.html
 
 
 def inject_sync(out: Path) -> str:

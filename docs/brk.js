@@ -31,11 +31,11 @@ function bukti() {
   const sejak = B.since ? new Date(B.since * 1000).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }) : null;
   return `<div class="card" style="margin-top:12px"><h2>Tingkat keberhasilan</h2>
   <table class="small" style="width:100%;border-collapse:collapse"><tr class="mute tiny"><td>Metode</td><td style="text-align:right">Uji historis</td><td style="text-align:right">Nyata</td></tr>
-  ${R.compare.rows.map(([n, k, w], i) => `<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0"><b>${n}</b><br><span class="tiny mute">${nf(k, 0)} sinyal</span></td><td style="text-align:right"><b class="mono ${w > R.breakeven + 2 ? "up" : "down"}">${p1(w)}</b></td>
+  ${R.compare.rows.map(([n, k, w, w26], i) => `<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0"><b>${n}</b><br><span class="tiny mute">${nf(k, 0)} sinyal</span></td><td style="text-align:right"><b class="mono ${w > R.breakeven ? "up" : "down"}">${p1(w)}</b><br><span class="tiny mute">2026: ${p1(w26)}</span></td>
     <td style="text-align:right" class="mono">${nyata[i].n ? `${nf(100 * nyata[i].w1 / nyata[i].n, 0)}%<br><span class="tiny mute">${nyata[i].w1} dari ${nyata[i].n}</span>` : `<span class="mute">–</span>`}${nyata[i].open ? `<br><span class="tiny mute">${nyata[i].open} berjalan</span>` : ""}</td></tr>`).join("")}</table>
-  <p class="tiny mute" style="margin:8px 0 0">Angka = berapa % sinyal yang mencapai TP1 (1:1) sebelum kena SL. Impas setelah biaya ±${p1(R.breakeven)}. Uji: ${esc(R.compare.period)}. Kolom "Nyata" dicatat otomatis ${sejak ? "sejak " + sejak : "mulai sekarang"}${tot < 30 ? " dan baru bermakna setelah puluhan sinyal" : ""}.</p>
+  <p class="tiny mute" style="margin:8px 0 0">Angka = berapa % sinyal yang mencapai TP1 (1:1) sebelum kena SL. Impas setelah biaya ±${p1(R.breakeven)}. Uji: ${esc(R.compare.period)}. Khusus 2026 selisih ③ dan ① tipis, jadi kolom "Nyata" yang akan membuktikan. Kolom "Nyata" dicatat otomatis ${sejak ? "sejak " + sejak : "mulai sekarang"}${tot < 30 ? " dan baru bermakna setelah puluhan sinyal" : ""}.</p>
   <details class="tiny" style="margin-top:6px"><summary>Rincian uji metode ③</summary><ul class="clean">
-  <li>${esc(R.major.label)}: ${nf(R.major.n, 0)} sinyal · TP1 ${p1(R.major.wr1)} · TP2 ${p1(R.major.wr2)} · TP3 ${p1(R.major.wr3)}</li>
+  <li>${esc(R.major.label)}, batas 20 hari: ${nf(R.major.n, 0)} sinyal · TP1 ${p1(R.major.wr1)} · TP2 ${p1(R.major.wr2)} · TP3 ${p1(R.major.wr3)}</li>
   <li>LONG ${p1(R.major.LONG.wr1)} (${R.major.LONG.n}) · SHORT ${p1(R.major.SHORT.wr1)} (${nf(R.major.SHORT.n, 0)})</li>
   <li>Per tahun: ${R.major.years.map(([y, n, w]) => `${y} ${p1(w)}`).join(" · ")} — <b class="warn">menurun di 2026</b></li>
   <li>${esc(R.check.label)}, tidak dipakai saat menyusun aturan: TP1 ${p1(R.check.wr1)}; khusus 2026 hanya ${p1(R.check.years[0][2])}. Jadi metode ini untuk koin besar saja.</li>
@@ -67,7 +67,7 @@ function page() {
 }
 /* ---- tombol ③ + catatan keberhasilan di metode ① dan ② ---- */
 const sw = () => `<div class="seg" style="margin-bottom:12px;width:100%;display:flex">${[["sop", "① SOP"], ["tr", "② Technical"], ["bk", "③ Breakout"]].map(([k, n]) => `<button data-fm="${k}" class="${FM === k ? "on" : ""}" style="flex:1;padding:7px 4px">${n}</button>`).join("")}</div>`;
-const note = () => { const R = rec(), r = R && R.compare.rows[WR[FM] - 1]; return r ? `<p class="tiny mute" style="margin:-4px 0 10px">Uji historis metode ini: TP1 kena lebih dulu <b class="${r[2] > R.breakeven ? "up" : "down"}">${p1(r[2])}</b> (impas ±${p1(R.breakeven)}). Pakai sebagai penyaring, bukan sinyal tunggal; metode ③ hasil ujinya paling baik.</p>` : ""; };
+const note = () => { const R = rec(), r = R && R.compare.rows[WR[FM] - 1]; return r ? `<p class="tiny mute" style="margin:-4px 0 10px">Uji historis metode ini: TP1 kena lebih dulu <b class="${r[2] > R.breakeven ? "up" : "down"}">${p1(r[2])}</b> (impas ±${p1(R.breakeven)}). Khusus 2026: ${p1(r[3])}. Bandingkan ketiga metode di tab ③.</p>` : ""; };
 sopPage = function () { return sw() + (FM === "bk" ? page() : note() + (FM === "tr" ? trPage() : sopPage1())); };
 const _rd = render;
 render = function () { const x = _rd.apply(this, arguments);

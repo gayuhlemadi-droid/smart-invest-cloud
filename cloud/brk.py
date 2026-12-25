@@ -81,8 +81,9 @@ RECORD = {
               "years": [["2024", 560, 62.1], ["2025", 559, 61.8], ["2026", 479, 54.4]]},
     "check": {"label": "139 koin lain (lebih kecil)", "n": 4393, "wr1": 53.8, "wr2": 36.5, "wr3": 24.9, "years": [["2026", 1213, 47.6]]},
     "nofilter": 51.6, "breakeven": 51.4, "ci": [52, 67],
-    "compare": {"period": "Mar 2025 – Nov 2026, 38 koin yang sama", "rows": [["① Screening SOP", 2673, 46.5], ["② Technical Research", 2188, 45.7],
-                                                                              ["③ Breakout & Retest", 950, 59.6]]},
+    # perbandingan setara: koin, periode, biaya, dan batas waktu (10 hari) sama; dihitung dari sinyal yang selesai (TP1 atau SL). [nama, n, % semua, % khusus 2026]
+    "compare": {"period": "Mar 2025 – Nov 2026, 38 koin yang sama, batas 10 hari", "rows": [["① Screening SOP", 2673, 50.2, 53.1], ["② Technical Research", 2188, 48.2, 49.6],
+                                                                                          ["③ Breakout & Retest", 950, 58.8, 54.1]]},
 }
 HOLDW, SHOWW = 18, 30
 

@@ -81,11 +81,13 @@ RECORD = {
               "years": [["2024", 560, 62.1], ["2025", 559, 61.8], ["2026", 479, 54.4]]},
     "check": {"label": "139 koin lain (lebih kecil)", "n": 4393, "wr1": 53.8, "wr2": 36.5, "wr3": 24.9, "years": [["2026", 1213, 47.6]]},
     "nofilter": 51.6, "breakeven": 51.4, "ci": [52, 67],
-    # perbandingan setara: koin, periode, biaya, dan batas waktu (10 hari) sama; dihitung dari sinyal yang selesai (TP1 atau SL). [nama, n, % semua, % khusus 2026]
-    "compare": {"period": "Mar 2025 – Nov 2026, 38 koin yang sama, batas 10 hari", "rows": [["① Screening SOP", 2673, 50.2, 53.1], ["② Technical Research", 2188, 48.2, 49.6],
-                                                                                          ["③ Breakout & Retest", 950, 58.8, 54.1]]},
+    # Sinyal SIAP ENTRY sebelum vs sesudah disaring verdict(); 38 koin, batas 10 hari, % dari sinyal yang selesai (TP1 1:1 atau SL). None = tidak diuji.
+    "filter": {"cols": ["Mar 2025 – Nov 2026", "Khusus 2026", "Agu 2024 – Feb 2025", "45 koin lain (uji ulang)"],
+               "rows": [["① Screening SOP", [50.2, 53.0, 50.1, 49.1], [56.9, 59.7, 48.6, 53.4]], ["② Technical Research", [48.2, 49.4, None, None], [53.7, 55.2, None, None]]],
+               "note": "Uji historis 38 koin besar. Penyaring ini terutama menahan LONG, jadi paling membantu saat pasar turun; saat pasar naik (akhir 2024) tidak menambah akurasi."},
 }
-HOLDW, SHOWW = 18, 30
+HOLDW, SHOWW = 18, 30  # breakout searah dihitung "mendukung" ≤ 18 candle (3 hari); setup yang syaratnya kurang ditampilkan ≤ 30 candle
+SPAN = 60  # breakout berlawanan yang masih hidup menahan sinyal ≤ 60 candle (10 hari)
 
 
 def _asof(d1, t=None):
@@ -121,14 +123,15 @@ def _side(sym, sg, d4, price, d1, btc1d):
     ts = np.array([int(x.timestamp()) for x in d4.index])
     H, L, C = ((d4[x].to_numpy(float) * sg) for x in (("high", "low", "close") if sg > 0 else ("low", "high", "close")))
     A, p = atr(H, L, C), price * sg
-    out, live = lines(H, C, A, start=n - SHOWW - 14, minlen=18)
+    out, live = lines(H, C, A, start=n - SPAN - 14, minlen=18)
     P, V = pivots(H), pivots(-L)
 
     def pack(q, end):
         a, b = q["a"], q["b"]
         return {"t0": int(ts[a]), "y0": sg * H[a], "t1": int(ts[b]), "y1": sg * H[b], "slope": sg * q["s"], "touch": q["touch"], "days": round((end - a) / 6, 1)}
 
-    for br in reversed([b for b in first_breaks(out) if b >= n - 1 - SHOWW]):
+    other = None
+    for br in reversed([b for b in first_breaks(out) if b >= n - 1 - SPAN]):
         q, w = out[br], n - 1 - br
         e, R = C[br], SLA * A[br]
         if not 0.006 < R / abs(e) < 0.25:
@@ -142,6 +145,8 @@ def _side(sym, sg, d4, price, d1, btc1d):
             continue
         chk = _checks(sg, br - q["a"], base_ok(C, L, A, br), c20, reg)
         ok = all(c["ok"] for c in chk)
+        if not ok and (other or w > SHOWW):
+            continue
         pv = np.r_[H[P[(P <= br - K) & (P >= br - W)]], L[V[(V <= br - K) & (V >= br - W)]]]
         near = pv[(pv >= e - 1.6 * A[br]) & (pv <= e + 0.3 * A[br])]
         area = None
@@ -171,50 +176,111 @@ def _side(sym, sg, d4, price, d1, btc1d):
             st = "TUNGGU RETEST"
         else:
             st = "SUDAH JALAN"
-        return {"symbol": sym, "side": "LONG" if sg > 0 else "SHORT", "status": st, "price": price, "bars": w, "retest": w > FRESH, "t_break": int(ts[br]) + 14400,
+        got = {"symbol": sym, "side": "LONG" if sg > 0 else "SHORT", "status": st, "price": price, "bars": w, "retest": w > FRESH, "t_break": int(ts[br]) + 14400,
                 "line": pack(q, br), "area": area, "checks": chk, "ok": ok, "hit": hit, "atr_pct": round(100 * A[br] / abs(e), 2),
                 "plan": {"entry": sg * e, "zone_lo": min(sg * zlo, sg * zhi), "zone_hi": max(sg * zlo, sg * zhi), "sl": sg * (e - R), "sl_pct": round(100 * R / abs(e), 2),
                          "tps": tps, "tp1": tps[0]["v"], "tp2": tps[1]["v"], "rr": 2.0}}
+        if ok:
+            return got
+        other = got
     best = None
     for q in live:  # garis yang masih utuh dan harga sudah dekat
         now = H[q["a"]] + q["s"] * (n - q["a"])
         dist = (now - p) / A[-1]
         if n - q["a"] >= MINLEN and -0.6 < dist <= 2.0 and (best is None or (q["touch"], -q["a"]) > (best[0]["touch"], -best[0]["a"])):
             best = (q, now, dist)
-    if not best:
-        return None
-    q, now, dist = best
     c20, reg = _c20(d1), regime(btc1d)
-    if c20 is None or reg is None:
-        return None
+    if not best or c20 is None or reg is None:
+        return other
+    q, now, dist = best
     chk = _checks(sg, n - q["a"], float((max(p, now) - min(L[-60:].min(), p)) / A[-1]), c20, reg)
     return {"symbol": sym, "side": "LONG" if sg > 0 else "SHORT", "status": "TUNGGU BREAKOUT", "price": price, "line": pack(q, n), "checks": chk, "ok": all(c["ok"] for c in chk),
             "trigger": sg * (now + BUF * A[-1]), "dist_pct": round(100 * (now - p) / abs(p), 2), "atr_pct": round(100 * A[-1] / abs(p), 2), "plan": None, "area": None, "hit": 0}
 
 
-ORD = {"SIAP ENTRY": 0, "TUNGGU RETEST": 1, "TUNGGU BREAKOUT": 2, "SUDAH JALAN": 3, "SYARAT KURANG": 4}
+def _n(v: float) -> str:
+    a = abs(v)
+    d = 1 if a >= 10000 else 2 if a >= 1 else min(12, max(4, 3 - int(np.floor(np.log10(a))))) if a > 0 else 0
+    return f"{v:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def analyze(sym: str, price: float, d4, d1, btc1d) -> dict | None:
-    """d4, d1, btc1d = candle yang SUDAH tutup. Kembalikan setup terbaik (LONG/SHORT) atau None bila tidak ada pola."""
+def sides(sym: str, price: float, d4, d1, btc1d) -> dict | None:
+    """Keadaan breakout H4 untuk kedua arah: {"LONG": setup|None, "SHORT": setup|None}. Semua candle yang dipakai SUDAH tutup."""
     if d4 is None or d1 is None or btc1d is None or len(d4) < 120 or len(d1) < 25 or len(btc1d) < 60 or not price > 0:
         return None
-    got = [x for x in (_side(sym, sg, d4, float(price), d1, btc1d) for sg in (1, -1)) if x]
-    return min(got, key=lambda x: (ORD[x["status"]] + (0 if x["ok"] else 1.5), x.get("bars", 99))) if got else None
+    return {"LONG": _side(sym, 1, d4, float(price), d1, btc1d), "SHORT": _side(sym, -1, d4, float(price), d1, btc1d)}
 
 
-# ---------------------------------------------------------------- rekam jejak nyata (ketiga metode Futures)
-MAXLOG, MAXDAYS = 400, 20
+def _ago(b: dict) -> str:
+    h = b["bars"] * 4
+    return "baru saja" if h < 4 else f"{h} jam lalu" if h < 48 else f"{h / 24:.0f} hari lalu"
 
 
-def _log_add(state, m, s, side, price, sl, now_ts, key):
+def verdict(x: dict | None, side: str) -> dict | None:
+    """Pendapat breakout H4 atas sinyal `side`. pass=False → sinyal ditahan. Aturan & angkanya: lihat RECORD."""
+    if not x or side not in ("LONG", "SHORT"):
+        return None
+    opp = "SHORT" if side == "LONG" else "LONG"
+    me, ot = x.get(side), x.get(opp)
+    live = lambda b, n: bool(b and b["ok"] and b.get("plan") and b["bars"] <= n)  # noqa: E731
+    line = lambda b: f"garis {'turun' if b['side'] == 'LONG' else 'naik'} berumur {b['line']['days']:.0f} hari"  # noqa: E731
+    if live(ot, SPAN):
+        return {"v": "LAWAN", "pass": False, "use": opp, "text": f"Breakout H4 ke arah {opp} masih aktif: {line(ot)} ditembus {_ago(ot)}. Setup {side} ditahan sampai breakout itu batal "
+                f"(harga {'di atas' if opp == 'SHORT' else 'di bawah'} {_n(ot['plan']['sl'])}) atau lewat 10 hari."}
+    if live(me, HOLDW):
+        a = me.get("area") or {"lo": me["plan"]["zone_lo"], "hi": me["plan"]["zone_hi"]}
+        return {"v": "DUKUNG", "pass": True, "use": side, "text": f"Breakout H4 searah: {line(me)} ditembus {_ago(me)}. Area {_n(a['lo'])}–{_n(a['hi'])} harus bertahan sebagai "
+                f"{'support' if side == 'LONG' else 'resistance'}."}
+    wait = me if me and me["status"] == "TUNGGU BREAKOUT" else None
+    if side == "LONG":
+        return {"v": "NETRAL", "pass": False, "use": "LONG" if me else None, "text": "Belum ada breakout H4 ke atas yang sah dalam 3 hari terakhir, jadi LONG ditahan dulu."
+                + (f" Titik tembus terdekat: candle 4 jam tutup di atas {_n(wait['trigger'])}." if wait else "")}
+    return {"v": "NETRAL", "pass": True, "use": "SHORT" if me else None, "text": "Tidak ada breakout H4 yang melawan."
+            + (f" SHORT makin kuat bila candle 4 jam tutup di bawah {_n(wait['trigger'])}." if wait else "")}
+
+
+def apply(r: dict, x: dict | None):
+    """Tempelkan analisa breakout ke hasil ① Screening SOP (r) dan ② Technical Research (r["tr5"]) — bisa menahan sinyal SIAP ENTRY."""
+    r["brk"] = x
+    v = verdict(x, {"bullish": "LONG", "bearish": "SHORT"}.get(r.get("side"), ""))
+    if v:
+        r["bk"] = v
+        c = {"key": "breakout", "ok": {"DUKUNG": True, "LAWAN": False}.get(v["v"], None if v["pass"] else False), "title": "Breakout & retest H4 mendukung", "detail": v["text"], "core": True}
+        i = next((k for k, q in enumerate(r["checks"]) if q["key"] == "lokasi"), len(r["checks"]))
+        r["checks"].insert(i, c)
+        if r["tier"] == 1 and not v["pass"]:
+            r["held"] = bool(r["ready"])  # tanpa penyaring ini sebenarnya sudah siap entry → tetap dicatat sebagai pembanding
+            r.update(tier=2, ready=False, tier_why="Kriteria SOP lolos, tetapi ditahan oleh analisa breakout H4.", action=v["text"])
+        elif r["tier"] == 1 and v["v"] == "DUKUNG":
+            r["tier_why"] += " Breakout H4 searah."
+        elif r["tier"] == 2 and not v["pass"]:
+            r["tier_why"] += " Breakout H4 berlawanan." if v["v"] == "LAWAN" else " Breakout H4 ke atas juga belum ada."
+            r["action"] = r["action"].rstrip(".") + ", breakout H4 mendukung."
+    t = r.get("tr5")
+    v = verdict(x, t["bias"]) if t else None
+    if v:
+        t["bk"] = v
+        t["held"] = t["status"] == "SIAP ENTRY" and not v["pass"]
+        if v["v"] == "LAWAN" and t["status"] != "HINDARI":
+            t["status"], t["why"] = "HINDARI", v["text"]
+        elif not v["pass"] and t["status"] == "SIAP ENTRY":
+            t["status"], t["why"] = "TUNGGU TRIGGER", "Trend, area, dan trigger sudah sejalan, tetapi " + v["text"][0].lower() + v["text"][1:]
+        elif v["v"] == "DUKUNG" and t["status"] == "SIAP ENTRY":
+            t["why"] += " Breakout H4 searah."
+
+
+# ---------------------------------------------------------------- rekam jejak nyata sinyal SIAP ENTRY (aturan versi 2: sudah disaring breakout)
+MAXLOG, MAXDAYS, RULE = 600, 10, 3
+
+
+def _log_add(state, m, s, side, price, sl, now_ts, held=False):
     log = state.setdefault("fut_log", [])
     sg = 1 if side == "LONG" else -1
     if not price or sl is None or (price - sl) * sg <= 0 or not 0.002 < abs(price - sl) / price < 0.35:
         return
-    if any(x["m"] == m and x["s"] == s and x["d"] == side and (x["k"] == key or not x.get("z") or now_ts - x["t"] < 48 * 3600) for x in log):
+    if any(x["m"] == m and x["s"] == s and x["d"] == side and x["h"] == int(held) and (not x.get("z") or now_ts - x["t"] < 48 * 3600) for x in log):
         return
-    log.append({"m": m, "s": s, "d": side, "t": int(now_ts), "k": key, "e": price, "sl": sl, "r": [None, None, None]})
+    log.append({"v": RULE, "m": m, "s": s, "d": side, "t": int(now_ts), "h": int(held), "e": price, "sl": sl, "r": [None, None, None]})
     del log[:-MAXLOG]
 
 
@@ -240,71 +306,23 @@ def _log_check(state, s, h1, now_ts):
 
 
 def log_row(state: dict, r: dict, h1, now_ts: float):
-    """Dipanggil tiap siklus untuk tiap koin: perbarui hasil sinyal lama, catat sinyal SIAP ENTRY yang baru dari ketiga metode."""
+    """Dipanggil tiap siklus untuk tiap koin: perbarui hasil sinyal lama, catat sinyal SIAP ENTRY yang baru (termasuk yang ditahan breakout, sebagai pembanding)."""
+    if any(x.get("v") != RULE for x in state.get("fut_log") or []):
+        state["fut_log"] = [x for x in state["fut_log"] if x.get("v") == RULE]
     s, p = r["symbol"], r["price"]
     _log_check(state, s, h1, now_ts)
-    if r.get("ready") and r.get("plan"):
-        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, "")
+    if (r.get("ready") or r.get("held")) and r.get("plan"):
+        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, bool(r.get("held")))
     t = r.get("tr5") or {}
-    if t.get("status") == "SIAP ENTRY" and t.get("plan"):
-        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, "")
-    b = r.get("brk") or {}
-    if b.get("status") == "SIAP ENTRY":
-        _log_add(state, 3, s, b["side"], p, b["plan"]["sl"], now_ts, str(b["t_break"]))
+    if (t.get("status") == "SIAP ENTRY" or t.get("held")) and t.get("plan"):
+        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, bool(t.get("held")))
 
 
-def public(state: dict, rows: list, btc1d) -> dict:
+def public(state: dict, btc1d) -> dict:
     log, st = state.get("fut_log") or [], {}
-    for m in (1, 2, 3):
-        q = [x for x in log if x["m"] == m]
-        done = [x for x in q if x["r"][0] is not None]
-        d2 = [x for x in q if x["r"][1] is not None]
-        st[m] = {"n": len(done), "w1": sum(x["r"][0] for x in done), "n2": len(d2), "w2": sum(x["r"][1] for x in d2), "open": sum(1 for x in q if not x.get("z"))}
-    return {"record": RECORD, "btc": regime(btc1d) if btc1d is not None and len(btc1d) >= 60 else None, "log": log[-60:][::-1], "stats": st,
-            "since": min((x["t"] for x in log), default=None), "counts": {k: sum(1 for r in rows if (r.get("brk") or {}).get("status") == k) for k in ORD}}
-
-
-# ---------------------------------------------------------------- Telegram
-def _n(v: float) -> str:
-    a = abs(v)
-    d = 1 if a >= 10000 else 2 if a >= 1 else min(12, max(4, 3 - int(np.floor(np.log10(a))))) if a > 0 else 0
-    return f"{v:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
-
-
-def _p(v: float) -> str:
-    return f"{v:.1f}%".replace(".", ",")
-
-
-def event_text(b: dict) -> str:
-    p, up, rc = b["plan"], b["side"] == "LONG", RECORD["major"][b["side"]]
-    ar = b.get("area") or {"lo": p["zone_lo"], "hi": p["zone_hi"]}
-    return (f"🎯 4J | {b['symbol']} | {b['side']} — Breakout & Retest\n"
-            f"{b['symbol']} menembus garis {'turun (descending resistance)' if up else 'naik (ascending support)'} umur {b['line']['days']:.0f} hari"
-            + (" dan kembali menguji areanya" if b.get("retest") else "") + f". Selama area {_n(ar['lo'])}–{_n(ar['hi'])} bertahan sebagai {'support' if up else 'resistance'}, "
-            f"ada peluang lanjut {'naik' if up else 'turun'} bertahap.\n"
-            f"Entry {_n(p['zone_lo'])}–{_n(p['zone_hi'])}\n" + " · ".join(f"{t['n']} {_n(t['v'])}" for t in p["tps"])
-            + f"\nInvalidation (SL) {_n(p['sl'])} ({_p(p['sl_pct'])}) · risiko 1% per trade\n"
-            f"Uji historis {b['side']}: TP1 kena lebih dulu {_p(rc['wr1'])}, TP2 {_p(rc['wr2'])}, TP3 {_p(rc['wr3'])}.")
-
-
-def message(new: list) -> str:
-    t = "\n\n".join(event_text(b) for b in new[:5])
-    if len(new) > 5:
-        t += "\n\n…dan " + ", ".join(f"{b['symbol']} {b['side']}" for b in new[5:15]) + " (lihat tab Futures ③)."
-    same = max(sum(b["side"] == d for b in new) for d in ("LONG", "SHORT"))
-    if same >= 3:
-        t += f"\n\n⚠️ {same} sinyal searah muncul bersamaan. Itu pada dasarnya satu taruhan pada arah pasar, jadi bagi risiko 1% di antaranya, jangan 1% per koin."
-    return t + "\n\nCek grafik & konfirmasi dulu. Bukan perintah transaksi."
-
-
-def events(rows: list, state: dict) -> list[dict]:
-    """Sinyal SIAP ENTRY yang baru (sekali per breakout)."""
-    seen, out = state.get("brk_sent") or {}, []
-    for r in rows:
-        b = r.get("brk") or {}
-        k = f"{b.get('symbol')}:{b.get('side')}"
-        if b.get("status") == "SIAP ENTRY" and seen.get(k) != b["t_break"]:
-            seen[k] = b["t_break"]
-            out.append(b)
-    state["brk_sent"] = dict(list(seen.items())[-200:])
-    return out
+    for m in (1, 2):
+        for h in (0, 1):  # 0 = lolos, 1 = ditahan
+            q = [x for x in log if x["m"] == m and x["h"] == h]
+            done = [x for x in q if x["r"][0] is not None]
+            st[f"{m}{'h' if h else ''}"] = {"n": len(done), "w1": sum(x["r"][0] for x in done), "open": sum(1 for x in q if not x.get("z"))}
+    return {"record": RECORD, "btc": regime(btc1d) if btc1d is not None and len(btc1d) >= 60 else None, "log": log[-60:][::-1], "stats": st, "since": state.setdefault("fut_since", int(pd.Timestamp.now(tz="UTC").timestamp()))}

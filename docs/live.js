@@ -203,9 +203,9 @@ document.addEventListener("visibilitychange", upCheck); window.addEventListener(
 /* Label rencana di daftar Futures ("Di zona entry", "Kena SL", …) dihitung ulang tiap detik dari harga live. */
 function chips() {
   if (!D || TAB !== "sop" || !$("#sheet").hidden) return;
-  document.querySelectorAll("#main .item[data-sop],#main .item[data-tr],#main .item[data-bk]").forEach((el) => {
-    const s = el.dataset.sop || el.dataset.tr || el.dataset.bk, x = LV.p[s], r = x > 0 && (D.sop?.rows || []).find((q) => q.symbol === s), c = r && el.querySelector('[data-chip],div[style*="font-weight:700"]'); if (!c) return; c.dataset.chip = 1;
-    let p = null; if (el.dataset.bk) p = r.brk?.plan && planFrom(r.brk.side, r.brk.plan); else if (el.dataset.sop) p = r.plan && planFrom(r.side === "bearish" ? "SHORT" : "LONG", r.plan);
+  document.querySelectorAll("#main .item[data-sop],#main .item[data-tr]").forEach((el) => {
+    const s = el.dataset.sop || el.dataset.tr, x = LV.p[s], r = x > 0 && (D.sop?.rows || []).find((q) => q.symbol === s), c = r && el.querySelector('[data-chip],div[style*="font-weight:700"]'); if (!c) return; c.dataset.chip = 1;
+    let p = null; if (el.dataset.sop) p = r.plan && planFrom(r.side === "bearish" ? "SHORT" : "LONG", r.plan);
     else { const t = r.tr5, z = t?.area?.zone, q = t?.plan; p = q && z ? (q.tps ? planFrom(t.bias, q) : mkPlan(t.bias, z.lo, z.hi, q.entry, q.sl, q.tp1, q.tp2)) : null; }
     const st = p && planState(p, x); if (st && c.textContent !== st.s) { c.textContent = st.s; c.style.color = st.c; } });
 }

@@ -705,6 +705,13 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
         return None
 
     rows, errors = [], []
+    try:  # metode ke-3 (cloud/brk.py) butuh keadaan BTC harian
+        btc1d = router.get_ohlcv("crypto", "BTC", "1d").df
+    except Exception:  # noqa: BLE001
+        try:
+            btc1d = okx_candles(get_json, "BTC", "1d")
+        except Exception:  # noqa: BLE001
+            btc1d = None
     for s in pick:
         u = by[s]
         o24, o4 = own(s, 24), own(s, 4)
@@ -761,6 +768,12 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
             r["tr5"] = t5
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s} TR5: {type(e).__name__}: {str(e)[:80]}")
+        try:  # metode ke-3: Breakout & Retest (cloud/brk.py) + rekam jejak nyata ketiga metode
+            import brk
+            r["brk"] = brk.analyze(s, r["price"], dfs["4h"], dfs["1d"], btc1d)
+            brk.log_row(state, r, dfs["1h"], time.time())
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{s} BRK: {type(e).__name__}: {str(e)[:80]}")
         rows.append(r)
         key = f"crypto:{s}"
         have = charts.get(key) or {}
@@ -779,7 +792,13 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
             r["tier_why"] = f"Tier {t} penuh (maks {cap} koin, SOP watchlist) — prioritas lebih rendah. " + r["tier_why"]
     rows.sort(key=lambda r: (r["tier"], not r["ready"], -(r["oi_c4"] if r["oi_c4"] is not None else -999), -(r["vol24"] or 0)))
     btc = by.get("BTC")
-    return {"generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
+    try:
+        import brk
+        brk_pub = brk.public(state, rows, btc1d)
+    except Exception as e:  # noqa: BLE001
+        brk_pub = None
+        errors.append(f"BRK: {type(e).__name__}: {str(e)[:80]}")
+    return {"brk": brk_pub, "generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
             "counts": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
             "btc": {"funding": btc["funding"], "chg24": btc["chg24"], "vol24": btc["vol24"], "oi": btc["oi"]} if btc else None,
             "errors": errors[:20]}
@@ -821,6 +840,16 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
         if p.get("tier") == 1 and r["tier"] != 1:
             evs.append({"kind": "sop_drop", "short": f"⚠️ {s} turun dari Tier 1 ke Tier {r['tier']}: {r['tier_why']}"})
     state["sop_last"] = cur
+    brk_new = []
+    try:  # metode ke-3: kabari sekali per breakout (dikirim langsung dari sini)
+        import brk
+        brk_new = brk.events(res["rows"], state)
+        if brk_new and cfg.get("brk_telegram", True):
+            from app.alerts import send_telegram
+            send_telegram(brk.message(brk_new)[:3900])
+        evs += [{"kind": "brk_entry", "short": brk.event_text(b).replace("\n", " · ")} for b in brk_new]
+    except Exception as e:  # noqa: BLE001
+        log.warning("BRK event: %s", type(e).__name__)
     daily = None
     if send_daily:
         t1 = [r for r in res["rows"] if r["tier"] == 1]
@@ -840,7 +869,13 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
             for r in t2[:8]:
                 miss = [c["title"].lower() for c in r["checks"] if c["core"] and c["ok"] is False]
                 lines.append(f"• {r['symbol']} ({r['side']}) — kurang: {', '.join(miss) or '–'}")
-        if not t1 and not t2:
+        bk = [r["brk"] for r in res["rows"] if (r.get("brk") or {}).get("status") in ("SIAP ENTRY", "TUNGGU RETEST")]
+        if bk:
+            lines.append("\n📈 BREAKOUT & RETEST")
+            for b in bk[:8]:
+                pl = b["plan"]
+                lines.append(f"• {b['symbol']} {b['side']} · {b['status'].capitalize()} · zona {pl['zone_lo']:.6g}–{pl['zone_hi']:.6g} · SL {pl['sl']:.6g} · TP1 {pl['tp1']:.6g}")
+        if not t1 and not t2 and not bk:
             lines.append("\nTidak ada setup layak hari ini. Quality > quantity — tidak wajib entry setiap hari.")
         lines.append("\nDetail & rencana: tab Screening di dashboard. Bukan perintah transaksi.")
         daily = "\n".join(lines)

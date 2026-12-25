@@ -81,10 +81,11 @@ RECORD = {
               "years": [["2024", 560, 62.1], ["2025", 559, 61.8], ["2026", 479, 54.4]]},
     "check": {"label": "139 koin lain (lebih kecil)", "n": 4393, "wr1": 53.8, "wr2": 36.5, "wr3": 24.9, "years": [["2026", 1213, 47.6]]},
     "nofilter": 51.6, "breakeven": 51.4, "ci": [52, 67],
-    # Sinyal SIAP ENTRY sebelum vs sesudah disaring verdict(); 38 koin, batas 10 hari, % dari sinyal yang selesai (TP1 1:1 atau SL). None = tidak diuji.
-    "filter": {"cols": ["Mar 2025 – Nov 2026", "Khusus 2026", "Agu 2024 – Feb 2025", "45 koin lain (uji ulang)"],
-               "rows": [["① Screening SOP", [50.2, 53.0, 50.1, 49.1], [56.9, 59.7, 48.6, 53.4]], ["② Technical Research", [48.2, 49.4, None, None], [53.7, 55.2, None, None]]],
-               "note": "Uji historis 38 koin besar. Penyaring ini terutama menahan LONG, jadi paling membantu saat pasar turun; saat pasar naik (akhir 2024) tidak menambah akurasi."},
+    # Sinyal SIAP ENTRY: tanpa penyaring / breakout H4 saja / H4 + 15m–1J (cloud/mtf.py). Batas 10 hari, % dari sinyal yang selesai (TP1 1:1 atau SL). None = tidak diuji.
+    "filter": {"heads": ["Tanpa penyaring", "Breakout H4", "+ indikator 15m–1J"], "cols": ["Mar 2025 – Nov 2026", "Khusus 2026", "Agu 2024 – Feb 2025", "90 koin lain (lebih kecil)"],
+               "rows": [["① Screening SOP", [50.2, 53.0, 50.1, 49.5], [56.9, 59.7, 48.6, 54.4], [61.3, 63.6, 49.4, 54.3]],
+                        ["② Technical Research", [48.2, 49.4, None, None], [53.7, 55.2, None, None], [63.5, 64.8, None, None]]],
+               "note": "Uji historis 38 koin besar. Aturan 15m–1J disusun dari 38 koin itu juga, dan di 90 koin lain tidak menambah akurasi, jadi angka kolom terakhir bisa terlalu bagus. Kedua penyaring terutama menahan LONG dan tidak membantu saat pasar naik."},
 }
 HOLDW, SHOWW = 18, 30  # breakout searah dihitung "mendukung" ≤ 18 candle (3 hari); setup yang syaratnya kurang ditampilkan ≤ 30 candle
 SPAN = 60  # breakout berlawanan yang masih hidup menahan sinyal ≤ 60 candle (10 hari)
@@ -239,41 +240,48 @@ def verdict(x: dict | None, side: str) -> dict | None:
             + (f" SHORT makin kuat bila candle 4 jam tutup di bawah {_n(wait['trigger'])}." if wait else "")}
 
 
-def apply(r: dict, x: dict | None):
-    """Tempelkan analisa breakout ke hasil ① Screening SOP (r) dan ② Technical Research (r["tr5"]) — bisa menahan sinyal SIAP ENTRY."""
-    r["brk"] = x
-    v = verdict(x, {"bullish": "LONG", "bearish": "SHORT"}.get(r.get("side"), ""))
-    if v:
-        r["bk"] = v
-        c = {"key": "breakout", "ok": {"DUKUNG": True, "LAWAN": False}.get(v["v"], None if v["pass"] else False), "title": "Breakout & retest H4 mendukung", "detail": v["text"], "core": True}
+def _side_of(r: dict) -> str:
+    return {"bullish": "LONG", "bearish": "SHORT"}.get(r.get("side"), "")
+
+
+def apply(r: dict, x: dict | None, mt: dict | None = None):
+    """Tempelkan penyaring ke hasil ① Screening SOP (r) dan ② Technical Research (r["tr5"]): breakout H4 (verdict) + konfirmasi 15m–1J (cloud/mtf.py).
+    Bila salah satu tidak lolos, sinyal SIAP ENTRY ditahan (r["held"]) dan tetap dicatat sebagai pembanding."""
+    import mtf
+    r["brk"], r["mtf"] = x, mt
+    side = _side_of(r)
+    v, m = verdict(x, side), mtf.verdict(mt, side)
+    if v or m:
+        r["bk"], r["mt"] = v, m
         i = next((k for k, q in enumerate(r["checks"]) if q["key"] == "lokasi"), len(r["checks"]))
-        r["checks"].insert(i, c)
-        if r["tier"] == 1 and not v["pass"]:
-            r["held"] = bool(r["ready"])  # tanpa penyaring ini sebenarnya sudah siap entry → tetap dicatat sebagai pembanding
-            r.update(tier=2, ready=False, tier_why="Kriteria SOP lolos, tetapi ditahan oleh analisa breakout H4.", action=v["text"])
-        elif r["tier"] == 1 and v["v"] == "DUKUNG":
-            r["tier_why"] += " Breakout H4 searah."
-        elif r["tier"] == 2 and not v["pass"]:
-            r["tier_why"] += " Breakout H4 berlawanan." if v["v"] == "LAWAN" else " Breakout H4 ke atas juga belum ada."
-            r["action"] = r["action"].rstrip(".") + ", breakout H4 mendukung."
+        if m:
+            r["checks"].insert(i, {"key": "mtf", "ok": m["pass"], "title": "Konfirmasi 15m–1J (RSI, DMI, EMA 50, OBV, breakout 1J)", "detail": m["text"], "core": True})
+        if v:
+            r["checks"].insert(i, {"key": "breakout", "ok": {"DUKUNG": True, "LAWAN": False}.get(v["v"], None if v["pass"] else False), "title": "Breakout & retest H4 mendukung", "detail": v["text"], "core": True})
+        bad = [(n, q["text"]) for n, q in (("breakout H4", v), ("konfirmasi 15m–1J", m)) if q and not q["pass"]]
+        if r["tier"] == 1 and bad:
+            r["held"] = (1 if v and not v["pass"] else 2) if r["ready"] else 0  # 1 = ditahan breakout H4, 2 = hanya oleh 15m–1J
+            r.update(tier=2, ready=False, tier_why=f"Kriteria SOP lolos, tetapi ditahan oleh {' dan '.join(n for n, _ in bad)}.", action=bad[0][1])
+        elif r["tier"] == 2 and bad:
+            r["action"] = r["action"].rstrip(".") + ", " + ", ".join(n for n, _ in bad) + "."
     t = r.get("tr5")
-    v = verdict(x, t["bias"]) if t else None
-    if v:
-        t["bk"] = v
-        t["held"] = t["status"] == "SIAP ENTRY" and not v["pass"]
-        if v["v"] == "LAWAN" and t["status"] != "HINDARI":
-            t["status"], t["why"] = "HINDARI", v["text"]
-        elif not v["pass"] and t["status"] == "SIAP ENTRY":
-            t["status"], t["why"] = "TUNGGU TRIGGER", "Trend, area, dan trigger sudah sejalan, tetapi " + v["text"][0].lower() + v["text"][1:]
-        elif v["v"] == "DUKUNG" and t["status"] == "SIAP ENTRY":
-            t["why"] += " Breakout H4 searah."
+    if not t:
+        return
+    v, m = verdict(x, t["bias"]), mtf.verdict(mt, t["bias"])
+    t["bk"], t["mt"] = v, m
+    bad = [q["text"] for q in (v, m) if q and not q["pass"]]
+    t["held"] = (1 if v and not v["pass"] else 2) if t["status"] == "SIAP ENTRY" and bad else 0
+    if v and v["v"] == "LAWAN" and t["status"] != "HINDARI":
+        t["status"], t["why"] = "HINDARI", v["text"]
+    elif bad and t["status"] == "SIAP ENTRY":
+        t["status"], t["why"] = "TUNGGU TRIGGER", "Trend, area, dan trigger sudah sejalan, tetapi ditahan dulu. " + bad[0]
 
 
-# ---------------------------------------------------------------- rekam jejak nyata sinyal SIAP ENTRY (aturan versi 2: sudah disaring breakout)
-MAXLOG, MAXDAYS, RULE = 600, 10, 3
+# ---------------------------------------------------------------- rekam jejak nyata sinyal SIAP ENTRY (RULE = versi aturan penyaring; ganti angka bila aturannya berubah)
+MAXLOG, MAXDAYS, RULE = 600, 10, 4
 
 
-def _log_add(state, m, s, side, price, sl, now_ts, held=False):
+def _log_add(state, m, s, side, price, sl, now_ts, held=0):
     log = state.setdefault("fut_log", [])
     sg = 1 if side == "LONG" else -1
     if not price or sl is None or (price - sl) * sg <= 0 or not 0.002 < abs(price - sl) / price < 0.35:
@@ -312,17 +320,17 @@ def log_row(state: dict, r: dict, h1, now_ts: float):
     s, p = r["symbol"], r["price"]
     _log_check(state, s, h1, now_ts)
     if (r.get("ready") or r.get("held")) and r.get("plan"):
-        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, bool(r.get("held")))
+        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, r.get("held") or 0)
     t = r.get("tr5") or {}
     if (t.get("status") == "SIAP ENTRY" or t.get("held")) and t.get("plan"):
-        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, bool(t.get("held")))
+        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, t.get("held") or 0)
 
 
 def public(state: dict, btc1d) -> dict:
     log, st = state.get("fut_log") or [], {}
     for m in (1, 2):
-        for h in (0, 1):  # 0 = lolos, 1 = ditahan
+        for h, k in ((0, ""), (1, "h"), (2, "m")):  # lolos, ditahan breakout H4, ditahan 15m–1J
             q = [x for x in log if x["m"] == m and x["h"] == h]
             done = [x for x in q if x["r"][0] is not None]
-            st[f"{m}{'h' if h else ''}"] = {"n": len(done), "w1": sum(x["r"][0] for x in done), "open": sum(1 for x in q if not x.get("z"))}
+            st[f"{m}{k}"] = {"n": len(done), "w1": sum(x["r"][0] for x in done), "open": sum(1 for x in q if not x.get("z"))}
     return {"record": RECORD, "btc": regime(btc1d) if btc1d is not None and len(btc1d) >= 60 else None, "log": log[-60:][::-1], "stats": st, "since": state.setdefault("fut_since", int(pd.Timestamp.now(tz="UTC").timestamp()))}

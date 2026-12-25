@@ -155,7 +155,7 @@ def okx_oi(get_json, base: str):
 
 
 def okx_candles(get_json, base: str, tf: str):
-    bar = {"1h": "1H", "4h": "4H", "1d": "1Dutc"}[tf]
+    bar = {"15m": "15m", "1h": "1H", "4h": "4H", "1d": "1Dutc"}[tf]
     d = get_json(f"{OKX}/api/v5/market/candles", "OKX", params={"instId": f"{base}-USDT-SWAP", "bar": bar, "limit": 300}).get("data") or []
     rows = [x for x in d if len(x) > 8 and x[8] == "1"]
     if len(rows) < 60:
@@ -768,9 +768,17 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
             r["tr5"] = t5
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s} TR5: {type(e).__name__}: {str(e)[:80]}")
-        try:  # penyaring breakout & retest H4 untuk ① dan ② (cloud/brk.py) + rekam jejak nyata
+        try:  # penyaring breakout & retest H4 + indikator 15m–Daily untuk ① dan ② (cloud/brk.py) + rekam jejak nyata
             import brk
-            brk.apply(r, brk.sides(s, r["price"], dfs["4h"], dfs["1d"], btc1d))
+            import mtf
+            try:
+                m15 = router.get_ohlcv("crypto", s, "15m").df
+            except Exception:  # noqa: BLE001
+                try:
+                    m15 = okx_candles(get_json, s, "15m")
+                except Exception:  # noqa: BLE001
+                    m15 = None
+            brk.apply(r, brk.sides(s, r["price"], dfs["4h"], dfs["1d"], btc1d), mtf.analyze({"15m": m15, "1h": dfs["1h"], "4h": dfs["4h"], "1d": dfs["1d"]}))
             brk.log_row(state, r, dfs["1h"], time.time())
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s} BRK: {type(e).__name__}: {str(e)[:80]}")

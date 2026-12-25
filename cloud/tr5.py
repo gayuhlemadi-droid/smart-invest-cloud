@@ -498,4 +498,5 @@ def event_text(r: dict) -> str:
     return (f"🎯 {r['symbol']} SIAP ENTRY {r['bias']} · Technical Research 5 tahap\n"
             f"Trend {r['trend']['confluence']} · area {r['area']['zone']['lo']:g}–{r['area']['zone']['hi']:g} ({r['area']['zone']['n']} metode) · trigger: {tr}\n"
             f"Entry ±{p['entry']:g} · SL {p['sl']:g} ({p['sl_pct']}%) · TP1 {p['tp1']:g} · TP2 {p['tp2']:g}"
-            + (f" · TP3 {p['tp3']:g}" if p.get("tp3") else "") + f" · R:R 1:{p['rr']}" + (" (Fibonacci)" if p.get("method") == "fib" else ""))
+            + (f" · TP3 {p['tp3']:g}" if p.get("tp3") else "") + f" · R:R 1:{p['rr']}" + (" (Fibonacci)" if p.get("method") == "fib" else "")
+            + (f"\n{r['bk']['text']}" if r.get("bk") else ""))

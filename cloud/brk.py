@@ -81,11 +81,11 @@ RECORD = {
               "years": [["2024", 560, 62.1], ["2025", 559, 61.8], ["2026", 479, 54.4]]},
     "check": {"label": "139 koin lain (lebih kecil)", "n": 4393, "wr1": 53.8, "wr2": 36.5, "wr3": 24.9, "years": [["2026", 1213, 47.6]]},
     "nofilter": 51.6, "breakeven": 51.4, "ci": [52, 67],
-    # Sinyal SIAP ENTRY: tanpa penyaring / breakout H4 saja / H4 + 15m–1J (cloud/mtf.py). Batas 10 hari, % dari sinyal yang selesai (TP1 1:1 atau SL). None = tidak diuji.
-    "filter": {"heads": ["Tanpa penyaring", "Breakout H4", "+ indikator 15m–1J"], "cols": ["Mar 2025 – Nov 2026", "Khusus 2026", "Agu 2024 – Feb 2025", "90 koin lain (lebih kecil)"],
-               "rows": [["① Screening SOP", [50.2, 53.0, 50.1, 49.5], [56.9, 59.7, 48.6, 54.4], [61.3, 63.6, 49.4, 54.3]],
-                        ["② Technical Research", [48.2, 49.4, None, None], [53.7, 55.2, None, None], [63.5, 64.8, None, None]]],
-               "note": "Uji historis 38 koin besar. Aturan 15m–1J disusun dari 38 koin itu juga, dan di 90 koin lain tidak menambah akurasi, jadi angka kolom terakhir bisa terlalu bagus. Kedua penyaring terutama menahan LONG dan tidak membantu saat pasar naik."},
+    # Sinyal SIAP ENTRY menurut kekuatan pendukung (strength()). Batas 10 hari, % dari sinyal yang selesai (TP1 1:1 atau SL). None = tidak diuji.
+    "filter": {"heads": ["Semua", "Kuat", "Sedang", "Lemah"], "cols": ["38 koin besar, Mar 2025 – Nov 2026", "38 koin besar, Agu 2024 – Feb 2025", "90 koin lain (lebih kecil)"],
+               "rows": [["① Screening SOP", [50.2, 50.1, 49.5], [61.3, 49.4, 54.3], [51.2, 48.1, 50.9], [45.3, 50.3, 46.3]],
+                        ["② Technical Research", [48.2, None, None], [63.5, None, None], [49.6, None, None], [41.4, None, None]]],
+               "note": "Label ini hanya keterangan tambahan, tidak menahan sinyal. Angka 38 koin besar bisa terlalu bagus karena aturannya disusun dari situ. Saat pasar naik (akhir 2024) label tidak membedakan hasil."},
 }
 HOLDW, SHOWW = 18, 30  # breakout searah dihitung "mendukung" ≤ 18 candle (3 hari); setup yang syaratnya kurang ditampilkan ≤ 30 candle
 SPAN = 60  # breakout berlawanan yang masih hidup menahan sinyal ≤ 60 candle (10 hari)
@@ -218,7 +218,7 @@ def _ago(b: dict) -> str:
 
 
 def verdict(x: dict | None, side: str) -> dict | None:
-    """Pendapat breakout H4 atas sinyal `side`. pass=False → sinyal ditahan. Aturan & angkanya: lihat RECORD."""
+    """Pendapat breakout H4 atas sinyal `side`. pass=False → tidak mendukung (hanya keterangan). Aturan & angkanya: lihat RECORD."""
     if not x or side not in ("LONG", "SHORT"):
         return None
     opp = "SHORT" if side == "LONG" else "LONG"
@@ -226,7 +226,7 @@ def verdict(x: dict | None, side: str) -> dict | None:
     live = lambda b, n: bool(b and b["ok"] and b.get("plan") and b["bars"] <= n)  # noqa: E731
     line = lambda b: f"garis {'turun' if b['side'] == 'LONG' else 'naik'} berumur {b['line']['days']:.0f} hari"  # noqa: E731
     if live(ot, SPAN):
-        return {"v": "LAWAN", "pass": False, "use": opp, "text": f"Breakout H4 ke arah {opp} masih aktif: {line(ot)} ditembus {_ago(ot)}. Setup {side} ditahan sampai breakout itu batal "
+        return {"v": "LAWAN", "pass": False, "use": opp, "text": f"Breakout H4 ke arah {opp} masih aktif: {line(ot)} ditembus {_ago(ot)}. Ini melawan {side} sampai breakout itu batal "
                 f"(harga {'di atas' if opp == 'SHORT' else 'di bawah'} {_n(ot['plan']['sl'])}) atau lewat 10 hari."}
     if live(me, HOLDW):
         a = me.get("area") or {"lo": me["plan"]["zone_lo"], "hi": me["plan"]["zone_hi"]}
@@ -234,7 +234,7 @@ def verdict(x: dict | None, side: str) -> dict | None:
                 f"{'support' if side == 'LONG' else 'resistance'}."}
     wait = me if me and me["status"] == "TUNGGU BREAKOUT" else None
     if side == "LONG":
-        return {"v": "NETRAL", "pass": False, "use": "LONG" if me else None, "text": "Belum ada breakout H4 ke atas yang sah dalam 3 hari terakhir, jadi LONG ditahan dulu."
+        return {"v": "NETRAL", "pass": False, "use": "LONG" if me else None, "text": "Belum ada breakout H4 ke atas yang sah dalam 3 hari terakhir, jadi LONG belum didukung breakout."
                 + (f" Titik tembus terdekat: candle 4 jam tutup di atas {_n(wait['trigger'])}." if wait else "")}
     return {"v": "NETRAL", "pass": True, "use": "SHORT" if me else None, "text": "Tidak ada breakout H4 yang melawan."
             + (f" SHORT makin kuat bila candle 4 jam tutup di bawah {_n(wait['trigger'])}." if wait else "")}
@@ -244,41 +244,44 @@ def _side_of(r: dict) -> str:
     return {"bullish": "LONG", "bearish": "SHORT"}.get(r.get("side"), "")
 
 
+LEVEL = ("KUAT", "SEDANG", "LEMAH")
+
+
+def strength(v: dict | None, m: dict | None) -> dict | None:
+    """Kekuatan pendukung = berapa dari 2 analisa tambahan (breakout H4, konfirmasi 15m–1J) yang mendukung. Hanya keterangan, tidak mengubah keputusan."""
+    if not v and not m:
+        return None
+    yes = sum(1 for q in (v, m) if q and q["pass"])
+    names = [n for n, q in (("breakout H4", v), ("indikator 15m–1J", m)) if q and not q["pass"]]
+    t = {2: "breakout H4 dan indikator 15m–1J sama-sama tidak keberatan", 1: f"{names[0] if names else 'satu analisa'} belum mendukung", 0: "breakout H4 dan indikator 15m–1J belum mendukung"}[yes]
+    return {"level": LEVEL[2 - yes], "h": 2 - yes, "text": f"Pendukung {LEVEL[2 - yes]}: {t}."}
+
+
 def apply(r: dict, x: dict | None, mt: dict | None = None):
-    """Tempelkan penyaring ke hasil ① Screening SOP (r) dan ② Technical Research (r["tr5"]): breakout H4 (verdict) + konfirmasi 15m–1J (cloud/mtf.py).
-    Bila salah satu tidak lolos, sinyal SIAP ENTRY ditahan (r["held"]) dan tetap dicatat sebagai pembanding."""
+    """Tempelkan analisa TAMBAHAN ke hasil ① Screening SOP (r) dan ② Technical Research (r["tr5"]): breakout H4 (verdict) + indikator 15m–1J (cloud/mtf.py).
+    Permintaan Gayuh 25 Des 2026: bukan pengambil keputusan — tier, status, dan alert tetap murni dari aturan ① dan ②."""
     import mtf
     r["brk"], r["mtf"] = x, mt
     side = _side_of(r)
     v, m = verdict(x, side), mtf.verdict(mt, side)
-    if v or m:
-        r["bk"], r["mt"] = v, m
-        i = next((k for k, q in enumerate(r["checks"]) if q["key"] == "lokasi"), len(r["checks"]))
-        if m:
-            r["checks"].insert(i, {"key": "mtf", "ok": m["pass"], "title": "Konfirmasi 15m–1J (RSI, DMI, EMA 50, OBV, breakout 1J)", "detail": m["text"], "core": True})
-        if v:
-            r["checks"].insert(i, {"key": "breakout", "ok": {"DUKUNG": True, "LAWAN": False}.get(v["v"], None if v["pass"] else False), "title": "Breakout & retest H4 mendukung", "detail": v["text"], "core": True})
-        bad = [(n, q["text"]) for n, q in (("breakout H4", v), ("konfirmasi 15m–1J", m)) if q and not q["pass"]]
-        if r["tier"] == 1 and bad:
-            r["held"] = (1 if v and not v["pass"] else 2) if r["ready"] else 0  # 1 = ditahan breakout H4, 2 = hanya oleh 15m–1J
-            r.update(tier=2, ready=False, tier_why=f"Kriteria SOP lolos, tetapi ditahan oleh {' dan '.join(n for n, _ in bad)}.", action=bad[0][1])
-        elif r["tier"] == 2 and bad:
-            r["action"] = r["action"].rstrip(".") + ", " + ", ".join(n for n, _ in bad) + "."
+    r["bk"], r["mt"], r["sup"] = v, m, strength(v, m)
+    if v:
+        r["checks"].append({"key": "breakout", "ok": {"DUKUNG": True, "LAWAN": False}.get(v["v"]), "title": "Breakout & retest H4", "detail": v["text"], "core": False})
+    if m:
+        r["checks"].append({"key": "mtf", "ok": m["pass"], "title": "Indikator 15m–1J (RSI, DMI, EMA 50, OBV, breakout 1J)", "detail": m["text"], "core": False})
+    if r["sup"] and r["tier"] == 1:
+        r["tier_why"] += " " + r["sup"]["text"]
     t = r.get("tr5")
     if not t:
         return
     v, m = verdict(x, t["bias"]), mtf.verdict(mt, t["bias"])
-    t["bk"], t["mt"] = v, m
-    bad = [q["text"] for q in (v, m) if q and not q["pass"]]
-    t["held"] = (1 if v and not v["pass"] else 2) if t["status"] == "SIAP ENTRY" and bad else 0
-    if v and v["v"] == "LAWAN" and t["status"] != "HINDARI":
-        t["status"], t["why"] = "HINDARI", v["text"]
-    elif bad and t["status"] == "SIAP ENTRY":
-        t["status"], t["why"] = "TUNGGU TRIGGER", "Trend, area, dan trigger sudah sejalan, tetapi ditahan dulu. " + bad[0]
+    t["bk"], t["mt"], t["sup"] = v, m, strength(v, m)
+    if t["sup"] and t["status"] == "SIAP ENTRY":
+        t["why"] += " " + t["sup"]["text"]
 
 
-# ---------------------------------------------------------------- rekam jejak nyata sinyal SIAP ENTRY (RULE = versi aturan penyaring; ganti angka bila aturannya berubah)
-MAXLOG, MAXDAYS, RULE = 600, 10, 4
+# ---------------------------------------------------------------- rekam jejak nyata sinyal SIAP ENTRY (RULE = versi aturan kekuatan pendukung; ganti angka bila aturannya berubah)
+MAXLOG, MAXDAYS, RULE = 600, 10, 5
 
 
 def _log_add(state, m, s, side, price, sl, now_ts, held=0):
@@ -286,7 +289,7 @@ def _log_add(state, m, s, side, price, sl, now_ts, held=0):
     sg = 1 if side == "LONG" else -1
     if not price or sl is None or (price - sl) * sg <= 0 or not 0.002 < abs(price - sl) / price < 0.35:
         return
-    if any(x["m"] == m and x["s"] == s and x["d"] == side and x["h"] == int(held) and (not x.get("z") or now_ts - x["t"] < 48 * 3600) for x in log):
+    if any(x["m"] == m and x["s"] == s and x["d"] == side and (not x.get("z") or now_ts - x["t"] < 48 * 3600) for x in log):
         return
     log.append({"v": RULE, "m": m, "s": s, "d": side, "t": int(now_ts), "h": int(held), "e": price, "sl": sl, "r": [None, None, None]})
     del log[:-MAXLOG]
@@ -314,22 +317,22 @@ def _log_check(state, s, h1, now_ts):
 
 
 def log_row(state: dict, r: dict, h1, now_ts: float):
-    """Dipanggil tiap siklus untuk tiap koin: perbarui hasil sinyal lama, catat sinyal SIAP ENTRY yang baru (termasuk yang ditahan breakout, sebagai pembanding)."""
+    """Dipanggil tiap siklus untuk tiap koin: perbarui hasil sinyal lama, catat sinyal SIAP ENTRY yang baru beserta kekuatan pendukungnya."""
     if any(x.get("v") != RULE for x in state.get("fut_log") or []):
         state["fut_log"] = [x for x in state["fut_log"] if x.get("v") == RULE]
     s, p = r["symbol"], r["price"]
     _log_check(state, s, h1, now_ts)
-    if (r.get("ready") or r.get("held")) and r.get("plan"):
-        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, r.get("held") or 0)
+    if r.get("ready") and r.get("plan"):
+        _log_add(state, 1, s, "SHORT" if r["side"] == "bearish" else "LONG", p, r["plan"].get("sl"), now_ts, (r.get("sup") or {}).get("h", 1))
     t = r.get("tr5") or {}
-    if (t.get("status") == "SIAP ENTRY" or t.get("held")) and t.get("plan"):
-        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, t.get("held") or 0)
+    if t.get("status") == "SIAP ENTRY" and t.get("plan"):
+        _log_add(state, 2, s, t["bias"], p, t["plan"].get("sl"), now_ts, (t.get("sup") or {}).get("h", 1))
 
 
 def public(state: dict, btc1d) -> dict:
     log, st = state.get("fut_log") or [], {}
     for m in (1, 2):
-        for h, k in ((0, ""), (1, "h"), (2, "m")):  # lolos, ditahan breakout H4, ditahan 15m–1J
+        for h, k in ((0, "k"), (1, "s"), (2, "l")):  # kuat, sedang, lemah
             q = [x for x in log if x["m"] == m and x["h"] == h]
             done = [x for x in q if x["r"][0] is not None]
             st[f"{m}{k}"] = {"n": len(done), "w1": sum(x["r"][0] for x in done), "open": sum(1 for x in q if not x.get("z"))}

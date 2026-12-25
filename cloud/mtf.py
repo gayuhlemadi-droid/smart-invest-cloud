@@ -1,6 +1,6 @@
 """Konfirmasi multi-timeframe untuk sinyal Futures: indikator di 15m, 1J, 4J, dan Daily (tidak lebih dari Daily).
 
-Semua indikator ditampilkan di aplikasi, tetapi yang boleh MENAHAN sinyal hanya yang konsisten membantu di uji historis (Agu 2024 – Nov 2026):
+Semua indikator hanya keterangan tambahan, tidak menahan sinyal. Yang dipakai menilai kekuatan pendukung (brk.strength) hanya yang konsisten membantu di uji historis (Agu 2024 – Nov 2026):
  a. tidak ada breakout garis miring 1 jam yang berlawanan dan masih hidup (≤ 60 candle);
  b. minimal 2 dari 4 momentum kecil searah: RSI 1J terhadap 50, DMI 1J (+DI/−DI), harga 15m terhadap EMA 50, OBV 15m terhadap EMA 20-nya.
 Indikator 4J & Daily (EMA 13/21, Supertrend, MACD, RSI, DMI) berganti-ganti arah manfaatnya antar periode, jadi hanya keterangan.
@@ -91,7 +91,7 @@ VOTES = (("1h", "rsi", "RSI 1J"), ("1h", "dmi", "DMI 1J"), ("15m", "e50", "EMA 5
 
 
 def verdict(x: dict | None, side: str) -> dict | None:
-    """pass=False → sinyal ditahan sampai timeframe kecil mendukung."""
+    """pass=False → timeframe kecil belum mendukung (hanya keterangan)."""
     if not x or side not in ("LONG", "SHORT") or not x.get("1h"):
         return None
     sg, opp = (1, "SHORT") if side == "LONG" else (-1, "LONG")
@@ -100,7 +100,7 @@ def verdict(x: dict | None, side: str) -> dict | None:
     lawan = (x["1h"].get("bk") or {}).get(opp)
     det = ", ".join(f"{nm} {'✓' if ok else '✗'}" for nm, ok in got)
     if lawan is not None:
-        t = f"Ada breakout 1 jam ke arah {opp} ({'baru saja' if lawan == 0 else f'{lawan} jam lalu'}) yang masih aktif, jadi {side} ditahan dulu. Momentum 15m–1J: {yes} dari {len(got)} searah."
+        t = f"Ada breakout 1 jam ke arah {opp} ({'baru saja' if lawan == 0 else f'{lawan} jam lalu'}) yang masih aktif, berlawanan dengan {side}. Momentum 15m–1J: {yes} dari {len(got)} searah."
     elif yes < need:
         t = f"Momentum 15m–1J belum mendukung {side}: baru {yes} dari {len(got)} searah, minimal {need} ({det})."
     else:

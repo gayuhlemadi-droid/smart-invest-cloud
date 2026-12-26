@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://api.coingecko.com https://open.er-api.com https://api.frankfurter.dev https://ntfy.sh wss://fstream.binance.com wss://ws.okx.com:8443 https://www.okx.com wss://stream.bybit.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smart Invest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Smart Invest</title>
+<style>
+:root{--bg:#070b10;--panel:#0e151e;--panel2:#131c27;--line:#1c2835;--ink:#e8eef5;--mute:#8696a7;--up:#22c55e;--down:#f04444;--warn:#f5b400;--acc:#38bdf8;--acc2:#a78bfa}
+[hidden]{display:none!important}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.small{font-size:12.5px}.tiny{font-size:11.5px}.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+header{position:sticky;top:0;z-index:5;background:rgba(7,11,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1100px;margin:0 auto;padding:10px 14px 6px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;letter-spacing:.02em;font-size:17px}.logo b{color:var(--acc)}
+.hbar .sp{flex:1}.ib{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer}
+nav.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:2px 10px 8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;background:none;border:1px solid transparent;border-radius:999px;padding:6px 13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:var(--panel2);border-color:var(--acc);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:14px 12px 90px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel),#0b1219);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+h2{font-size:12px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:6px}
+h3{margin:22px 2px 10px;font-size:16px;display:flex;align-items:center;gap:6px}
+.i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid #2b3a4b;color:var(--acc);font:700 11px/1 system-ui;cursor:pointer;flex:none;background:#0c1520;text-transform:none;letter-spacing:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:26px;font-weight:800;line-height:1.1}
+.bar{height:6px;background:#17212c;border-radius:4px;overflow:hidden;flex:1}.bar i{display:block;height:100%;border-radius:4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11.5px;letter-spacing:.03em;border:1px solid;white-space:nowrap}
+.b-BUY,.b-BELI{color:var(--up);border-color:#166534;background:#052e16}.b-SELL,.b-AVOID,.b-JUAL{color:var(--down);border-color:#7f1d1d;background:#2a0a0a}
+.b-WAIT,.b-HOLD,.b-INSUFFICIENT_DATA,.b-WASPADA{color:var(--warn);border-color:#713f12;background:#261802}
+.b-TAHAN{color:#7dd3fc;border-color:#0c4a6e;background:#06202f}.b-PANTAU{color:#c4b5fd;border-color:#4c1d95;background:#1a1030}.b-HINDARI{color:#94a3b8;border-color:#334155;background:#111827}
+.star{background:none;border:0;color:#5b6b7c;font-size:17px;line-height:1;padding:0 6px 0 0;cursor:pointer;vertical-align:-1px}.star.on{color:#facc15}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:#15202c;color:#a9b8c8;margin:3px 4px 0 0}
+.tile{cursor:pointer}.tile .val{font-size:20px;font-weight:800}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.item:active,.tile:active{border-color:var(--acc)}
+.sym{font-weight:800}.score{font-weight:800;font-size:18px;text-align:right}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mute);cursor:pointer;font-size:13px}
+.chip.on{color:var(--ink);border-color:var(--acc2);background:#1a1530}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{white-space:nowrap;flex:none;background:none;border:0;border-radius:8px;padding:5px 11px;color:var(--mute);cursor:pointer;font-size:13px;font-weight:600}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:780px;max-height:93vh;overflow:auto;padding:16px 16px 30px}
+#info{z-index:30}#info>div{max-width:560px}
+@media(min-width:800px){.sheet{align-items:center}.sheet>div{border-radius:18px}}
+.sbig{display:none;position:sticky;top:0;float:right;z-index:6;margin:-6px -6px 0 8px;background:#13202c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+@media(min-width:800px){.sbig{display:block}.sheet.wide>div{max-width:min(1600px,97vw);max-height:97vh}.sheet.wide #tvc{height:68vh!important}}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}
+.kv>div{background:var(--panel2);border-radius:10px;padding:8px 10px;cursor:pointer}.kv b{display:block;font-size:15px}
+ul.clean{margin:6px 0;padding-left:18px}ul.clean li{margin:4px 0}
+.ev{padding:10px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.lock{max-width:380px;margin:14vh auto;text-align:center}
+.lock input[type=password]{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0b1219;margin:14px 0 8px}
+.btn{width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#04121c;font-weight:800;cursor:pointer}
+.err{color:var(--down);min-height:20px}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin-top:10px}label.f input,label.f select{width:100%;margin-top:4px;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:10px}
+canvas{width:100%;display:block}
+a{color:var(--acc)}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+.explain{background:#0b1622;border:1px solid #17324a;border-radius:12px;padding:12px 14px;margin:12px 0}
+.explain p{margin:6px 0}
+.es{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.es>div{background:var(--panel2);border-radius:10px;padding:9px 10px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.kt{width:100%;border-collapse:collapse;table-layout:fixed}.kt th:first-child{width:21%}.kt th{font-size:11px;color:var(--mute);font-weight:700;text-align:center;padding:4px 2px}.kt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}.kt td:first-child{text-align:left;padding-right:6px}.kt tr{cursor:pointer}.kt .badge{font-size:9.5px;padding:1px 3px;letter-spacing:0}
+.tb1{color:#052e16;background:#22c55e;border-color:#22c55e}.tb2{color:#261802;background:#f5b400;border-color:#f5b400}.tb3{color:#fff;background:#7f1d1d;border-color:#b91c1c}
+.fu{animation:fu 1.4s}.fd{animation:fd 1.4s}@keyframes fu{from{color:var(--up)}}@keyframes fd{from{color:var(--down)}}
+.pfds{display:flex;flex-wrap:wrap;gap:18px}.pfd{display:flex;flex-wrap:wrap;align-items:center;gap:14px;flex:1;min-width:280px}.pfl{flex:1;min-width:200px;max-width:560px}.tvst{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-weight:600;background:rgba(11,18,25,.6)}.tvbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}.tvleg{position:absolute;left:8px;top:6px;z-index:3;pointer-events:none;background:rgba(11,18,25,.75);padding:2px 6px;border-radius:6px}.tvleg b{font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="lock" class="lock card" style="margin-left:auto;margin-right:auto">
+  <div class="logo" style="font-size:22px">Smart <b>Invest</b> Cloud</div>
+  <p class="mute small">Data terenkripsi. Masukkan kata sandi dashboard.</p>
+  <form id="f" autocomplete="on">
+    <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+    <label class="small mute" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px">
+      <input id="rem" type="checkbox"> Ingat di perangkat ini (HP pribadi saja)</label>
+    <button class="btn" type="submit">Buka dashboard</button>
+  </form>
+  <p id="err" class="err small"></p>
+</div>
+<div id="appwrap" hidden>
+  <header>
+    <div class="hbar"><div class="logo">Smart <b>Invest</b></div><span id="upd" class="small mute"></span><span id="live" class="tiny"></span><span class="sp"></span>
+      <button class="ib small" id="reload" title="Muat ulang data">⟳</button><button class="ib small" id="out">Kunci</button></div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="sheet" class="sheet" hidden><div><button id="sbig" class="sbig" title="Perbesar / perkecil tampilan">⤢ Perbesar</button><div id="sheetbody"></div></div></div>
+<div id="info" class="sheet" hidden><div id="infobody"></div></div>
+<script src="lw.js"></script>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const LS = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
+
+async function decrypt(env, pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  let bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv) }, key, b64(env.ct)));
+  if (env.gzip) {
+    if (typeof DecompressionStream === "undefined") throw new Error("Browser terlalu lama. Perbarui Chrome/Safari lalu coba lagi.");
+    bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+const nf = (v, d = 2) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("id-ID", { maximumFractionDigits: d });
+const px = (v) => v == null || isNaN(v) ? "–" : Math.abs(v) >= 1000 ? nf(v, 0) : Math.abs(v) >= 1 ? nf(v, 2) : nf(v, 6);
+const pct = (v, d = 2) => v == null || isNaN(v) ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${nf(v, d)}%</span>`;
+const usd = (v) => { if (v == null) return "–"; const a = Math.abs(v); return a >= 1e12 ? "$" + nf(v / 1e12, 2) + " T" : a >= 1e9 ? "$" + nf(v / 1e9, 1) + " M" : a >= 1e6 ? "$" + nf(v / 1e6, 1) + " jt" : "$" + nf(v, 0); };
+const col = (s) => s == null ? "#334155" : s >= 70 ? "var(--up)" : s >= 45 ? "var(--warn)" : "var(--down)";
+const badge = (r) => `<span class="badge b-${esc(r)}">${esc(r ?? "–")}</span>`;
+const wib = (iso) => { try { return new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " WIB"; } catch { return esc(iso); } };
+const ii = (k) => `<span class="i" data-info="${k}" title="Penjelasan">i</span>`;
+const FLAG = { unusual_volume: "Volume tak biasa", momentum_rising: "Momentum naik", near_breakout: "Dekat breakout", breakout: "Breakout", accumulation: "Akumulasi", reversal_potential: "Potensi berbalik" };
+const MK = { crypto: "Kripto", idx: "Saham IDX", us: "Saham AS", gold: "Emas" };
+const TFS = [["15m", "15 menit", "15m"], ["30m", "30 menit", "30m"], ["1h", "1 jam", "1J"], ["4h", "4 jam", "4J"], ["1d", "Harian", "H"], ["1w", "Mingguan", "Mg"]];
+const INTRA = new Set(["15m", "30m", "1h", "4h"]);
+const TFN = Object.fromEntries(TFS.map(([k, n]) => [k, n]));
+const lastC = (key) => { const c = D.series?.[key]?.c; return c && c.length ? c[c.length - 1] : null; };
+let D = null, C = null, CLOAD = null, TAB = LS.get("si_tab") || "home", PW = null;
+
+/* ---------- penjelasan (ketuk tombol i) ---------- */
+const INFO = {
+  regime: ["Kondisi pasar", "Skor 0–100 yang merangkum arah pasar secara keseluruhan. Kripto: tren BTC (40%), tren ETH (20%), arus stablecoin 7 hari (20%), dan Altcoin Season (20%). Saham: tren IHSG dan S&P 500 (masing-masing 50%).<br><br><b>≥ 65 Risk-on</b>: pasar mendukung, posisi normal. <b>45–65 Netral</b>: selektif, posisi lebih kecil. <b>&lt; 45 Risk-off</b>: utamakan menjaga modal."],
+  fng: ["Fear & Greed Index", "Mengukur emosi pasar kripto (0–100) dari volatilitas, volume, media sosial, dan dominasi BTC. <b>0–24 ketakutan ekstrem</b>: pelaku panik; secara historis sering dekat area akumulasi jangka panjang, tetapi bukan sinyal beli sendiri. <b>75–100 keserakahan ekstrem</b>: rawan koreksi.<br><br>Sumber: alternative.me / CoinMarketCap."],
+  alt: ["Altcoin Season Index", "Persentase 100 altcoin teratas yang kinerjanya mengungguli BTC dalam 90 hari. <b>≥ 75</b> = musim altcoin (altcoin cenderung lebih kuat). <b>≤ 25</b> = musim Bitcoin (lebih aman fokus ke BTC). Sumber: CoinMarketCap."],
+  mcap: ["Pasar kripto global", "Total kapitalisasi pasar semua kripto dan perubahannya 24 jam. <b>Dominasi BTC</b> naik biasanya berarti dana berpindah ke aset paling aman di kripto. <b>Stablecoin</b> (USDT, USDC, dll.) yang bertambah = 'amunisi' dana baru masuk ke pasar kripto; berkurang = dana keluar."],
+  deriv: ["Derivatif BTC", "<b>Funding rate</b>: biaya yang dibayar posisi long ke short (atau sebaliknya) tiap 8 jam. Positif tinggi = terlalu banyak posisi long (rawan dilikuidasi turun). Negatif = dominan short.<br><b>Open interest (OI)</b>: total nilai kontrak berjangka yang terbuka. Harga naik + OI naik = tren didukung dana baru; harga turun + OI naik = tekanan jual bertambah."],
+  score: ["Skor peluang (0–100)", "Gabungan analisis teknikal (tren EMA 20/50/200, RSI, MACD, struktur harga, breakout, volume) dan faktor pendukung (likuiditas, kapitalisasi). <b>85–100</b> Strong Opportunity, <b>70–84</b> Buy Watchlist, <b>50–69</b> Wait/Neutral, <b>30–49</b> Weak, <b>0–29</b> Avoid.<br><br>Skor tinggi bukan jaminan untung; selalu perhatikan stop loss."],
+  rec: ["Rekomendasi", "<b>BUY</b>: skor ≥ 70, analisis teknikal BUY, dan timeframe besar tidak berlawanan. <b>WAIT</b>: belum memenuhi syarat, tunggu konfirmasi. <b>HOLD/SELL</b>: bila Anda memegang aset. <b>AVOID</b>: ada risiko kritis (mis. tren turun kuat, unlock token besar).<br><br>Analisis berbasis aturan, bukan perintah transaksi."],
+  es: ["Tren-Momentum: EMA 13/21 + Stochastic 5,3,3", "Sinyal Tren-Momentum memakai indikator EMA 13 & EMA 21 serta Stochastic 5,3,3, dihitung di <b>6 timeframe</b>: 15 menit, 30 menit, 1 jam, 4 jam, harian, dan mingguan (hanya candle yang sudah tutup). Hanya untuk <b>kripto dan emas</b> (saham tidak memakai indikator ini): watchlist dihitung di keenamnya; kripto lain di 4 jam, harian & mingguan.<br>• <b>EMA 13 &gt; EMA 21</b> = tren naik; sebaliknya turun.<br>• <b>Stochastic 5,3,3</b>: %K (garis cepat) dan %D (garis lambat), skala 0–100. Di bawah 20 = jenuh jual, di atas 80 = jenuh beli.<br><br><b>BELI</b> = tren naik + (%K memotong ke atas %D dari bawah 20, atau EMA13 baru memotong ke atas EMA21 dan %K &lt; 80).<br><b>JUAL</b> = tren turun + (%K memotong ke bawah %D dari atas 80, atau EMA13 baru memotong ke bawah EMA21 dan %K &gt; 20).<br><b>WASPADA</b> = tren naik tapi %K &gt; 80 (rawan koreksi). <b>PANTAU</b> = tren turun tapi %K &lt; 20 (bisa memantul, tunggu EMA). <b>TAHAN</b> = tren naik tanpa pemicu baru. <b>HINDARI</b> = tren turun tanpa pemicu.<br><br><b>Membaca beberapa timeframe:</b> timeframe besar (mingguan/harian) menentukan arah utama; timeframe kecil (4 jam/1 jam/30 menit/15 menit) untuk waktu masuk. Sinyal 15 & 30 menit cepat berubah dan lebih banyak sinyal palsu, jadi pakai hanya bila searah dengan timeframe besar. Sinyal paling kuat bila searah di beberapa timeframe.<br><br>Syarat pemicu di atas adalah aturan baku EMA + Stochastic; ambangnya (mis. 20/80) bisa disesuaikan. Alert Telegram dikirim saat sinyal aset watchlist berubah menjadi BELI atau JUAL di timeframe 15 menit, 30 menit, 4 jam, harian, atau mingguan; semua perubahan dalam satu pembaruan (±30 menit) digabung menjadi satu pesan."],
+  fibp: ["Rencana Fibonacci", "Rencana entry & TP utama di menu Futures (dan grafik detail aset) memakai Fibonacci:<br><b>1. Impuls</b>: swing low → swing high tertinggi sesudahnya (LONG) atau kebalikannya (SHORT) di grafik 4 jam, minimal 3,5× ATR, belum ditembus titik awalnya.<br><b>2. Entry</b>: retracement <b>0,618–0,705</b> (golden pocket/OTE). 0,5 = entry agresif. <b>0,786 = batas akhir</b> — tembus berarti setup batal.<br><b>3. Stop loss</b>: di balik titik awal impuls (level 1,0) − 0,2× ATR.<br><b>4. Target</b>: <b>TP1 = 1:1</b> (jarak sama dengan risiko) — ambil sebagian & geser SL ke titik masuk. Lalu target Fibonacci: extension 1,272, 1,618, 2,0 (ujung impuls dipakai bila level di atasnya kurang). Bila ada resistance/support kuat ≤ 0,5× ATR sebelum target, target digeser ke depannya (⭐). ⭐ juga = target bertemu area.<br><b>5. Filter</b>: R:R ke TP2 minimal 1:2 dan jarak SL maksimal 15% — bila impuls terlalu besar, aplikasi mencari impuls yang lebih rapat; bila tidak ada, status ⛔ Hindari.<br><br>Bila tidak ada impuls yang memenuhi syarat, aplikasi memakai rencana lama (area/zona). Di grafik detail aset, Fibonacci ditarik dari timeframe yang sedang dibuka. Fibonacci bekerja karena banyak trader memakai level yang sama — bukan jaminan; tetap tunggu trigger."],
+  pf: ["Portofolio", "Catat aset yang Anda pegang: <b>kripto spot</b>, <b>futures</b> (LONG/SHORT + leverage), <b>saham IDX</b> (dalam lot), <b>saham AS</b>, dan <b>emas</b> (troy ons). Aplikasi menghitung nilai sekarang, untung/rugi (Rp/$ dan %), serta alokasi per pasar.<br><br><b>Futures</b>: modal = margin (nominal ÷ leverage); persen untung/rugi = terhadap margin (ROE). <b>Saham IDX</b>: 1 lot = 100 lembar.<br>Harga kripto & emas mengikuti harga live; saham memakai data terakhir dashboard. Bila aset tidak ada di data, isi <b>harga sekarang manual</b>.<br><br>Diagram lingkaran menunjukkan persentase tiap aset (atau per pasar). Di bawah tiap posisi tampil <b>kondisi aset</b> dari analisa dashboard: skor multi-faktor (BELI/TAHAN/JUAL), sinyal Tren-Momentum harian & 4 jam, dan untuk kripto/futures arah Technical Research — bila arahnya berlawanan dengan posisi, muncul peringatan. Tidak ada indikator yang selalu tepat; pakai sebagai bahan pertimbangan.<br><br>Isi <b>kurs USD→IDR</b> untuk melihat total gabungan & satu diagram gabungan. Data hanya tersimpan di perangkat ini — pakai <b>Ekspor</b>/<b>Impor</b> untuk cadangan atau pindah perangkat. Ketuk posisi untuk mengubah atau menghapus."],
+  tr: ["Technical Research 5 tahap", "Metode ke-2 di menu Futures, dari materi Technical Research Modul 1–5. Setiap koin dianalisa berurutan:<br><b>1 Trend</b> (timeframe besar mingguan + harian) → <b>2 Area</b> (support/resistance) → <b>3 Pattern</b> → <b>4 Trigger</b> (timeframe kecil) → <b>5 Entry/exit</b> (SL, TP, R:R).<br><br><b>🎯 SIAP ENTRY</b>: bias jelas, harga di area kuat, trigger muncul, R:R ≥ 1:2 — dikirim ke Telegram sekali per setup.<br><b>⏳ TUNGGU TRIGGER</b>: harga sudah di area, belum ada pemicu.<br><b>📍 TUNGGU AREA</b>: bias jelas, harga belum sampai area.<br><b>⛔ HINDARI</b>: sideways / area lemah / R:R kurang.<br><br>Skor 0–100: trend 30 + area 25 + pattern 15 + trigger 15 + R:R 15. Bedanya dengan Screening SOP: metode ini murni price action & indikator (tanpa funding/OI), mengikuti alur modul."],
+  tr_1: ["1 · Trend analysis (Modul 1)", "Trend dilihat dari <b>timeframe besar</b> (mingguan & harian). Market structure: <b>HH + HL = bullish</b>, <b>LH + LL = bearish</b>, <b>EH/EL (equal high/low) = sideways</b>. Ditambah <b>trendline</b> (garis dari minimal 2 titik: higher low untuk uptrend, lower high untuk downtrend) dan <b>indikator trend</b>: harga di atas Moving Average (EMA 50) = bullish, posisi terhadap garis tengah Bollinger Bands, dan warna Supertrend (hijau long / merah short).<br><br>Struktur mingguan & harian berbobot 2, lainnya 1. Skor ≥ +3 → bias <b>LONG</b>, ≤ −3 → <b>SHORT</b>, selain itu <b>NETRAL</b> (jangan memaksa posisi). Perpaduan trendline + indikator + structure = confluence tinggi."],
+  tr_2: ["2 · Area analysis (Modul 2)", "Area = tempat menaruh transaksi: <b>support/demand (area beli)</b> dan <b>resistance/supply (area jual)</b>. Lima jenis metode yang dipakai:<br>1. <b>Horizontal line / rectangle</b> — kumpulan swing high/low yang berulang (4J & harian).<br>2. <b>Trendline</b> — lower trendline jadi support, upper trendline jadi resistance.<br>3. <b>Indikator</b> — EMA 13 & 21 ('money magnet'), Bollinger atas/bawah, Supertrend.<br>4. <b>Pivot</b> — P = (high + low + close periode sebelumnya) ÷ 3, plus S1/R1 harian & mingguan.<br>5. <b>Harmonic/Fibonacci</b> — retracement 0,5–0,618 dari impuls terakhir.<br><br>Area dianggap kuat bila minimal <b>2 jenis metode</b> bertemu di harga yang sama (toleransi 0,6× ATR 4 jam)."],
+  tr_3: ["3 · Pattern analysis (Modul 3)", "<b>Continuation</b> (melanjutkan trend): bull/bear flag, bullish/bearish pennant, ascending triangle (bullish), descending triangle (bearish).<br><b>Reversal</b> (membalik trend): head & shoulders dan double/triple top, rising wedge (bullish → bearish); inverse head & shoulders, double/triple bottom, falling wedge (bearish → bullish).<br><br>Dideteksi otomatis dari swing point 4 jam & harian. Pola searah bias menambah keyakinan; pola berlawanan = waspada. Pattern bersifat pendukung."],
+  tr_4: ["4 · Trigger analysis (Modul 4)", "Analisa terakhir untuk memastikan <b>masuk sekarang atau nanti dulu</b>, di timeframe kecil (15 menit, 1 jam, 4 jam).<br><b>Candlestick bullish</b>: hammer, inverted hammer, bullish engulfing. <b>Bearish</b>: hanging man, shooting star, bearish engulfing.<br><b>Osilator</b>: RSI keluar dari oversold (< 30) / overbought (> 70), Stochastic cross, MACD cross.<br><b>Volume</b>: volume bar besar & OBV searah = breakout valid.<br><br>Trigger valid bila ada pola candlestick, atau minimal 2 sinyal osilator/volume searah bias."],
+  tr_5: ["5 · Entry / exit analysis (Modul 5)", "<b>Long</b>: entry di area support, keluar (TP) di area resistance. <b>Short</b>: entry di resistance, TP di support.<br><b>Stop loss</b> di bawah swing low (long) / di atas swing high (short), dan minimal sejauh <b>ATR %</b> (volatilitas) dari entry agar tidak kena stop hunt.<br><b>Risk : reward</b> minimal 1:2, ideal 1:3 — dengan risiko 1% per trade, menang 2 dari 5 trade tetap untung. Profil 'bocah kantoran': risiko 1%, R:R 1:3, ±20 trade/bulan."],
+  sop: ["Screening SOP futures", "Alur otomatis sesuai SOP Anda (Coinglass screening + Technical Research Modul 1–5 + Deep Understanding):<br><b>1 Volume</b> → <b>2 Funding</b> → <b>3 OI</b> → <b>4 Likuiditas</b> → <b>5 Struktur</b> 4 jam (arah) & harian → <b>6 Trigger</b> 1 jam → <b>7 Risk</b> (R:R & ukuran posisi).<br><br><b>Tier 1 · Prime</b>: semua kriteria inti lolos (volume, funding sehat, OI searah, struktur 4 jam valid, R:R ≥ 1:2) — pasang alert di zona, entry setelah trigger. <b>🎯 Trigger</b> = harga sudah di zona dan muncul trigger 1 jam.<br><b>Tier 2 · On watch</b>: struktur valid tapi 1–2 kriteria inti belum terpenuhi (mis. funding mulai tinggi, OI datar).<br><b>Tier 3 · Radar/skip</b>: volume tipis, struktur tidak jelas, funding overheated, atau banyak kriteria gagal.<br><br>Diperbarui ±30 menit; ringkasan dikirim ke Telegram sekali sehari setelah 07.30 WIB, plus alert saat koin masuk Tier 1 atau trigger entry muncul. Bukan perintah transaksi."],
+  spot: ["Spot · area beli & jual", "Untuk beli/jual <b>spot</b> (tanpa leverage) kripto & emas. Di timeframe terpilih (1 jam, 4 jam, 1 hari, 1 minggu, 1 bulan, 1 tahun), dashboard mencari swing low/high (titik balik) dari data candle Binance:<br>• <b>Area beli</b> = swing low terdekat di bawah harga sampai +0,5×ATR (Area beli 2 = support berikutnya yang lebih dalam).<br>• <b>Area jual</b> = swing high terdekat di atas harga dikurangi 0,5×ATR (Area jual 2 = resistance berikutnya).<br>• Status <b>DI AREA BELI / DI AREA JUAL / DI TENGAH</b> membandingkan harga live dengan area itu. Badge = sinyal Tren-Momentum di timeframe yang sama (1 tahun tanpa sinyal karena datanya sedikit).<br><br>Timeframe besar (1 minggu–1 tahun) cocok untuk investasi/akumulasi; 1–4 jam untuk waktu masuk. Emas memakai PAXG yang disesuaikan ke XAU. Bukan perintah transaksi."],
+  sop_vol: ["1 · Volume", "Koin perpetual diurutkan menurut volume futures 24 jam (gabungan bursa utama: Binance, Bybit, OKX, Bitget, dll. via CoinGecko Derivatives). Lolos bila ≥ ambang (default $10 juta). <b>Volume / market cap &gt; 10%</b> = koin sedang ramai diperdagangkan. Volume tipis = gerakan mudah dimanipulasi."],
+  sop_fund: ["2 · Funding rate", "Per 8 jam. <b>&gt; +0,03%</b> NO NEW LONG · <b>+0,01–0,03%</b> agak tinggi · <b>−0,01 s/d +0,01%</b> NETRAL (paling sehat) · <b>&lt; −0,02%</b> POTENTIAL LONG (short dominan, peluang short squeeze setelah konfirmasi).<br><br>Skala risiko: <b>normal</b> −0,05..+0,05% · <b>elevated</b> +0,05..+0,10% (perkecil posisi) · <b>tinggi</b> +0,10..+0,20% · <b>overheated</b> &gt; +0,20% (hindari long baru) · <b>negatif</b> &lt; −0,05%.<br>Funding = sentimen positioning, bukan sinyal arah; selalu cek bersama OI & struktur."],
+  sop_oi: ["3 · Open interest (OI)", "OI = komitmen uang di futures. Bandingkan arah OI 24 jam dengan harga:<br><b>1. Harga naik + OI naik</b> → tren kuat & sehat (ikuti, cari continuation).<br><b>2. Harga naik + OI turun</b> → short squeeze, pump bisa gagal (jangan FOMO).<br><b>3. Harga turun + OI naik</b> → seller baru agresif, downtrend berlanjut (jangan counter-trend long).<br><b>4. Harga turun + OI turun</b> → long unwinding, seller mulai habis, potensi reversal (cari demand).<br>OI berubah &lt; 2% dianggap datar. Sumber: snapshot OI gabungan per jam (setelah 24 jam data) atau riwayat OI OKX."],
+  sop_liq: ["4 · Likuiditas", "Heatmap likuidasi Coinglass berbayar, jadi tidak tersedia di sini. Sebagai gantinya dashboard memperkirakan <b>kluster likuiditas</b> dari equal high / equal low (≥ 2 swing di level hampir sama). Di sana biasanya menumpuk stop loss & likuidasi, jadi harga sering 'menyapu' area itu (The Grab). Pakai sebagai <b>liquidity target / awareness</b>, bukan target profit pasti. Untuk akurasi, cek heatmap Coinglass 3D/7D secara manual."],
+  sop_struct: ["5 · Struktur market", "Dari swing high/low (fraktal 3 candle) di 4 jam (arah) dan harian (konteks):<br><b>HH + HL</b> = bullish · <b>LH + LL</b> = bearish · lainnya/equal high-low = sideways.<br><b>BOS</b> = close menembus swing searah tren (konfirmasi tren lanjut). <b>CHoCH</b> = close menembus HL (dalam uptrend) atau LH (dalam downtrend) — awal pembalikan, <b>belum entry</b>.<br>Zona demand = candle swing low terakhir (supply = swing high terakhir). Fib 0,5–0,618 dan EMA 13/21 = 'money magnet' tempat harga sering memantul."],
+  sop_trig: ["6 · Trigger entry", "Dicek di candle 1 jam yang sudah tutup (3 terakhir):<br>• <b>Rejection candle</b>: wick ≥ 2× body di zona demand/supply.<br>• <b>Engulfing</b> searah.<br>• <b>BoS minor</b>: close keluar dari konsolidasi 12 candle.<br>• <b>Volume spike</b> ≥ 2× rata-rata 20.<br>• <b>The Grab</b>: sapu likuiditas di bawah low/di atas high 20 candle lalu close kembali; <b>snake</b> = candle momentum sesudahnya (peluang lanjutan lebih tinggi).<br>Jangan entry saat candle masih berjalan. Alert 'sentuh' dipasang sedikit di atas zona demand (di bawah zona supply)."],
+  live: ["Harga live", "Selama aplikasi terbuka, harga <b>kripto dan emas</b> bergerak <b>tiap detik</b> langsung dari aliran data Binance (WebSocket). Bila aliran terputus, otomatis pakai pembaruan tiap 10 detik (cadangan CoinGecko untuk koin yang tidak ada di Binance). Angka berkedip hijau = naik, merah = turun. Tanda <b class='up'>● live</b> = harga live aktif.<br><br><b>Emas</b>: tidak ada aliran XAU gratis, jadi dipakai PAXG (token yang dijamin 1:1 emas fisik) yang disesuaikan ke harga XAU/USD terakhir; bisa berbeda tipis dengan harga futures COMEX.<br><br>Di grafik detail, candle terakhir ikut bergerak live. Analisis (skor, Tren-Momentum, Screening, zona, SL/TP) tetap dihitung server dari candle yang sudah tutup. Harga saham IDX/AS tidak live (Yahoo tertunda ±15 menit)."],
+  sop_risk: ["7 · Risk & ukuran posisi", "Risiko per trade 0,5–2% modal (golden rule 1–2%). <b>Ukuran posisi = (modal × risiko%) ÷ (entry − stop loss)</b>. Nominal = ukuran × entry; leverage efektif = nominal ÷ modal (maks 3–5×).<br>R:R minimal 1:2 (&lt; 1:2 skip). SL di luar swing low/high + buffer 0,3× ATR agar tidak kena stop hunt; invalidasi = close 4 jam di luar zona. Ambil sebagian di TP1 lalu geser SL ke harga beli.<br>Altcoin: utamakan spot / tanpa leverage (Deep Understanding)."],
+  entry: ["Area entry", "Rentang harga yang dinilai wajar untuk mulai membeli menurut analisis teknikal (dekat support/EMA). Membeli jauh di atas area ini memperbesar risiko dan memperburuk risk:reward."],
+  sl: ["Stop loss (SL)", "Harga batas rugi. Jika harga menutup di bawah level ini, analisis dianggap gagal dan posisi sebaiknya ditutup untuk melindungi modal. Ukuran posisi dihitung dari jarak entry ke SL."],
+  tp: ["Target (TP1/TP2)", "Perkiraan area ambil untung berdasarkan resistance dan kelipatan risiko. Banyak trader mengambil sebagian keuntungan di TP1 lalu memindahkan stop loss ke harga beli (impas)."],
+  rr: ["Risk : Reward", "Perbandingan potensi rugi (entry ke SL) dengan potensi untung (entry ke TP1). 1 : 2 berarti potensi untung 2× potensi rugi. Umumnya cari minimal 1 : 1,5."],
+  conf: ["Keyakinan", "Seberapa lengkap data dan seberapa jelas sinyalnya (0–100%). Rendah bila data kurang lengkap atau skor dekat 50 (sinyal tidak tegas)."],
+  trend: ["Tren", "Arah harga berdasarkan susunan EMA 20/50/200 dan struktur higher-high/higher-low. <b>Naik</b>: harga di atas EMA dan EMA tersusun bullish. <b>Turun</b>: sebaliknya. <b>Tidak jelas</b>: campuran / sideways."],
+  chart: ["Membaca grafik", "Grafik interaktif (gaya TradingView): <b>geser</b> ke kiri/kanan untuk melihat riwayat, <b>cubit</b> (HP) atau <b>scroll</b> (laptop) untuk zoom, tarik angka di sumbu harga untuk merenggangkan. Ketuk atau arahkan ke candle untuk melihat O/H/L/C di kiri atas.<br><br>Candle hijau = tutup lebih tinggi dari buka; merah = sebaliknya. Batang di dasar grafik = volume. Untuk <b>kripto & emas</b>: garis <b style='color:#f1f5f9'>EMA 13</b> (putih) dan <b style='color:#c084fc'>EMA 21</b> (ungu), panel bawah Stochastic 5,3,3 (%K putih, %D ungu, batas 20/80), panah <b class='up'>B</b> = pemicu beli dan <b class='down'>S</b> = pemicu jual Tren-Momentum; candle terakhir bergerak live. Garis putus-putus = rencana trading (entry, SL, TP1, TP2) dengan label harga di sumbu kanan — tampil di semua timeframe kecuali 1T. Pilih timeframe di atas grafik — <b>kripto & emas</b>: 15m, 30m, 45m, 1J, 4J, 1H (harian), 1Mg (mingguan), 1B (bulanan), 1T (tahunan), data live Binance; <b>saham</b>: 1J, 4J (khusus saham watchlist), 1H, 1Mg, 1B, 1T."],
+  flags: ["Sinyal tambahan", "<b>Breakout</b>: harga menembus titik tertinggi 20 candle dengan volume. <b>Dekat breakout</b>: < 2% di bawah titik tertinggi. <b>Volume tak biasa</b>: volume > 2× rata-rata. <b>Momentum naik</b>: RSI/MACD menguat. <b>Akumulasi</b>: volume naik saat harga sideways. <b>Potensi berbalik</b>: jenuh jual dengan tanda pembalikan."],
+  unlock: ["Token unlock", "Jadwal pelepasan token yang sebelumnya terkunci (tim, investor, insentif). Unlock ≥ 1% dari suplai beredar dalam waktu dekat bisa menambah tekanan jual. Sumber: DefiLlama."],
+  wallet: ["Membaca analisa wallet", "Aplikasi melacak wallet besar (bursa & whale) dan mencatat setiap transfer bernilai. Cara membacanya (aturan umum analisa on-chain):<br><br><b>Koin MASUK ke wallet bursa</b> → biasanya disetor untuk dijual → stok siap jual naik → <span class='down'>cenderung negatif</span>.<br><b>Koin KELUAR dari wallet bursa</b> → ditarik untuk disimpan → stok di bursa turun → <span class='up'>cenderung positif</span>.<br><b>Stablecoin (USDT/USDC) masuk bursa</b> → dana siap membeli → <span class='up'>positif</span>.<br><b>Whale menambah saldo</b> = akumulasi (<span class='up'>positif</span>); <b>whale kirim ke alamat berlabel bursa</b> = potensi jual (<span class='down'>negatif</span>); whale diam lama = HODL.<br><br><b>Skor arus bersih</b> = arus keluar bursa BTC/ETH + ½ stablecoin masuk bursa + akumulasi whale − whale ke bursa (USD, 24 jam). Di atas +$20 juta: cenderung positif; di bawah −$20 juta: cenderung negatif.<br><br>Keterbatasan: perpindahan internal bursa (hot ↔ cold) ikut terhitung; hanya wallet yang dilacak; data on-chain bukan sinyal waktu masuk — gunakan bersama grafik & screening."],
+  calc: ["Kalkulator ukuran posisi", "Menghitung berapa banyak yang dibeli agar kerugian bila kena stop loss tetap sesuai batas risiko Anda. Contoh: modal Rp50 juta, risiko 1% = maksimal rugi Rp500 ribu. Jumlah = Rp500 ribu ÷ (entry − stop loss). Untuk saham IDX dibulatkan ke lot (100 lembar)."],
+};
+function showInfo(k) { const x = INFO[k]; if (!x) return; $("#infobody").innerHTML = `<div class="row"><b style="font-size:17px">${x[0]}</b><button class="ib" id="ic">Tutup</button></div><div class="small" style="margin-top:10px;line-height:1.6">${x[1]}</div>`; $("#info").hidden = false; $("#ic").onclick = () => ($("#info").hidden = true); }
+$("#info").onclick = (e) => { if (e.target.id === "info") $("#info").hidden = true; };
+document.addEventListener("click", (e) => { const t = e.target.closest("[data-info]"); if (t) { e.stopPropagation(); showInfo(t.dataset.info); } }, true);
+
+/* ---------- indikator (sama dengan perhitungan server) ---------- */
+function ema(a, n) { const k = 2 / (n + 1); let e = null; return a.map((v) => (e = e == null ? v : v * k + e * (1 - k))); }
+function sma(a, n) { return a.map((_, i) => { if (i < n - 1) return null; let s = 0; for (let j = i - n + 1; j <= i; j++) { if (a[j] == null) return null; s += a[j]; } return s / n; }); }
+function stoch(o) { const n = o.c.length, raw = []; for (let i = 0; i < n; i++) { if (i < 4) { raw.push(null); continue; } let hi = -Infinity, lo = Infinity; for (let j = i - 4; j <= i; j++) { hi = Math.max(hi, o.h[j]); lo = Math.min(lo, o.l[j]); } raw.push(hi > lo ? 100 * (o.c[i] - lo) / (hi - lo) : null); } const k = sma(raw, 3); return { k, d: sma(k, 3) }; }
+function esMarks(o) {
+  const e13 = ema(o.c, 13), e21 = ema(o.c, 21), { k, d } = stoch(o), marks = [];
+  for (let i = 3; i < o.c.length; i++) {
+    if (k[i] == null || d[i] == null || k[i - 1] == null || d[i - 1] == null) continue;
+    const up = e13[i] > e21[i], kmin = Math.min(k[i], k[i - 1], k[i - 2] ?? 100), kmax = Math.max(k[i], k[i - 1], k[i - 2] ?? 0);
+    if (up && k[i] > d[i] && k[i - 1] <= d[i - 1] && kmin < 20) marks.push({ i, t: "B" });
+    else if (!up && k[i] < d[i] && k[i - 1] >= d[i - 1] && kmax > 80) marks.push({ i, t: "S" });
+  }
+  return { e13, e21, k, d, marks };
+}
+function changeOf(s, days) { if (!s || !s.c || s.c.length < 2) return null; const c = s.c, i = Math.max(0, c.length - 1 - days); return (c[c.length - 1] / c[i] - 1) * 100; }
+
+/* ---------- grafik ---------- */
+function spark(cv, s, h) {
+  if (!s || !s.c || s.c.length < 2) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = h || 40; cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); const c = s.c, lo = Math.min(...c), hi = Math.max(...c) || 1, x = (i) => 2 + (i / (c.length - 1)) * (W - 4), y = (v) => 2 + (1 - (v - lo) / ((hi - lo) || 1)) * (H - 4);
+  const up = c[c.length - 1] >= c[0], grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, up ? "rgba(34,197,94,.28)" : "rgba(240,68,68,.28)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.beginPath(); c.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)))); g.lineTo(x(c.length - 1), H); g.lineTo(x(0), H); g.closePath(); g.fillStyle = grad; g.fill();
+  g.beginPath(); c.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)))); g.strokeStyle = up ? "#22c55e" : "#f04444"; g.lineWidth = 1.6; g.stroke();
+}
+function paintSparks() { document.querySelectorAll("canvas[data-s]").forEach((cv) => spark(cv, D.series?.[cv.dataset.s], +cv.dataset.h || 40)); }
+function candles(cv, full, from, levels, intraday) {
+  const ind = esMarks(full), n0 = Math.max(0, from), o = { t: full.t.slice(n0), o: full.o.slice(n0), h: full.h.slice(n0), l: full.l.slice(n0), c: full.c.slice(n0) };
+  const e13 = ind.e13.slice(n0), e21 = ind.e21.slice(n0), K = ind.k.slice(n0), Dd = ind.d.slice(n0), marks = ind.marks.filter((m) => m.i >= n0).map((m) => ({ ...m, i: m.i - n0 }));
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 330, PH = 230, SH = 70, axisW = 58; cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "10.5px system-ui";
+  const lvlAll = (levels || []).filter((l) => l.v != null && isFinite(l.v)), clo = Math.min(...o.l), chi = Math.max(...o.h), span = (chi - clo) || chi * 0.01, lvl = lvlAll.filter((l) => l.v >= clo - span * 0.6 && l.v <= chi + span * 0.6), far = lvlAll.filter((l) => !lvl.includes(l)), vals = o.h.concat(o.l, lvl.map((l) => l.v)); let lo = Math.min(...vals), hi = Math.max(...vals); const padv = (hi - lo) * 0.06 || hi * 0.01; lo -= padv; hi += padv;
+  const n = o.c.length, cw = (W - axisW - 6) / n, x = (i) => 4 + i * cw + cw / 2, y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (PH - 16);
+  g.strokeStyle = "#16212c"; g.lineWidth = 1; g.fillStyle = "#6b7c8f";
+  for (let j = 0; j <= 4; j++) { const v = lo + (hi - lo) * j / 4, yy = y(v); g.beginPath(); g.moveTo(4, yy); g.lineTo(W - axisW, yy); g.stroke(); g.fillText(px(v), W - axisW + 4, yy + 3); }
+  for (let i = 0; i < n; i++) { const up = o.c[i] >= o.o[i]; g.strokeStyle = g.fillStyle = up ? "#22c55e" : "#f04444"; g.beginPath(); g.moveTo(x(i), y(o.h[i])); g.lineTo(x(i), y(o.l[i])); g.stroke(); const bt = y(Math.max(o.o[i], o.c[i])), bb = y(Math.min(o.o[i], o.c[i])); g.fillRect(x(i) - Math.max(1, cw * 0.32), bt, Math.max(1.2, cw * 0.64), Math.max(1, bb - bt)); }
+  const line = (arr, color, yy, w = 1.4) => { g.beginPath(); let st = false; arr.forEach((v, i) => { if (v == null) return; st ? g.lineTo(x(i), yy(v)) : (g.moveTo(x(i), yy(v)), (st = true)); }); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
+  line(e13, "#f1f5f9", y); line(e21, "#c084fc", y);
+  g.setLineDash([4, 4]); lvl.forEach((l) => { g.strokeStyle = l.c; g.lineWidth = 1; g.beginPath(); g.moveTo(4, y(l.v)); g.lineTo(W - axisW, y(l.v)); g.stroke(); g.fillStyle = l.c; g.fillText(l.n, 8, y(l.v) - 3); }); g.setLineDash([]);
+  far.forEach((l, j) => { const top = l.v > hi, t = `${l.n} ${top ? "↑" : "↓"} ${px(l.v)}`, tw = g.measureText(t).width + 8, xx = W - axisW - tw - 2, yy = top ? 10 + j * 15 : PH - 22 - j * 15; g.fillStyle = "rgba(7,11,16,.85)"; g.fillRect(xx, yy, tw, 13); g.strokeStyle = l.c; g.lineWidth = 1; g.strokeRect(xx, yy, tw, 13); g.fillStyle = l.c; g.fillText(t, xx + 4, yy + 10); });
+  marks.forEach((m) => { const xx = x(m.i); g.fillStyle = m.t === "B" ? "#22c55e" : "#f04444"; g.beginPath(); if (m.t === "B") { const yy = y(o.l[m.i]) + 10; g.moveTo(xx, yy - 6); g.lineTo(xx - 5, yy + 3); g.lineTo(xx + 5, yy + 3); } else { const yy = y(o.h[m.i]) - 10; g.moveTo(xx, yy + 6); g.lineTo(xx - 5, yy - 3); g.lineTo(xx + 5, yy - 3); } g.fill(); });
+  const sy0 = PH + 22, sy = (v) => sy0 + (1 - v / 100) * SH;
+  g.fillStyle = "#0b131c"; g.fillRect(4, sy0, W - axisW - 4, SH); g.strokeStyle = "#2a3a4c"; g.setLineDash([3, 3]); [20, 80].forEach((v) => { g.beginPath(); g.moveTo(4, sy(v)); g.lineTo(W - axisW, sy(v)); g.stroke(); g.fillStyle = "#6b7c8f"; g.fillText(v, W - axisW + 4, sy(v) + 3); }); g.setLineDash([]);
+  line(K, "#e8eef5", sy, 1.2); line(Dd, "#a78bfa", sy, 1.2); g.fillStyle = "#8696a7"; g.fillText("Stoch 5,3,3", 8, sy0 + 12);
+  const fmt = (t) => new Date(t * 1000).toLocaleString("id-ID", intraday ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" } : { day: "2-digit", month: "short", year: "2-digit" });
+  g.fillStyle = "#6b7c8f"; g.fillText(fmt(o.t[0]), 4, H - 2); const lt = fmt(o.t[n - 1]); g.fillText(lt, W - axisW - g.measureText(lt).width, H - 2);
+}
+
+/* ---------- data bantu ---------- */
+function allAssets() { const out = []; for (const m of ["crypto", "idx", "us"]) for (const r of D.screener?.[m] || []) out.push({ ...r, market: m }); return out; }
+const findAsset = (m, s) => (D.screener?.[m] || []).find((r) => r.symbol === s);
+const findRec = (m, s) => (D.watchlist || []).find((r) => r.asset?.market === m && r.asset?.symbol === s);
+const esOf = (m, s) => (D.es || {})[`${m}:${s}`];
+async function loadCharts() { if (C) return C; if (!CLOAD) CLOAD = fetch("charts.enc?t=" + Date.now(), { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("Grafik belum tersedia."); return r.json(); }).then((env) => decrypt(env, PW)).then((x) => (C = x)).catch((e) => { CLOAD = null; throw e; }); return CLOAD; }
+
+/* ---------- komponen ---------- */
+function gauge(v, label) {
+  const a = Math.PI * (1 - (v ?? 0) / 100), r = 46, cx = 56, cy = 54, x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+  return `<svg viewBox="0 0 112 64" width="112" height="64"><path d="M10 54 A46 46 0 0 1 102 54" fill="none" stroke="#17212c" stroke-width="10" stroke-linecap="round"/>
+  ${v == null ? "" : `<path d="M10 54 A46 46 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col(v)}" stroke-width="10" stroke-linecap="round"/>`}
+  <text x="56" y="50" text-anchor="middle" fill="#e8eef5" font-size="18" font-weight="800">${v ?? "–"}</text></svg><div class="small mute">${esc(label || "")}</div>`;
+}
+function regimeCard(title, r) {
+  if (!r) return `<div class="card"><h2>${title} ${ii("regime")}</h2><p class="mute">Data belum tersedia.</p></div>`;
+  const comps = Object.entries(r.components || {}).map(([k, c]) => `<div class="row small" style="margin-top:6px"><span class="mute" style="flex:1.4">${esc(k)}</span><span class="bar"><i style="width:${c.score ?? 0}%;background:${col(c.score)}"></i></span><span class="mono" style="width:38px;text-align:right">${c.score == null ? "–" : nf(c.score, 0)}</span></div>`).join("");
+  return `<div class="card"><h2>${title} ${ii("regime")}</h2><div class="row"><div><div class="big" style="color:${col(r.score)}">${esc(r.label)}</div><div class="small" style="margin-top:4px">${esc(r.advice || "")}</div></div>
+  <div style="text-align:center">${gauge(Math.round(r.score))}</div></div>${comps}</div>`;
+}
+function esBadges(m, s) { const e = esOf(m, s); if (!e) return ""; const cells = TFS.filter(([k]) => e[k]).map(([k, , ab]) => `<span style="white-space:nowrap">${ab} ${badge(e[k].signal)}</span>`).join(""); return cells ? `<div class="tiny mute" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center"><span>Tren-Momentum</span>${cells}</div>` : ""; }
+function marketTile(name, m, s, x) {
+  const ser = D.series?.[`${m}:${s}`];
+  return `<div class="card tile" data-open="${m}:${s}"><div class="row"><span class="small mute">${name}</span>${x ? badge(x.recommendation) : ""}</div>
+  <div class="val mono"${m === "crypto" || m === "gold" ? ` data-lp="${s}"` : ""}>${px(x?.price ?? lastC(`${m}:${s}`))}</div><div class="small">${pct(changeOf(ser, 1))} hari ini · ${pct(changeOf(ser, 30), 1)} 30h</div>
+  <canvas data-s="${m}:${s}" data-h="44"></canvas>${esBadges(m, s)}</div>`;
+}
+// Watchlist pribadi (disimpan di perangkat ini): ketuk ☆ untuk menambah/menghapus, chip "⭐ Watchlist" untuk menyaring.
+const WL = new Set((() => { try { return JSON.parse(LS.get("si_wl") || "[]"); } catch { return []; } })());
+function wlToggle(k) { WL.has(k) ? WL.delete(k) : WL.add(k); LS.set("si_wl", JSON.stringify([...WL])); }
+const wlStar = (k) => `<button class="star${WL.has(k) ? " on" : ""}" data-star="${esc(k)}" title="${WL.has(k) ? "Hapus dari watchlist" : "Tambah ke watchlist"}">${WL.has(k) ? "★" : "☆"}</button>`;
+function assetItem(r, m) {
+  return `<div class="item" data-open="${m}:${esc(r.symbol)}"><div>${wlStar(m + ":" + r.symbol)}<span class="sym">${esc(r.symbol)}</span> <span class="small mute">${esc(r.name && r.name !== r.symbol ? r.name : r.sector || "")}</span>
+  <div class="small"><span class="mono"${m === "crypto" ? ` data-lp="${esc(r.symbol)}"` : ""}>${px(r.price)}</span> · ${pct(changeOf(D.series?.[`${m}:${r.symbol}`], 1))} · tren ${esc(r.trend)}</div>
+  <div>${(r.flags || []).filter((f) => FLAG[f]).map((f) => `<span class="pill">${FLAG[f]}</span>`).join("")}</div>${esBadges(m, r.symbol)}</div>
+  <div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}<canvas data-s="${m}:${esc(r.symbol)}" data-h="30" style="width:90px;margin-top:4px"></canvas></div></div>`;
+}
+
+/* ---------- halaman ---------- */
+function kalimasadaTable() {
+  const keys = (D.watch_keys || []).filter((k) => D.es?.[k]); if (!keys.length) return "";
+  const th = TFS.map(([, n, ab]) => `<th title="${n}">${ab}</th>`).join("");
+  const rows = keys.map((k) => { const [m, s] = k.split(":"), e = D.es[k]; return `<tr data-open="${esc(k)}"><td><b>${esc(m === "gold" ? "Emas" : s)}</b><div class="tiny mute">${{ crypto: "Kripto", idx: "IDX", us: "AS", gold: "XAU" }[m] || ""}</div></td>${TFS.map(([tf]) => `<td>${e[tf] ? badge(e[tf].signal) : '<span class="mute">–</span>'}</td>`).join("")}</tr>`; }).join("");
+  return `<div class="card" style="margin-top:12px"><h2>Tren-Momentum · kripto & emas ${ii("es")}</h2><div style="overflow-x:auto"><table class="kt"><thead><tr><th></th>${th}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="tiny mute" style="margin:8px 0 0">15m = 15 menit · 30m = 30 menit · 1J = 1 jam · 4J = 4 jam · H = harian · Mg = mingguan. Ketuk baris untuk grafik & penjelasan.</p></div>`;
+}
+function home() {
+  const s = D.sentiment || {}, t = D.trends || {}, fg = s.fear_greed || s.cmc_fear_greed;
+  const notes = (D.regime?.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+  const wl = (D.watchlist || []).map((r) => `<div class="item" data-open="${esc(r.asset?.market)}:${esc(r.asset?.symbol)}"><div><span class="sym">${esc(r.asset?.symbol)}</span> <span class="small mute">${MK[r.asset?.market] || ""}</span>
+    <div class="small"><span class="mono"${r.asset?.market === "crypto" ? ` data-lp="${esc(r.asset.symbol)}"` : ""}>${px(r.price?.value)}</span> · ${esc(r.decision_reason)}</div>${esBadges(r.asset?.market, r.asset?.symbol)}</div><div style="text-align:right"><div class="score mono" style="color:${col(r.score)}">${nf(r.score, 0)}</div>${badge(r.recommendation)}</div></div>`).join("");
+  const top = allAssets().sort((a, b) => b.score - a.score).slice(0, 5).map((r) => assetItem(r, r.market)).join("");
+  const unl = (D.unlocks || []).slice(0, 6).map((u) => `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(u.symbol)}</b> <span class="mute">${u.days < 0 ? "hari ini" : nf(u.days, 1) + " hari lagi"}</span></span><span class="mono">${nf(u.pct_circulating, 2)}% · ${usd(u.usd)}</span></div>`).join("");
+  const daily = D.daily ? (D.daily.headline || []).map((h) => `<li>${esc(h)}</li>`).join("") : "";
+  return `<div class="grid g2">${regimeCard("Kondisi pasar kripto", D.regime?.crypto)}${regimeCard("Kondisi pasar saham", D.regime?.stocks)}</div>
+  <div class="grid g4" style="margin-top:12px">${marketTile("Bitcoin", "crypto", "BTC", t.btc)}${marketTile("Ethereum", "crypto", "ETH", t.eth)}${marketTile("IHSG", "idx", "IHSG", t.ihsg)}${marketTile("S&P 500", "us", "SPX", t.spx)}${D.series?.["gold:XAU"] ? marketTile("Emas (XAU/USD)", "gold", "XAU", null) : ""}</div>
+  ${kalimasadaTable()}
+  <div class="grid g4" style="margin-top:12px">
+    <div class="card" style="text-align:center"><h2 style="justify-content:center">Fear & Greed ${ii("fng")}</h2>${gauge(fg?.value, fg?.label)}</div>
+    <div class="card" style="text-align:center"><h2 style="justify-content:center">Altcoin Season ${ii("alt")}</h2>${gauge(s.altseason?.value, s.altseason?.label || "belum tersedia")}</div>
+    <div class="card"><h2>Pasar kripto ${ii("mcap")}</h2><div class="val mono" style="font-size:20px;font-weight:800">${usd(s.global?.total_market_cap_usd)}</div><div class="small">24j ${pct(s.global?.market_cap_change_24h_pct)}<br>Dominasi BTC ${nf(s.global?.btc_dominance_pct, 1)}%<br>Stablecoin ${usd(s.stablecoins?.total_usd)} (7h ${pct(s.stablecoins?.change_7d_pct)})</div></div>
+    <div class="card"><h2>Derivatif BTC ${ii("deriv")}</h2><div class="val mono" style="font-size:20px;font-weight:800">${s.btc_derivatives ? nf(s.btc_derivatives.funding_rate_pct, 4) + "%" : "–"}</div><div class="small">funding / 8 jam<br>Open interest ${usd(s.btc_derivatives?.open_interest_usd)}<br>OI 24j ${pct(s.btc_derivatives?.oi_change_24h_pct, 1)}</div></div>
+  </div>
+  ${notes ? `<div class="card" style="margin-top:12px"><h2>Catatan pasar</h2><ul class="clean">${notes}</ul></div>` : ""}
+  ${daily ? `<div class="card" style="margin-top:12px"><h2>Ringkasan harian</h2><ul class="clean">${daily}</ul></div>` : ""}
+  <h3>Watchlist & rekomendasi ${ii("rec")}</h3><div class="list">${wl || '<div class="empty">Belum ada data.</div>'}</div>
+  <h3>Skor tertinggi semua pasar ${ii("score")}</h3><div class="list">${top || '<div class="empty">Belum ada data.</div>'}</div>
+  <h3>Token unlock 30 hari ${ii("unlock")}</h3><div class="card">${unl || '<span class="mute">Tidak ada unlock besar.</span>'}</div>`;
+}
+const F = { q: "", flag: "", sort: "score", estf: "1d" };
+const ESORD = { BELI: 0, PANTAU: 1, TAHAN: 2, WASPADA: 3, HINDARI: 4, JUAL: 5 };
+function marketPage(m) {
+  let rows = (D.screener?.[m] || []).slice();
+  if (F.q) rows = rows.filter((r) => (r.symbol + " " + (r.name || "") + " " + (r.sector || "")).toLowerCase().includes(F.q.toLowerCase()));
+  const sigOf = (r) => esOf(m, r.symbol)?.[F.estf]?.signal;
+  if (F.flag === "wl") rows = rows.filter((r) => WL.has(m + ":" + r.symbol)); else if (F.flag === "BUY") rows = rows.filter((r) => r.recommendation === "BUY"); else if (F.flag === "strong") rows = rows.filter((r) => r.score >= 70);
+  else if (F.flag.startsWith("es:")) rows = rows.filter((r) => sigOf(r) === F.flag.slice(3)); else if (F.flag) rows = rows.filter((r) => (r.flags || []).includes(F.flag));
+  const chg = (r) => changeOf(D.series?.[`${m}:${r.symbol}`], 1) ?? -999;
+  rows.sort(F.sort === "chg" ? (a, b) => chg(b) - chg(a) : F.sort === "az" ? (a, b) => a.symbol.localeCompare(b.symbol) : F.sort === "es" ? (a, b) => (ESORD[sigOf(a)] ?? 9) - (ESORD[sigOf(b)] ?? 9) || b.score - a.score : (a, b) => b.score - a.score);
+  const nwl = (D.screener?.[m] || []).filter((r) => WL.has(m + ":" + r.symbol)).length;
+  const chips = [["", "Semua"], ["wl", `⭐ Watchlist (${nwl})`], ["strong", "Skor ≥70"], ["BUY", "BUY"], ["breakout", "Breakout"], ["near_breakout", "Dekat breakout"], ["unusual_volume", "Volume"], ["accumulation", "Akumulasi"], ["reversal_potential", "Berbalik"]];
+  let esBox = "";
+  if (m === "crypto") {
+    const cnt = {}; (D.screener?.[m] || []).forEach((r) => { const s = esOf(m, r.symbol)?.[F.estf]?.signal; if (s) cnt[s] = (cnt[s] || 0) + 1; });
+    esBox = `<div class="card" style="margin-bottom:12px"><h2>Sinyal Tren-Momentum (EMA 13/21 + Stoch 5,3,3) ${ii("es")}</h2>
+    <div class="row" style="flex-wrap:wrap"><div class="seg">${TFS.map(([k, n]) => `<button data-estf="${k}" class="${F.estf === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div>${["BELI", "PANTAU", "TAHAN", "WASPADA", "HINDARI", "JUAL"].map((s) => `<button class="chip ${F.flag === "es:" + s ? "on" : ""}" data-flag="es:${s}" style="margin:3px 2px">${s} <b>${cnt[s] || 0}</b></button>`).join("")}</div></div>
+    <p class="tiny mute" style="margin:8px 0 0">Ketuk status untuk menyaring. 15 menit–4 jam hanya untuk aset watchlist${m === "crypto" ? " (4 jam: semua kripto)" : ""}. Ketuk <b>i</b> untuk aturan lengkapnya.</p></div>`;
+  }
+  return `${esBox}<div class="toolbar"><input id="q" placeholder="Cari simbol / nama / sektor" value="${esc(F.q)}"><select id="sort"><option value="score">Urut: skor</option><option value="chg">Urut: naik hari ini</option>${m === "crypto" ? '<option value="es">Urut: sinyal Tren-Momentum</option>' : ""}<option value="az">Urut: A–Z</option></select></div>
+  <div class="toolbar">${chips.map(([k, n]) => `<button class="chip ${F.flag === k ? "on" : ""}" data-flag="${k}">${n}</button>`).join("")} ${ii("flags")}</div>
+  <div class="small mute" style="margin:0 2px 8px">${rows.length} aset · ketuk untuk detail, grafik & penjelasan</div>
+  <div class="list">${rows.map((r) => assetItem(r, m)).join("") || (F.flag === "wl" ? '<div class="empty">Watchlist masih kosong. Ketuk ☆ di samping nama aset (atau di halaman detailnya) untuk menambahkan.</div>' : '<div class="empty">Tidak ada aset yang cocok.</div>')}</div>`;
+}
+function alertsPage() {
+  const ev = (D.events || []).map((e) => `<div class="ev small"><span class="mute">${wib(e.time)}${e.telegram ? " · terkirim ke Telegram" : ""}</span>\n${esc(e.message)}</div>`).join("");
+  const KIND = { ema_cross: "EMA 13/21 cross", breakout: "Breakout", rsi_extreme: "RSI ekstrem", entry_zone: "Masuk area entry", funding_extreme: "Funding ekstrem", oi_spike: "Lonjakan OI", rec_change: "Rekomendasi berubah", whale_tx: "Transaksi whale" };
+  const rules = (D.rules || []).map((r) => `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.symbol === "*" ? "Semua" : r.symbol)}</b> <span class="mute">${MK[r.market] || r.market}</span></span><span>${KIND[r.kind] || esc(r.kind)}</span></div>`).join("");
+  const esw = (D.watch_keys || []).map((k) => { const [m, s] = k.split(":"); return `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(m === "gold" ? "Emas" : s)}</b> <span class="mute">${MK[m] || ""}</span></span><span>Tren-Momentum → BELI/JUAL (${(D.es_alert_tf || []).map((t) => TFS.find((x) => x[0] === t)?.[2] || t).join(", ")})</span></div>`; }).join("");
+  return `<div class="grid g2"><div class="card"><h2>Alert terbaru</h2>${ev || '<div class="empty">Belum ada alert. Alert dikirim saat kondisi baru terpenuhi.</div>'}</div>
+  <div class="card"><h2>Aturan aktif</h2>${rules}${esw}<p class="small mute">Diperiksa ±tiap 30 menit dan dikirim ke Telegram hanya saat kondisi baru terpenuhi. Untuk menambah/mengubah aturan, minta Claude.</p></div></div>`;
+}
+const WCH = { btc: "Bitcoin", eth: "Ethereum", base: "Base", arb: "Arbitrum", polygon: "Polygon", tron: "TRON", sol: "Solana" };
+const wsh = (a) => (a && a.length > 14 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "");
+const wusd = (v) => (v == null ? "–" : Math.abs(v) >= 1e9 ? "$" + nf(Math.abs(v) / 1e9, 2) + " M" : Math.abs(v) >= 1e6 ? "$" + nf(Math.abs(v) / 1e6, 2) + " jt" : "$" + nf(Math.abs(v), 0));
+const wsg = (v) => (v == null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : v < 0 ? "−" : ""}${wusd(v)}</span>`);
+const wtone = (t) => (t === "pos" ? "b-BELI" : t === "neg" ? "b-JUAL" : "b-TAHAN");
+const wamt = (v, sym) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf(Math.abs(v), Math.abs(v) >= 100 ? 0 : 3)} ${esc(sym || "")}`);
+function walletEv(e) {
+  return `<a class="ev small" href="${esc(e.url)}" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><span class="mute">${wib(e.t * 1000)} · ${esc(e.name)} · ${esc(WCH[e.chain] || e.chain)}${e.big ? " · 🔔 Telegram" : ""}</span><div><b class="${e.dir === "MASUK" ? "up" : "down"}">${e.dir === "MASUK" ? "⬇ MASUK" : "⬆ KELUAR"}</b> <span class="mono">${nf(e.amt, e.amt >= 1000 ? 0 : 4)} ${esc(e.sym)}</span> <span class="mute">(${wusd(e.usd)})</span>${e.cp ? ` <span class="tiny mute">${e.dir === "MASUK" ? "dari" : "ke"} ${e.cpl ? `<b>${esc(e.cpl)}</b> ` : ""}<span class="mono">${esc(wsh(e.cp))}</span></span>` : ""}</div></a>`;
+}
+function walletPage() {
+  const W = D.wallets;
+  const help = `<div class="small" style="line-height:1.6">Kelola lewat chat Telegram dengan bot <b>@SmartInvestGayuh_bot</b>:<br>
+    <span class="mono">/lacak &lt;alamat&gt; [nama] [min_usd]</span> — tambah wallet sendiri (mis. <span class="mono">/lacak 0x28C6…1d60 Binance14 500k</span>)<br>
+    <span class="mono">/lacak &lt;alamat 0x&gt; base|arb|polygon [nama]</span> — alamat 0x di jaringan selain Ethereum<br>
+    <span class="mono">/hapus &lt;nama&gt;</span> · <span class="mono">/bawaan</span> (pulihkan wallet besar bawaan) · <span class="mono">/wallet</span></div>
+    <p class="tiny mute" style="margin:8px 0 0">Jaringan: Bitcoin, Ethereum, Base, Arbitrum, Polygon, TRON, Solana. Wallet sendiri dicek ±tiap 1 menit, wallet bawaan ±tiap 5 menit, saldo ±tiap 30 menit. Hanya alamat publik — tidak ada kunci/seed.</p>`;
+  if (!W) return `<div class="card"><h2>Pelacak wallet whale ${ii("wallet")}</h2>${help}<p class="small warn" style="margin-top:8px">Belum ada data wallet (fitur berjalan di VPS).</p></div>`;
+  const S = W.summary || {}, ws = W.wallets || [];
+  const sum = S.mood ? `<div class="card" style="margin-bottom:12px"><h2>Analisa on-chain 24 jam ${ii("wallet")}</h2>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><div><span class="badge ${wtone(S.tone)}" style="font-size:13px">${esc(S.mood)}</span>
+    <div class="tiny mute" style="margin-top:4px">Skor arus bersih ${wsg(S.score)} · ${S.big24 || 0} transfer di atas batas alert · ${wib((S.at || 0) * 1000)}</div></div></div>
+    <div class="kv"><div data-info="wallet">Bursa · BTC<b>${wsg(-(S.ex_btc || 0))}</b><span class="tiny mute">${(S.ex_btc || 0) > 0 ? "masuk bursa" : (S.ex_btc || 0) < 0 ? "keluar bursa" : "–"}</span></div>
+    <div data-info="wallet">Bursa · ETH<b>${wsg(-(S.ex_eth || 0))}</b><span class="tiny mute">${(S.ex_eth || 0) > 0 ? "masuk bursa" : (S.ex_eth || 0) < 0 ? "keluar bursa" : "–"}</span></div>
+    <div data-info="wallet">Stablecoin ke bursa<b>${wsg(S.ex_stable || 0)}</b><span class="tiny mute">daya beli</span></div>
+    <div data-info="wallet">Whale non-bursa<b>${wsg(S.whale_net || 0)}</b><span class="tiny mute">+ akumulasi / − distribusi</span></div>
+    <div data-info="wallet">Whale → bursa<b>${(S.whale_to_ex || 0) ? `<span class="down">${wusd(S.whale_to_ex)}</span>` : "–"}</b><span class="tiny mute">potensi jual</span></div></div>
+    <div class="explain"><b>Kesimpulan</b><ul class="clean small" style="margin:6px 0 0">${(S.points || []).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    <p class="tiny mute" style="margin:8px 0 0">Angka hijau = positif untuk harga (koin keluar dari bursa, stablecoin masuk bursa, whale menambah saldo); merah = sebaliknya. Ini aturan umum membaca arus on-chain, bukan kepastian arah harga — konfirmasi dengan grafik & screening.</p></div></div>` : "";
+  const list = ws.map((w) => `<div class="item" data-wal="${esc(w.key)}" style="margin-bottom:8px"><div><b>${esc(w.name)}</b> <span class="tiny mute">${esc(w.net)}</span>
+    <div class="tiny mono mute">${esc(wsh(w.addr))}</div>
+    <div class="small" style="margin-top:4px">Saldo <b class="mono">${w.bal ? `${nf(w.bal.amt, w.bal.amt >= 100 ? 0 : 3)} ${esc(w.bal.sym)}` : "–"}</b>${w.bal?.usd ? ` <span class="mute">(${wusd(w.bal.usd)})</span>` : ""} · 24j <span class="mono ${w.d24 > 0 ? "up" : w.d24 < 0 ? "down" : ""}">${wamt(w.d24, w.bal?.sym)}</span> · 7h <span class="mono ${w.d7 > 0 ? "up" : w.d7 < 0 ? "down" : ""}">${wamt(w.d7, w.bal?.sym)}</span></div>
+    <div class="tiny mute" style="margin-top:2px">Arus 24 jam: masuk ${wusd(w.in24)} · keluar ${wusd(w.out24)} · ${w.n7 || 0} transfer/7 hari</div></div>
+    <div style="text-align:right"><span class="badge ${wtone(w.tone)}">${esc(w.verdict || "–")}</span><div class="tiny mute" style="margin-top:4px">alert ≥ ${wusd(w.min_usd)}</div></div></div>`).join("");
+  const ev = (W.events || []).map(walletEv).join("");
+  return `${sum}<div class="grid g2"><div class="card"><h2>Wallet dilacak (${ws.length})</h2><p class="tiny mute" style="margin:0 0 8px">Ketuk wallet untuk analisa lengkap & riwayatnya.</p>${list || '<div class="empty">Belum ada wallet. Kirim /lacak di Telegram.</div>'}</div>
+  <div class="card"><h2>Pergerakan terbaru</h2>${ev || '<div class="empty">Belum ada transfer tercatat.</div>'}<p class="tiny mute">Ketuk untuk membuka transaksi di explorer.</p><div style="margin-top:14px">${help}</div></div></div>`;
+}
+function openWallet(k) {
+  const w = (D.wallets?.wallets || []).find((x) => x.key === k); if (!w) return;
+  const ev = (D.wallets.events || []).filter((e) => e.k ? e.k === k : e.name === w.name).map(walletEv).join("");
+  const exu = { btc: "https://mempool.space/address/", eth: "https://etherscan.io/address/", base: "https://basescan.org/address/", arb: "https://arbiscan.io/address/", polygon: "https://polygonscan.com/address/", tron: "https://tronscan.org/#/address/", sol: "https://solscan.io/account/" }[w.chain] || "";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(w.name)}</div><div class="small mute">${esc(w.net)}${w.group ? " · " + esc(w.group) : ""}</div></div><span class="badge ${wtone(w.tone)}">${esc(w.verdict || "–")}</span></div>
+    <div class="tiny mono" style="margin-top:6px;word-break:break-all">${exu ? `<a href="${esc(exu + w.addr)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(w.addr)}</a>` : esc(w.addr)}</div>
+    <div class="kv"><div>Saldo<b class="mono">${w.bal ? `${nf(w.bal.amt, w.bal.amt >= 100 ? 0 : 4)} ${esc(w.bal.sym)}` : "–"}</b><span class="tiny mute">${w.bal?.usd ? wusd(w.bal.usd) : "nilai belum ada"}</span></div>
+    <div>Perubahan 24 jam<b class="mono ${w.d24 > 0 ? "up" : w.d24 < 0 ? "down" : ""}">${wamt(w.d24, w.bal?.sym)}</b></div><div>Perubahan 7 hari<b class="mono ${w.d7 > 0 ? "up" : w.d7 < 0 ? "down" : ""}">${wamt(w.d7, w.bal?.sym)}</b></div>
+    <div>Masuk 24 jam<b class="up">${wusd(w.in24)}</b></div><div>Keluar 24 jam<b class="down">${wusd(w.out24)}</b></div><div>Masuk / keluar 7 hari<b>${wusd(w.in7)} / ${wusd(w.out7)}</b></div>
+    <div>Transfer 24j / 7h<b>${w.n24 || 0} / ${w.n7 || 0}</b></div><div>Terbesar 7 hari<b>${wusd(w.max7)}</b></div><div>Ke bursa 24 jam<b class="${w.to_ex24 ? "down" : ""}">${wusd(w.to_ex24)}</b></div><div>Batas alert<b>${wusd(w.min_usd)}</b></div></div>
+    <div class="explain"><b>Penjelasan</b><p class="small" style="margin:6px 0 0">${esc(w.why || "")}</p>
+    <p class="tiny mute" style="margin:8px 0 0">${w.group === "bursa" ? "Ini wallet milik bursa: saldo di sini adalah dana nasabah. Arus MASUK besar = koin disetor ke bursa (sering untuk dijual); arus KELUAR = ditarik nasabah/dipindah ke penyimpanan. Perpindahan antar-wallet milik bursa yang sama tidak bisa selalu dibedakan." : "Ini wallet whale/individu: saldo bertambah = akumulasi; saldo berkurang ke alamat berlabel bursa = potensi jual; berkurang ke alamat lain = pindah wallet, OTC, atau DeFi."} Saldo & perubahan hanya koin utama jaringan (${esc(w.bal?.sym || "-")}); token lain terlihat di riwayat transfer.</p></div>
+    <h2 style="margin-top:12px">Riwayat transfer</h2>${ev || '<div class="empty small">Belum ada transfer tercatat sejak dilacak.</div>'}
+    <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true);
+}
+/* ---------- Portofolio pribadi (tersimpan di perangkat ini, localStorage "si_pf") ---------- */
+const PFM = { crypto: "Kripto spot", futures: "Futures", idx: "Saham IDX", us: "Saham AS", gold: "Emas" };
+let PF = (() => { try { return JSON.parse(LS.get("si_pf") || "[]"); } catch { return []; } })();
+const pfSave = () => LS.set("si_pf", JSON.stringify(PF));
+const pfCur = (m) => (m === "idx" ? "IDR" : "USD");
+const pfMoney = (v, cur) => v == null || isNaN(v) ? "–" : (v < 0 ? "−" : "") + (cur === "IDR" ? "Rp" : "$") + nf(Math.abs(v), cur === "IDR" ? 0 : Math.abs(v) < 10 ? 4 : 2);
+function pfPrice(p) {
+  const s = p.s;
+  if (p.m === "crypto" || p.m === "futures") return LV.p[s] ?? (D.sop?.rows || []).find((r) => r.symbol === s)?.price ?? (D.screener?.crypto || []).find((r) => r.symbol === s)?.price ?? lastC(`crypto:${s}`) ?? (p.man || null);
+  if (p.m === "gold") return LV.p.XAU ?? lastC("gold:XAU") ?? (p.man || null);
+  return (D.screener?.[p.m] || []).find((r) => r.symbol === s)?.price ?? lastC(`${p.m}:${s}`) ?? (p.man || null);
+}
+function pfCalc(p) {
+  const x = pfPrice(p), mult = p.m === "idx" ? 100 : 1, units = p.qty * mult, sg = p.m === "futures" && p.side === "SHORT" ? -1 : 1;
+  const cost = p.avg * units, lev = p.m === "futures" ? Math.max(1, p.lev || 1) : 1, margin = cost / lev;
+  const pnl = x == null ? null : (x - p.avg) * units * sg, val = x == null ? null : p.m === "futures" ? margin + pnl : x * units;
+  return { x, units, cost, margin, pnl, val, pct: pnl == null ? null : pnl / margin * 100, cur: pfCur(p.m), lev };
+}
+const PFC = ["#38bdf8", "#f59e0b", "#22c55e", "#f472b6", "#a78bfa", "#ef4444", "#14b8a6", "#eab308", "#6366f1", "#84cc16", "#fb923c", "#94a3b8"];
+function pfDonut(items, cur, title) { // items: [{n, v}] → diagram lingkaran + persentase
+  items = items.filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const tot = items.reduce((a, b) => a + b.v, 0); if (!(tot > 0)) return "";
+  if (items.length > 9) { const rest = items.slice(8).reduce((a, b) => a + b.v, 0); items = items.slice(0, 8).concat([{ n: "Lainnya", v: rest, c: "#64748b" }]); }
+  const R = 60, C = 2 * Math.PI * R; let off = 0;
+  const arcs = items.map((x, i) => { const L = x.v / tot * C, a = `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${x.c || PFC[i % PFC.length]}" stroke-width="24" stroke-dasharray="${Math.max(L - 1.5, 0.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(x.n)} ${nf(x.v / tot * 100, 1)}%</title></circle>`; off += L; return a; }).join("");
+  return `<div class="pfd"><svg viewBox="0 0 160 160" width="170" height="170">${arcs}<text x="80" y="74" text-anchor="middle" fill="#8696a7" font-size="10">${esc(title)}</text><text x="80" y="92" text-anchor="middle" fill="#e8eef5" font-size="${pfMoney(tot, cur).length > 12 ? 10.5 : 13}" font-weight="700">${pfMoney(tot, cur).replace(/,\d+$/, "")}</text></svg>
+    <div class="pfl">${items.map((x, i) => `<div class="row small" style="gap:8px;padding:3px 0"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.c || PFC[i % PFC.length]};margin-right:6px"></i>${esc(x.n)}</span><span class="sp"></span><span class="mono mute">${pfMoney(x.v, cur)}</span><b class="mono" style="min-width:58px;text-align:right">${nf(x.v / tot * 100, 1)}%</b></div>`).join("")}</div></div>`;
+}
+function pfSignal(p) { // kondisi aset dari analisa dashboard: skor multi-faktor + Tren-Momentum (harian & 4 jam) + Technical Research (futures)
+  const m = p.m === "futures" ? "crypto" : p.m, s = p.m === "gold" ? "XAU" : p.s, out = [];
+  const r = (D.screener?.[m] || []).find((x) => x.symbol === s);
+  if (r) out.push(`Skor ${badge(r.recommendation)} <b class="mono" style="color:${col(r.score)}">${nf(r.score, 0)}</b>`);
+  const e = esOf(m === "gold" ? "gold" : m, s); if (e) for (const tf of ["4h", "1d"]) if (e[tf]) out.push(`${tf === "1d" ? "H" : "4J"} ${badge(e[tf].signal)}`);
+  if (p.m === "futures" || p.m === "crypto") { const t = (D.sop?.rows || []).find((x) => x.symbol === s)?.tr5;
+    if (t) { const want = p.m === "futures" ? p.side : "LONG", opp = t.bias !== "NETRAL" && t.bias !== want;
+      out.push(`TR5 ${biasB(t.bias)}${opp ? ' <b class="down">⚠ berlawanan dengan posisi</b>' : ""}`); } }
+  return out.length ? `<div class="tiny mute" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center">${out.join("")}</div>` : `<div class="tiny mute" style="margin-top:4px">Belum ada analisa untuk aset ini (tidak ada di watchlist/Futures).</div>`;
+}
+let FX = (() => { try { return JSON.parse(LS.get("si_fx") || "null"); } catch { return null; } })(), FXL = 0;
+async function pfFx() { // kurs USD→IDR otomatis (open.er-api.com, cadangan frankfurter.dev), disimpan 6 jam
+  if ((FX && Date.now() - FX.t < 6 * 3600e3) || Date.now() - FXL < 60e3) return; FXL = Date.now();
+  let r = null;
+  try { r = (await (await fetch("https://open.er-api.com/v6/latest/USD")).json())?.rates?.IDR; } catch {}
+  if (!r) try { r = (await (await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=IDR")).json())?.rates?.IDR; } catch {}
+  if (r > 1000) { FX = { r, t: Date.now() }; LS.set("si_fx", JSON.stringify(FX)); if (TAB === "pf" && $("#sheet").hidden) render(); }
+}
+function pfPage() {
+  pfFx();
+  const rows = PF.map((p) => ({ p, c: pfCalc(p) }));
+  const tot = {}; for (const { c } of rows) { const t = (tot[c.cur] ||= { cost: 0, val: 0, pnl: 0, miss: 0 }); t.cost += c.margin; if (c.val == null) t.miss++; else { t.val += c.val; t.pnl += c.pnl; } }
+  const kurs = parseFloat(String(LS.get("si_kurs") || "").replace(/\./g, "").replace(",", ".")) || FX?.r || null;
+  const sum = Object.entries(tot).map(([cur, t]) => `<div class="kv" style="margin-top:6px"><div>Modal (${cur})<b class="mono">${pfMoney(t.cost, cur)}</b></div><div>Nilai sekarang<b class="mono" id="pft_v_${cur}">${pfMoney(t.val, cur)}</b></div>
+    <div>Untung / rugi<b class="mono ${t.pnl >= 0 ? "up" : "down"}" id="pft_p_${cur}">${t.pnl >= 0 ? "+" : ""}${pfMoney(t.pnl, cur)} (${nf(t.cost ? t.pnl / t.cost * 100 : 0, 2)}%)</b></div>${t.miss ? `<div class="warn">${t.miss} posisi tanpa harga</div>` : ""}</div>`).join("");
+  const all = kurs && tot.USD && tot.IDR ? `<p class="small" style="margin-top:8px">Total gabungan (kurs Rp${nf(kurs, 0)}/USD${LS.get("si_kurs") ? "" : " otomatis"}): <b class="mono">Rp${nf(tot.IDR.val + tot.USD.val * kurs, 0)}</b> · untung/rugi <b class="mono ${tot.IDR.pnl + tot.USD.pnl * kurs >= 0 ? "up" : "down"}">Rp${nf(tot.IDR.pnl + tot.USD.pnl * kurs, 0)}</b></p>` : "";
+  const view = LS.get("si_pfv") || "aset", key = (p) => (p.m === "gold" ? "Emas" : p.s) + (p.m === "futures" ? " (F)" : "");
+  const grp = (f, conv = true) => { const g = {}; for (const { p, c } of rows) if (c.val != null && f(p, c)) { const k = key(p); g[k] = (g[k] || 0) + Math.max(0, c.val) * (conv && kurs && c.cur === "USD" ? kurs : 1); } return Object.entries(g).map(([n, v]) => ({ n, v })); };
+  const mk = [...new Set(rows.filter((x) => x.c.val != null).map((x) => x.p.m))];
+  const all0 = grp(() => true).sort((a, b) => b.v - a.v), tv = all0.reduce((a, b) => a + b.v, 0), CM = Object.fromEntries(all0.map((x, i) => [x.n, PFC[i % PFC.length]])); // warna tetap per aset
+  const colr = (arr) => arr.map((x) => ({ ...x, c: CM[x.n] }));
+  const share = (m) => { const v = grp((p) => p.m === m).reduce((a, b) => a + b.v, 0); return kurs || !(tot.USD && tot.IDR) ? ` · ${nf(v / tv * 100, 0)}%` : ""; };
+  const donuts = !mk.length ? "" : view === "pasar" ? mk.map((m) => pfDonut(colr(grp((p) => p.m === m, false)), pfCur(m), PFM[m] + share(m))).join("")
+    : kurs || !(tot.USD && tot.IDR) ? pfDonut(colr(grp(() => true)), kurs || !tot.USD ? "IDR" : "USD", "Total aset") : pfDonut(grp((p, c) => c.cur === "IDR"), "IDR", "Aset Rupiah") + pfDonut(grp((p, c) => c.cur === "USD"), "USD", "Aset Dolar");
+  const alloc = donuts ? `<div class="row" style="margin-top:14px;gap:6px"><b class="small" style="margin-right:auto">Komposisi portofolio</b><button class="chip ${view === "aset" ? "on" : ""}" data-pfv="aset">Total aset</button><button class="chip ${view === "pasar" ? "on" : ""}" data-pfv="pasar">Per pasar</button></div>
+    <div class="pfds">${donuts}</div>${view === "pasar" ? '<p class="tiny mute">Tiap diagram = satu pasar; persentase = porsi tiap aset di dalam pasar tersebut. Angka di judul (mis. "Kripto spot · 40%") = porsi pasar itu dari total portofolio. Warna tiap aset sama di semua diagram.</p>' : ""}${view !== "pasar" && tot.USD && tot.IDR && !kurs ? `<p class="tiny mute">Kurs USD→IDR otomatis belum didapat${FXL ? " (koneksi ke layanan kurs gagal)" : ""} — isi kurs manual untuk menggabungkan semua aset dalam satu diagram.</p>` : ""}` : "";
+  const list = rows.map(({ p, c }, i) => `<div class="item" data-pf="${i}"><div><span class="sym">${esc(p.m === "gold" ? "Emas" : p.s)}</span> <span class="badge ${p.m === "futures" ? (p.side === "SHORT" ? "b-JUAL" : "b-BELI") : "b-PANTAU"}">${p.m === "futures" ? `${p.side} ${c.lev}×` : p.m === "gold" ? "XAU" : PFM[p.m]}</span>${p.m === "futures" && c.val != null && c.val <= 0 ? ' <span class="badge b-JUAL">⚠ lewat likuidasi</span>' : ""}
+    <div class="small">${nf(p.qty, 8)} ${p.m === "idx" ? "lot" : p.m === "gold" ? "oz" : ""} · rata-rata <span class="mono">${px(p.avg)}</span> → <span class="mono"${p.m === "crypto" || p.m === "futures" ? ` data-lp="${esc(p.s)}"` : p.m === "gold" ? ' data-lp="XAU"' : ""}>${px(c.x)}</span></div>
+    ${pfSignal(p)}
+    <div class="tiny mute">${p.m === "futures" ? `Margin ${pfMoney(c.margin, c.cur)} · nominal ${pfMoney(c.cost, c.cur)}` : `Modal ${pfMoney(c.cost, c.cur)}`}${p.date ? " · " + esc(p.date) : ""}${p.note ? " · " + esc(p.note) : ""}</div></div>
+    <div style="text-align:right"><div class="mono" id="pfv_${i}">${pfMoney(c.val, c.cur)}</div><div class="mono ${c.pnl >= 0 ? "up" : "down"}" id="pfp_${i}">${c.pnl == null ? "–" : (c.pnl >= 0 ? "+" : "") + pfMoney(c.pnl, c.cur)}</div><div class="tiny mono ${c.pnl >= 0 ? "up" : "down"}" id="pfq_${i}">${c.pct == null ? "" : (c.pct >= 0 ? "+" : "") + nf(c.pct, 2) + "%"}</div></div></div>`).join("");
+  return `<div class="card"><div class="row"><h2>Portofolio ${ii("pf")}</h2><button class="btn" id="pf_add" style="width:auto;padding:8px 14px">+ Tambah posisi</button></div>
+    ${PF.length ? sum + all + alloc : '<p class="small mute">Belum ada posisi. Tekan <b>+ Tambah posisi</b> untuk mencatat aset yang Anda pegang (kripto, futures, saham IDX/AS, emas).</p>'}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><label class="f" style="margin:0;max-width:240px">Kurs USD→IDR (kosong = otomatis)<input id="pf_kurs" inputmode="decimal" value="${esc(LS.get("si_kurs") || "")}" placeholder="${FX ? "otomatis " + nf(FX.r, 0) : "mis. 16500"}"></label>
+    <span class="sp"></span><button class="chip" id="pf_exp">⬇ Ekspor</button><button class="chip" id="pf_imp">⬆ Impor</button><input type="file" id="pf_file" accept=".json" hidden></div></div>
+    <div class="list" style="margin-top:12px">${list}</div>
+    <p class="tiny mute" style="margin-top:12px">Data portofolio hanya tersimpan di perangkat/browser ini (tidak dikirim ke server). Pakai Ekspor/Impor untuk memindahkan ke perangkat lain. Harga kripto & emas live; saham dari data terakhir dashboard.</p>`;
+}
+function pfUpdate() { // perbarui nilai saat harga live bergerak
+  if (TAB !== "pf") return;
+  const tot = {};
+  PF.forEach((p, i) => { const c = pfCalc(p), v = $("#pfv_" + i), pp = $("#pfp_" + i), q = $("#pfq_" + i); const t = (tot[c.cur] ||= { cost: 0, val: 0, pnl: 0 }); t.cost += c.margin; if (c.val != null) { t.val += c.val; t.pnl += c.pnl; }
+    if (v) v.textContent = pfMoney(c.val, c.cur);
+    if (pp && c.pnl != null) { pp.textContent = (c.pnl >= 0 ? "+" : "") + pfMoney(c.pnl, c.cur); pp.className = "mono " + (c.pnl >= 0 ? "up" : "down"); }
+    if (q && c.pct != null) { q.textContent = (c.pct >= 0 ? "+" : "") + nf(c.pct, 2) + "%"; q.className = "tiny mono " + (c.pct >= 0 ? "up" : "down"); } });
+  for (const [cur, t] of Object.entries(tot)) { const v = $("#pft_v_" + cur), pp = $("#pft_p_" + cur);
+    if (v) v.textContent = pfMoney(t.val, cur); if (pp) { pp.textContent = `${t.pnl >= 0 ? "+" : ""}${pfMoney(t.pnl, cur)} (${nf(t.cost ? t.pnl / t.cost * 100 : 0, 2)}%)`; pp.className = "mono " + (t.pnl >= 0 ? "up" : "down"); } }
+}
+function pfForm(i) {
+  const p = i == null ? { m: "crypto", s: "", side: "LONG", qty: "", avg: "", lev: 1, date: new Date().toISOString().slice(0, 10), note: "", man: "" } : PF[i];
+  const syms = [...new Set([...(D.screener?.crypto || []), ...(D.screener?.idx || []), ...(D.screener?.us || [])].map((r) => r.symbol).concat((D.sop?.rows || []).map((r) => r.symbol)))].sort();
+  $("#sheetbody").innerHTML = `<div class="big">${i == null ? "Tambah posisi" : "Ubah posisi"}</div>
+  <label class="f">Pasar<select id="pf_m">${Object.entries(PFM).map(([k, n]) => `<option value="${k}" ${p.m === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  <label class="f" id="pf_sw">Simbol<input id="pf_s" list="pf_syms" value="${esc(p.s)}" placeholder="mis. BTC, BBCA, NVDA" autocapitalize="characters"></label><datalist id="pf_syms">${syms.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+  <div id="pf_fut" class="row" style="gap:8px"><label class="f" style="flex:1">Posisi<select id="pf_side"><option ${p.side === "LONG" ? "selected" : ""}>LONG</option><option ${p.side === "SHORT" ? "selected" : ""}>SHORT</option></select></label><label class="f" style="flex:1">Leverage (×)<input id="pf_lev" inputmode="decimal" value="${esc(p.lev || 1)}"></label></div>
+  <div class="row" style="gap:8px"><label class="f" style="flex:1"><span id="pf_ql">Jumlah</span><input id="pf_qty" inputmode="decimal" value="${esc(p.qty)}"></label><label class="f" style="flex:1">Harga beli rata-rata<input id="pf_avg" inputmode="decimal" value="${esc(p.avg)}"></label></div>
+  <div class="row" style="gap:8px"><label class="f" style="flex:1">Tanggal<input id="pf_date" type="date" value="${esc(p.date || "")}"></label><label class="f" style="flex:1">Harga sekarang manual (opsional)<input id="pf_man" inputmode="decimal" value="${esc(p.man || "")}" placeholder="bila aset tidak ada di data"></label></div>
+  <label class="f">Catatan<input id="pf_note" value="${esc(p.note || "")}" placeholder="mis. exchange, strategi"></label>
+  <div id="pf_err" class="small down"></div>
+  <div class="row" style="gap:8px;margin-top:10px">${i != null ? '<button class="btn" id="pf_del" style="background:#3a1517;border-color:#7f1d1d">Hapus</button>' : ""}<button class="btn" id="pf_ok">Simpan</button></div>
+  <button class="btn" id="close" style="margin-top:10px">Batal</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true);
+  const sync = () => { const m = $("#pf_m").value; $("#pf_fut").style.display = m === "futures" ? "" : "none"; $("#pf_sw").style.display = m === "gold" ? "none" : "";
+    $("#pf_ql").textContent = m === "idx" ? "Jumlah (lot, 1 lot = 100 lembar)" : m === "gold" ? "Jumlah (troy ons)" : m === "futures" ? "Jumlah koin (ukuran posisi)" : "Jumlah"; };
+  $("#pf_m").onchange = sync; sync();
+  const num = (v) => parseFloat(String(v).trim().replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+  $("#pf_ok").onclick = () => { const m = $("#pf_m").value, s = m === "gold" ? "XAU" : $("#pf_s").value.trim().toUpperCase(), qty = num($("#pf_qty").value), avg = num($("#pf_avg").value);
+    if (!s || !(qty > 0) || !(avg > 0)) { $("#pf_err").textContent = "Isi simbol, jumlah, dan harga beli dengan angka lebih dari 0."; return; }
+    const o = { m, s, qty, avg, side: m === "futures" ? $("#pf_side").value : "LONG", lev: m === "futures" ? Math.max(1, num($("#pf_lev").value) || 1) : 1, date: $("#pf_date").value, note: $("#pf_note").value.trim(), man: num($("#pf_man").value) || null };
+    if (i == null) PF.push(o); else PF[i] = o; pfSave(); $("#sheet").hidden = true; render(); };
+  if (i != null) $("#pf_del").onclick = () => { if (!confirm(`Hapus posisi ${p.s}?`)) return; PF.splice(i, 1); pfSave(); $("#sheet").hidden = true; render(); };
+}
+function pfBind() {
+  if (TAB !== "pf") return;
+  $("#pf_add").onclick = () => pfForm(null);
+  document.querySelectorAll("[data-pf]").forEach((el) => (el.onclick = () => pfForm(+el.dataset.pf)));
+  $("#pf_kurs").onchange = (e) => { LS.set("si_kurs", e.target.value); render(); };
+  document.querySelectorAll("[data-pfv]").forEach((b) => (b.onclick = () => { LS.set("si_pfv", b.dataset.pfv); render(); }));
+  $("#pf_exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(PF, null, 1)], { type: "application/json" })); a.download = "portofolio-smart-invest.json"; a.click(); };
+  $("#pf_imp").onclick = () => $("#pf_file").click();
+  $("#pf_file").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d)) throw 0; PF = d.filter((p) => p && p.s && p.qty > 0 && p.avg > 0); pfSave(); render(); } catch { alert("File tidak valid."); } };
+}
+function toolsPage() {
+  return `<div class="grid g2"><div class="card"><h2>Kalkulator ukuran posisi ${ii("calc")}</h2>
+  <label class="f">Pasar<select id="t_m"><option value="idx">Saham IDX (lot 100 lembar)</option><option value="us">Saham AS</option><option value="crypto">Kripto</option></select></label>
+  <label class="f">Modal total<input id="t_cap" inputmode="decimal" placeholder="mis. 50000000"></label>
+  <label class="f">Risiko per transaksi (%)<input id="t_risk" inputmode="decimal" value="1"></label>
+  <label class="f">Harga entry<input id="t_e" inputmode="decimal"></label>
+  <label class="f">Stop loss<input id="t_sl" inputmode="decimal"></label>
+  <label class="f">Target (opsional)<input id="t_tp" inputmode="decimal"></label>
+  <div id="t_out" class="kv"></div><p class="small mute">Rumus: jumlah = (modal × risiko%) ÷ (entry − stop loss). Biaya transaksi belum termasuk.</p></div>
+  <div class="card"><h2>Tautan</h2><ul class="clean small">
+  <li><a href="https://gayuhlemadi.taile104e1.ts.net" rel="noreferrer">Aplikasi lengkap di laptop</a> — backtest, Tren-Momentum, portofolio (hanya saat laptop menyala & HP tersambung Tailscale)</li>
+  <li>Alert Telegram: <b>@SmartInvestGayuh_bot</b></li></ul>
+  <h2 style="margin-top:16px">Panduan istilah</h2><div>${Object.entries(INFO).map(([k, v]) => `<button class="chip" data-info="${k}" style="margin:3px 2px">${v[0]}</button>`).join("")}</div>
+  <h2 style="margin-top:16px">Sumber data</h2><p class="small mute">Binance/Kraken, Yahoo Finance (tertunda), CoinGecko, DefiLlama, alternative.me, CoinMarketCap, OKX/Bybit. Analisis berbasis aturan, bukan nasihat keuangan.</p>
+  ${(D.errors || []).length ? `<details class="small mute"><summary>Sumber yang gagal pada pembaruan ini (${D.errors.length})</summary><ul class="clean">${D.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}</div></div>`;
+}
+function calc() {
+  const v = (id, money) => { let t = String($("#" + id)?.value || "").trim().replace(/\s/g, ""); const dots = (t.match(/\./g) || []).length;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); else if (dots > 1 || (money && /^\d{1,3}(\.\d{3})+$/.test(t))) t = t.replace(/\./g, ""); return parseFloat(t); };
+  const m = $("#t_m").value, cap = v("t_cap", true), rk = v("t_risk"), e = v("t_e"), sl = v("t_sl"), tp = v("t_tp");
+  const o = $("#t_out"); if (!(cap > 0 && rk > 0 && e > 0 && sl > 0 && e !== sl)) { o.innerHTML = '<div class="small mute">Isi modal, risiko, entry, dan stop loss.</div>'; return; }
+  const riskAmt = cap * rk / 100, per = Math.abs(e - sl); let qty = riskAmt / per;
+  let unit = m === "idx" ? "lot" : m === "crypto" ? "koin" : "lembar", shown = qty;
+  if (m === "idx") { shown = Math.floor(qty / 100); qty = shown * 100; } else if (m === "us") { shown = Math.floor(qty); qty = shown; }
+  const val = qty * e, rr = tp > 0 ? Math.abs(tp - e) / per : null;
+  o.innerHTML = `<div>Jumlah<b class="mono">${nf(shown, m === "crypto" ? 6 : 0)} ${unit}</b></div><div>Nilai posisi<b class="mono">${nf(val, 0)}</b></div><div>Risiko<b class="mono">${nf(qty * per, 0)}</b></div>
+  <div>Porsi modal<b class="mono">${nf(val / cap * 100, 1)}%</b></div>${rr ? `<div>Risk : Reward<b class="mono">1 : ${nf(rr, 2)}</b></div>` : ""}${val > cap ? '<div class="warn">Nilai posisi melebihi modal — perkecil atau perlebar stop.</div>' : ""}`;
+}
+
+/* ---------- detail aset ---------- */
+function explainES(e, tfName) {
+  if (!e) return "";
+  const pos = e.trend === "naik" ? `EMA 13 (${px(e.ema13)}) berada <b>di atas</b> EMA 21 (${px(e.ema21)}) → tren jangka pendek <b class="up">naik</b>` : `EMA 13 (${px(e.ema13)}) berada <b>di bawah</b> EMA 21 (${px(e.ema21)}) → tren jangka pendek <b class="down">turun</b>`;
+  const zone = e.k < 20 ? "di zona <b>jenuh jual</b> (&lt;20)" : e.k > 80 ? "di zona <b>jenuh beli</b> (&gt;80)" : "di area tengah";
+  const cross = e.k > e.d ? "%K di atas %D (momentum menguat)" : "%K di bawah %D (momentum melemah)";
+  const trig = e.buy_trigger ? " Baru terjadi <b class='up'>pemicu beli</b>: %K memotong ke atas %D dari jenuh jual." : e.sell_trigger ? " Baru terjadi <b class='down'>pemicu jual</b>: %K memotong ke bawah %D dari jenuh beli." : e.ema_cross_up ? " EMA 13 <b class='up'>baru saja memotong ke atas</b> EMA 21." : e.ema_cross_down ? " EMA 13 <b class='down'>baru saja memotong ke bawah</b> EMA 21." : "";
+  const act = { BELI: "Setup beli terkonfirmasi menurut aturan. Tetap pasang stop loss di bawah swing low / EMA 21.", JUAL: "Setup jual/keluar terkonfirmasi. Pertimbangkan mengurangi posisi atau tidak masuk.", WASPADA: "Tren masih naik tetapi sudah jenuh beli; hindari kejar harga, tunggu stochastic turun dulu.", PANTAU: "Tren masih turun tetapi sudah jenuh jual; bisa memantul, tunggu EMA 13 kembali di atas EMA 21.", TAHAN: "Tren naik tanpa pemicu baru; yang sudah punya bisa menahan, yang belum tunggu pemicu.", HINDARI: "Tren turun tanpa pemicu; sebaiknya belum masuk." }[e.signal];
+  return `<p><b>${tfName}: ${badge(e.signal)}</b> — ${pos}. Stochastic %K ${nf(e.k, 0)} / %D ${nf(e.d, 0)}, ${zone}; ${cross}.${trig} <i>${act}</i></p>`;
+}
+function explainAsset(m, s, a, rec, score, recom, price, entry, sl, tp1, rr) {
+  const parts = [];
+  if (score != null) { const cat = score >= 85 ? "Strong Opportunity" : score >= 70 ? "Buy Watchlist" : score >= 50 ? "Wait/Neutral" : score >= 30 ? "Weak" : "Avoid"; parts.push(`<p>Skor <b>${nf(score, 0)}</b> masuk kategori <b>${cat}</b>. Rekomendasi saat ini ${badge(recom)}: ${esc(rec?.decision_reason || (recom === "BUY" ? "syarat beli terpenuhi." : "syarat BUY belum lengkap (butuh skor ≥70, teknikal BUY, dan timeframe besar searah)."))}</p>`); }
+  if (entry && entry[1] != null && price != null) { const dist = (price / entry[1] - 1) * 100; parts.push(`<p>Harga sekarang ${px(price)} ${Math.abs(dist) < 0.5 ? "<b>berada di area entry</b>" : dist > 0 ? `<b>${nf(dist, 1)}% di atas</b> area entry (jangan kejar harga)` : `<b>${nf(-dist, 1)}% di bawah</b> area entry`}. Bila membeli, batas rugi di <b class="down">${px(sl)}</b> (${nf(Math.abs((sl / (entry[1]) - 1) * 100), 1)}% dari entry), target pertama <b class="up">${px(tp1)}</b>${rr ? `, risk:reward 1 : ${nf(rr, 2)}` : ""}.</p>`); }
+  const e = esOf(m, s); if (e) { parts.push(TFS.filter(([k]) => e[k]).map(([k, n]) => explainES(e[k], n)).join(""));
+    const sigs = TFS.filter(([k]) => e[k]).map(([k]) => e[k].signal), ups = sigs.filter((x) => ["BELI", "TAHAN", "WASPADA"].includes(x)).length;
+    if (sigs.length > 1) parts.push(`<p><b>Kesimpulan multi-timeframe:</b> ${ups === sigs.length ? "semua timeframe menunjukkan tren naik — arah searah, sinyal lebih kuat." : ups === 0 ? "semua timeframe menunjukkan tren turun — sebaiknya tidak membeli dulu." : `tren naik di ${ups} dari ${sigs.length} timeframe — arah belum searah; ikuti timeframe besar (${e["1w"] ? "mingguan" : "harian"}: ${e["1w"]?.signal || e["1d"]?.signal || "–"}) dan pakai timeframe kecil untuk waktu masuk.`}</p>`); }
+  return parts.join("");
+}
+let CH = { key: null, tf: "1d", range: 90 };
+async function openDetail(key) {
+  const [m, s] = key.split(":"), a = findAsset(m, s), rec = findRec(m, s), t = Object.values(D.trends || {}).find((x) => x && x.symbol === s);
+  const ser = D.series?.[key];
+  const lv = a?.levels || {}, entry = rec?.entry_area || [lv.entry_low, lv.entry_high], sl = rec?.stop_loss ?? lv.stop_loss, tp1 = rec?.tp1 ?? lv.tp1, tp2 = rec?.tp2 ?? lv.tp2;
+  const rr = rec?.risk_reward ?? lv.risk_reward_tp1, price = rec?.price?.value ?? a?.price ?? t?.price ?? lastC(key), recom = rec?.recommendation ?? a?.recommendation ?? t?.recommendation;
+  const score = rec?.score ?? a?.score ?? t?.score, reasons = rec ? [rec.decision_reason] : a?.reasons || [], risks = rec?.main_risks || a?.risks || [];
+  const e = esOf(m, s);
+  // Timeframe grafik: kripto & emas = Futures + Spot (15m–1T, data Binance live); saham = seperti Spot (1J–1T, data server).
+  const cg = m === "crypto" || m === "gold", bsym = m === "gold" ? "XAU" : s;
+  const DTF = cg ? [["15m", "15m"], ["30m", "30m"], ["45m", "45m"], ["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]]
+    : [["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]];
+  CH = { key, tf: CH.key === key && DTF.some(([k]) => k === CH.tf) ? CH.tf : "1d" };
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${m !== "gold" ? wlStar(key) : ""}${esc(m === "gold" ? "Emas" : s)}</div><div class="small mute">${esc(D.names?.[key] || (a?.name && a.name !== s ? a.name : ""))} ${esc(a?.sector || "")} · ${MK[m]}</div></div>
+    ${score != null ? `<div style="text-align:right"><div class="score mono" style="color:${col(score)};font-size:24px">${nf(score, 0)} ${ii("score")}</div>${badge(recom)} ${ii("rec")}</div>` : ""}</div>
+    <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800"${m === "crypto" || m === "gold" ? ` data-lp="${esc(s)}"` : ""}>${px(price)}</span><span class="small">${pct(changeOf(ser, 1))} 1h · ${pct(changeOf(ser, 7), 1)} 7h · ${pct(changeOf(ser, 30), 1)} 30h</span></div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="ranges">${DTF.map(([tf, n]) => `<button data-tf="${tf}" class="${CH.tf === tf ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+    <div id="chartwrap" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
+    <div class="legend tiny mute">${m === "crypto" || m === "gold" ? '<span><i style="background:#f1f5f9"></i>EMA 13</span><span><i style="background:#c084fc"></i>EMA 21</span><span><i style="background:#e8eef5"></i>%K</span><span><i style="background:#a78bfa"></i>%D</span><span class="up">▲B pemicu beli</span><span class="down">▼S pemicu jual</span>' : ""}<span>↔ geser · 🤏 cubit/scroll untuk zoom${m === "crypto" || m === "gold" ? " · candle terakhir live" : ""}</span></div>
+    ${e ? `<h2 style="margin-top:14px">Tren-Momentum · EMA 13/21 + Stoch 5,3,3 ${ii("es")}</h2><div class="es">${TFS.filter(([tf]) => e[tf]).map(([tf, n]) => { const x = e[tf]; return `<div data-info="es"><div class="tiny mute">${n}</div>${badge(x.signal)}<div class="tiny mono" style="margin-top:4px">EMA13 ${px(x.ema13)} · EMA21 ${px(x.ema21)}<br>%K ${nf(x.k, 0)} · %D ${nf(x.d, 0)}</div></div>`; }).join("")}</div>` : ""}
+    <div class="explain"><b>Penjelasan</b>${explainAsset(m, s, a, rec, score, recom, price, entry, sl, tp1, rr)}</div>
+    <div class="kv"><div data-info="entry">Area entry<b class="mono">${entry[0] != null ? px(entry[0]) + "–" + px(entry[1]) : "–"}</b></div><div data-info="sl">Stop loss<b class="mono down">${px(sl)}</b></div>
+    <div data-info="tp">Target 1<b class="mono up">${px(tp1)}</b></div><div data-info="tp">Target 2<b class="mono up">${px(tp2)}</b></div><div data-info="rr">Risk : Reward<b class="mono">${rr ? "1 : " + nf(rr, 2) : "–"}</b></div>
+    <div data-info="conf">Keyakinan<b class="mono">${nf(rec?.confidence_pct ?? a?.confidence, 0)}%</b></div><div data-info="trend">Tren<b>${esc(a?.trend || t?.trend || "–")}</b></div><div data-info="score">Kategori<b>${esc(a?.category || "–")}</b></div></div>
+    ${reasons.length ? `<h2>Alasan</h2><ul class="clean small">${reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${risks.length ? `<h2 style="margin-top:12px">Risiko</h2><ul class="clean small">${risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${(a?.flags || []).filter((f) => FLAG[f]).length ? `<div style="margin-top:8px">${a.flags.filter((f) => FLAG[f]).map((f) => `<span class="pill" data-info="flags">${FLAG[f]}</span>`).join("")}</div>` : ""}
+    <div class="row" style="margin-top:16px"><span class="small mute">${esc(a?.source || rec?.price?.source || t?.source || "")}</span>
+    <button class="ib" id="tocalc">Hitung ukuran posisi</button></div>
+    <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; liveApply(false);
+  $("#close").onclick = () => ($("#sheet").hidden = true);
+  const stb = $("#sheetbody [data-star]"); if (stb) stb.onclick = (ev) => { ev.stopPropagation(); wlToggle(key); stb.classList.toggle("on", WL.has(key)); stb.textContent = WL.has(key) ? "★" : "☆"; render(); };
+  $("#tocalc").onclick = () => { $("#sheet").hidden = true; go("tools"); $("#t_m").value = m; const r6 = (x) => (x == null ? "" : String(+Number(x).toPrecision(6))); $("#t_e").value = r6(entry[1] ?? price); $("#t_sl").value = r6(sl); $("#t_tp").value = r6(tp1); calc(); };
+  const DN = { "15m": "15 menit", "30m": "30 menit", "45m": "45 menit", "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan", "1M": "bulanan", "1Y": "tahunan" };
+  const FOC = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 150, "1d": 180, "1w": 156, "1M": 120, "1Y": 30 };
+  const paint = async () => {
+    const tf = CH.tf, wrap = $("#chartwrap"); if (!wrap) return;
+    let cs = null, fromB = false;
+    if (cg) { try { cs = await getBars(bsym, tf); fromB = !!cs?.c?.length; } catch { cs = null; } }
+    if (!fromB) cs = C?.[key]?.[tf];
+    if (tf !== CH.tf || CH.key !== key || !$("#chartwrap")) return;
+    if (!cs || !cs.c?.length) { chartKill(); wrap.innerHTML = `<div class="empty small">Grafik ${DN[tf] || tf} untuk ${esc(m === "gold" ? "Emas" : s)} belum tersedia.</div>`; return; }
+    const plan = tf !== "1Y" ? (fibJS(cs) || mkPlan(null, entry[0], entry[1], null, sl, tp1, tp2)) : null;
+    tvChart(wrap, cs, { plan, levels: tf !== "1Y" && !plan ? [{ n: "entry", v: entry[1], c: "#38bdf8" }, { n: "SL", v: sl, c: "#f04444" }, { n: "TP1", v: tp1, c: "#22c55e" }, { n: "TP2", v: tp2, c: "#16a34a" }] : [],
+      showInd: cg && tf !== "1Y", intraday: ["15m", "30m", "45m", "1h", "4h"].includes(tf), focus: FOC[tf] || 120, key, tf,
+      live: cg ? toB(bsym) : "", kline: cg && bsym !== "XAU" && tf !== "45m" && tf !== "1Y" });
+  };
+  document.querySelectorAll("#ranges button").forEach((b) => (b.onclick = () => { CH.tf = b.dataset.tf; document.querySelectorAll("#ranges button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  try { await loadCharts(); } catch (err) { if (!cg) { const w = $("#chartwrap"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; return; } }
+  if (!cg) { // saham: sembunyikan timeframe yang datanya belum ada (1J/4J hanya untuk saham watchlist)
+    document.querySelectorAll("#ranges button").forEach((b) => { if (!C?.[key]?.[b.dataset.tf]) b.style.display = "none"; });
+    if (!C?.[key]?.[CH.tf]) { CH.tf = "1d"; document.querySelectorAll("#ranges button").forEach((x) => x.classList.toggle("on", x.dataset.tf === "1d")); }
+  }
+  paint();
+}
+$("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
+const sbigSet = (on) => { $("#sheet").classList.toggle("wide", on); $("#sbig").textContent = on ? "⤡ Perkecil" : "⤢ Perbesar"; };
+sbigSet(LS.get("si_big") === "1");
+$("#sbig").onclick = (e) => { e.stopPropagation(); const on = !$("#sheet").classList.contains("wide"); LS.set("si_big", on ? "1" : "0"); sbigSet(on); };
+
+/* ---------- Screening SOP futures ---------- */
+const SF = { tier: 0 };
+const TIERN = { 1: "TIER 1 · PRIME", 2: "TIER 2 · ON WATCH", 3: "TIER 3 · RADAR" };
+const tierB = (t) => `<span class="badge tb${t}">${TIERN[t] || "–"}</span>`;
+const sideB = (s) => s === "bullish" ? '<span class="badge b-BELI">LONG</span>' : s === "bearish" ? '<span class="badge b-JUAL">SHORT</span>' : '<span class="badge b-HINDARI">TIDAK JELAS</span>';
+const FCOL = { nolong: "down", potlong: "up", netral: "up", agak: "warn", agakneg: "warn" };
+const ck = (ok) => ok === true ? '<b class="up">✓</b>' : ok === false ? '<b class="down">✗</b>' : '<b class="mute">–</b>';
+function sopPage() {
+  if (FM === "tr") return fmSwitch() + trPage();
+  return fmSwitch() + sopPage1();
+}
+function sopPage1() {
+  const S = D.sop; if (!S) return `<div class="card empty">Data screening belum tersedia — tunggu pembaruan berikutnya (±30 menit).</div>`;
+  let rows = S.rows.slice();
+  if (SF.tier === "ready") rows = rows.filter((r) => r.ready); else if (SF.tier) rows = rows.filter((r) => r.tier === SF.tier);
+  const steps = [["Volume", "sop_vol"], ["Funding", "sop_fund"], ["OI", "sop_oi"], ["Likuiditas", "sop_liq"], ["Struktur", "sop_struct"], ["Trigger", "sop_trig"], ["Risk", "sop_risk"]];
+  const b = S.btc;
+  const head = `<div class="card"><h2>Screening SOP futures ${ii("sop")}</h2>
+    <div class="small">${S.rows.length} koin perpetual dengan volume terbesar · ${esc(S.source)} · ${wib(S.generated_at)}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px">${steps.map(([n, k], i) => `<button class="chip" data-info="${k}"><b>${i + 1}</b> ${n}</button>`).join("")}</div>
+    ${b ? `<div class="small" style="margin-top:6px">BTC ${pct(b.chg24)} 24j · funding <b>${b.funding == null ? "–" : nf(b.funding, 4) + "%"}</b> · volume futures ${usd(b.vol24)} · OI ${usd(b.oi)}</div>` : ""}</div>
+  <div class="toolbar" style="margin-top:12px">${[[0, `Semua ${S.rows.length}`], ["ready", `🎯 Siap entry ${S.rows.filter((r) => r.ready).length}`], [1, `Tier 1 ${S.counts[1] ?? 0}`], [2, `Tier 2 ${S.counts[2] ?? 0}`], [3, `Tier 3 ${S.counts[3] ?? 0}`]].map(([k, n]) => `<button class="chip ${SF.tier === k ? "on" : ""}" data-tierf="${k}">${n}</button>`).join("")}</div>`;
+  const list = rows.map((r) => { const fs = r.funding_status || {}, sc = r.scenario;
+    return `<div class="item" data-sop="${esc(r.symbol)}"><div><span class="sym">${esc(r.symbol)}</span> ${sideB(r.side)} ${r.ready ? '<span class="badge b-BELI">🎯 TRIGGER</span>' : ""}
+    <div class="small"><span class="mono" data-lp="${esc(r.symbol)}">${px(r.price)}</span> · ${pct(r.chg24)} · vol ${usd(r.vol24)}</div>
+    <div class="tiny" style="margin-top:3px">Funding <b class="${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"} ${esc(fs.label || "")}</b> · OI 24j ${pct(r.oi_c24, 1)}${sc ? ` · <span class="mute">${esc(sc.label)}</span>` : ""}</div>
+    <div class="tiny mute">Struktur 4J ${r.st4 ? esc(r.st4.labels.join("+") + " " + r.st4.trend) + (r.st4.event ? " · " + esc(r.st4.event) : "") : "–"}</div>
+    <div class="tiny" style="margin-top:3px">${esc(r.action)}</div>${r.plan ? planChip(planFrom(r.side === "bearish" ? "SHORT" : "LONG", r.plan), r.price) : ""}</div>
+    <div style="text-align:right">${tierB(r.tier)}${r.plan ? `<div class="tiny mono" style="margin-top:6px">R:R 1:${nf(r.plan.rr, 2)}</div>` : ""}</div></div>`; }).join("");
+  return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
+  <p class="tiny mute" style="margin-top:12px">Heatmap likuidasi Coinglass berbayar, jadi zona likuiditas di sini adalah perkiraan dari equal high/low. Untuk altcoin, utamakan spot/tanpa leverage. Bukan perintah transaksi.</p>`;
+}
+/* ---------- Futures metode ke-2: Technical Research 5 tahap (cloud/tr5.py) ---------- */
+let FM = LS.get("si_fm") || "sop"; const TRF = { s: "" };
+const TRST = { "SIAP ENTRY": ["b-BELI", "🎯 SIAP ENTRY"], "TUNGGU TRIGGER": ["b-WASPADA", "⏳ TUNGGU TRIGGER"], "TUNGGU AREA": ["b-PANTAU", "📍 TUNGGU AREA"], "HINDARI": ["b-HINDARI", "⛔ HINDARI"] };
+const TRORD = { "SIAP ENTRY": 0, "TUNGGU TRIGGER": 1, "TUNGGU AREA": 2, "HINDARI": 3 };
+const trB = (s) => `<span class="badge ${(TRST[s] || [])[0] || "b-HINDARI"}">${(TRST[s] || [])[1] || esc(s)}</span>`;
+const biasB = (b) => b === "LONG" ? '<span class="badge b-BELI">LONG</span>' : b === "SHORT" ? '<span class="badge b-JUAL">SHORT</span>' : '<span class="badge b-HINDARI">NETRAL</span>';
+const fmSwitch = () => `<div class="seg" style="margin-bottom:12px;width:100%;display:flex"><button data-fm="sop" class="${FM === "sop" ? "on" : ""}" style="flex:1">① Screening SOP</button><button data-fm="tr" class="${FM === "tr" ? "on" : ""}" style="flex:1">② Technical Research 5 tahap</button></div>`;
+function trPage() {
+  const S = D.sop, all = (S?.rows || []).map((r) => r.tr5).filter(Boolean);
+  if (!all.length) return `<div class="card empty">Analisa Technical Research belum tersedia — tunggu pembaruan berikutnya (±3 menit).</div>`;
+  const cnt = (s) => all.filter((t) => t.status === s).length;
+  let rows = TRF.s ? all.filter((t) => t.status === TRF.s || t.bias === TRF.s) : all.slice();
+  rows.sort((a, b) => (TRORD[a.status] ?? 9) - (TRORD[b.status] ?? 9) || b.score - a.score);
+  const steps = [["Trend", "tr_1"], ["Area", "tr_2"], ["Pattern", "tr_3"], ["Trigger", "tr_4"], ["Entry/Exit", "tr_5"]];
+  const head = `<div class="card"><h2>Technical Research 5 tahap ${ii("tr")}</h2>
+    <div class="small">${all.length} koin futures · dari materi Technical Research Modul 1–5 · ${wib(S.generated_at)}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px">${steps.map(([n, k], i) => `<button class="chip" data-info="${k}"><b>${i + 1}</b> ${n}</button>`).join("")}</div>
+    <p class="tiny mute" style="margin:6px 0 0">Contoh alur: trend bullish → harus LONG → cari area support → cari pattern → tunggu trigger (oversold/hammer di 15M) → eksekusi.</p></div>
+  <div class="toolbar" style="margin-top:12px">${[["", `Semua ${all.length}`], ["SIAP ENTRY", `🎯 Siap entry ${cnt("SIAP ENTRY")}`], ["TUNGGU TRIGGER", `⏳ Tunggu trigger ${cnt("TUNGGU TRIGGER")}`], ["TUNGGU AREA", `📍 Tunggu area ${cnt("TUNGGU AREA")}`], ["LONG", "LONG"], ["SHORT", "SHORT"], ["HINDARI", `⛔ Hindari ${cnt("HINDARI")}`]].map(([k, n]) => `<button class="chip ${TRF.s === k ? "on" : ""}" data-trf="${k}">${n}</button>`).join("")}</div>`;
+  const list = rows.map((t) => { const z = t.area?.zone, p = t.plan;
+    return `<div class="item" data-tr="${esc(t.symbol)}"><div><span class="sym">${esc(t.symbol)}</span> ${biasB(t.bias)}
+    <div class="small"><span class="mono" data-lp="${esc(t.symbol)}">${px(t.price)}</span> · trend ${esc(t.trend.weekly || "–")} (Mg) / ${esc(t.trend.daily || "–")} (H) · confluence ${esc(t.trend.confluence)}</div>
+    <div class="tiny" style="margin-top:3px">${z ? `Area ${t.bias === "SHORT" ? "resistance" : "support"} <span class="mono">${px(z.lo)}–${px(z.hi)}</span> · ${z.n} jenis metode${z.dist ? ` · ${z.dist > 0 ? "+" : ""}${nf(z.dist, 2)}%` : " · harga di area"}` : "Belum ada area kuat"}</div>
+    <div class="tiny mute">${t.patterns.length ? "Pattern: " + t.patterns.map((x) => esc(x.name) + " " + x.tf).join(", ") : "Pattern: –"} · Trigger: ${t.triggers.length ? esc(t.triggers.slice(0, 2).map((x) => x.name).join(", ")) : "–"}</div>
+    <div class="tiny" style="margin-top:3px">${esc(t.why)}</div>${p && z ? planChip(p.tps ? planFrom(t.bias, p) : mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2), t.price) : ""}</div>
+    <div style="text-align:right">${trB(t.status)}<div class="score mono" style="color:${col(t.score)};margin-top:4px">${t.score}</div>${p ? `<div class="tiny mono">R:R 1:${nf(p.rr, 2)}${p.rr2 > p.rr ? ` / ${nf(p.rr2, 1)}` : ""}</div>` : ""}</div></div>`; }).join("");
+  return head + `<div class="list">${list || '<div class="empty">Tidak ada koin di kategori ini.</div>'}</div>
+  <p class="tiny mute" style="margin-top:12px">Pola & area dideteksi otomatis dari swing point (bukan gambar manual), jadi selalu cek grafik. Skor 0–100 = trend 30 + area 25 + pattern 15 + trigger 15 + R:R 15. Bukan perintah transaksi.</p>`;
+}
+async function openTr(sym) {
+  const r = (D.sop?.rows || []).find((x) => x.symbol === sym), t = r?.tr5; if (!t) return;
+  const T = t.trend, A = t.area, z = A.zone, p = t.plan, want = t.bias === "LONG" ? "bullish" : t.bias === "SHORT" ? "bearish" : "";
+  const vote = (v) => v > 0 ? '<b class="up">▲</b>' : v < 0 ? '<b class="down">▼</b>' : '<b class="mute">●</b>';
+  const zl = (a) => (a || []).map((x) => `<li><span class="mono">${px(x.lo)}–${px(x.hi)}</span> · ${x.n} jenis (${esc(x.fam.join(", "))}) · ${x.dist > 0 ? "+" : ""}${nf(x.dist, 2)}%<br><span class="tiny mute">${esc(x.by.join(" · "))}</span></li>`).join("") || "<li class='mute'>–</li>";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(sym)}</div><div class="small mute">Technical Research 5 tahap · perpetual</div></div><div style="text-align:right">${trB(t.status)}<div style="margin-top:4px">${biasB(t.bias)} <b class="mono" style="color:${col(t.score)}">${t.score}</b></div></div></div>
+  <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800" data-lp="${esc(sym)}">${px(t.price)}</span></div>
+  <div class="explain"><b>Keputusan</b><p>${esc(t.why)}</p></div>
+  <div class="row" style="flex-wrap:wrap"><div class="seg" id="trr">${[["15m", "15m"], ["30m", "30m"], ["45m", "45m"], ["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+  <div id="trchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
+  <div class="legend tiny mute"><span><i style="background:#f97316"></i>zona entry</span><span><i style="background:#f04444"></i>SL</span><span><i style="background:#2dd4bf"></i>TP1–TP4</span><span><i style="background:#f1f5f9"></i>EMA 13</span><span><i style="background:#c084fc"></i>EMA 21</span></div>
+  <h2 style="margin-top:14px">${ck(T.ok)} 1 · Trend (Mingguan + Harian) ${ii("tr_1")}</h2>
+  <p class="small">Bias <b>${esc(t.bias)}</b> · confluence <b>${esc(T.confluence)}</b> (skor ${T.votes > 0 ? "+" : ""}${T.votes} dari ±${T.max})</p>
+  <ul class="clean small">${T.items.map((i) => `<li>${vote(i.vote)} <b>${esc(i.name)}</b>${i.w > 1 ? ` <span class="tiny mute">(bobot ${i.w})</span>` : ""} — ${esc(i.detail)}</li>`).join("")}</ul>
+  <h2 style="margin-top:14px">${ck(A.ok)} 2 · Area ${ii("tr_2")}</h2>
+  ${z ? `<p class="small">Area ${t.bias === "SHORT" ? "resistance/supply (jual)" : "support/demand (beli)"}: <b class="mono">${px(z.lo)}–${px(z.hi)}</b> · ${A.at ? "<b class='up'>harga sudah di area</b>" : `jarak ${z.dist > 0 ? "+" : ""}${nf(z.dist, 2)}%`}<br><span class="tiny">Bertemu ${z.n} jenis metode: ${esc(z.fam.join(", "))}</span><br><span class="tiny mute">${esc(z.by.join(" · "))}</span></p>` : '<p class="small mute">Belum ada area yang sejalan dengan bias.</p>'}
+  <details class="small"><summary>Semua area terdekat</summary><b>Resistance / supply</b><ul class="clean">${zl(A.resistances)}</ul><b>Support / demand</b><ul class="clean">${zl(A.supports)}</ul>
+  <p class="tiny mute">EMA 13/21 (4J): <span class="mono">${px(A.ema13)} / ${px(A.ema21)}</span>${A.fib ? ` · Fibonacci 0,5–0,618: <span class="mono">${px(A.fib.lo)}–${px(A.fib.hi)}</span>` : ""}${T.trendline ? ` · Trendline ${esc(T.trendline.kind)}: <span class="mono">${px(T.trendline.value)}</span>` : ""} · ATR 4J ${nf(A.atr4_pct, 2)}%</p></details>
+  <h2 style="margin-top:14px">${ck(t.patterns.length ? t.pattern_ok : null)} 3 · Pattern ${ii("tr_3")}</h2>
+  ${t.patterns.length ? `<ul class="clean small">${t.patterns.map((x) => `<li><b class="${x.dir === want ? "up" : want ? "down" : ""}">${esc(x.name)}</b> <span class="tiny mute">${x.tf} · ${x.kind === "reversal" ? "reversal" : "continuation"} ${x.dir} · ${esc(x.status)}</span><br><span class="tiny">${esc(x.detail)}</span></li>`).join("")}</ul>${t.pattern_conflict ? '<p class="tiny warn">Ada pola yang berlawanan dengan bias — kurangi ukuran posisi atau tunggu konfirmasi.</p>' : ""}` : '<p class="small mute">Tidak terdeteksi pola yang jelas (pattern bersifat pendukung, bukan syarat wajib).</p>'}
+  <h2 style="margin-top:14px">${ck(t.trigger_ok)} 4 · Trigger ${ii("tr_4")}</h2>
+  ${t.triggers.length ? `<ul class="clean small">${t.triggers.map((x) => `<li><b>${esc(x.name)}</b> <span class="tiny mute">${x.tf} · ${esc(x.src)}${x.ago ? ` · ${x.ago} candle lalu` : ""}</span><br><span class="tiny">${esc(x.detail)}</span></li>`).join("")}</ul>` : `<p class="small mute">Belum ada trigger. Tunggu ${t.bias === "SHORT" ? "hanging man / shooting star / bearish engulfing, RSI turun dari > 70" : "hammer / inverted hammer / bullish engulfing, RSI naik dari < 30"} saat harga di area.</p>`}
+  <h2 style="margin-top:14px">${ck(p ? p.rr_ok : null)} 5 · Entry / exit ${ii("tr_5")}</h2>
+  ${p ? `<div class="kv"><div data-info="entry">Entry (${t.bias === "SHORT" ? "di resistance" : "di support"})<b class="mono">${px(p.entry)}</b></div>
+    <div data-info="sl">Stop loss<b class="mono down">${px(p.sl)} <span class="tiny">(${nf(p.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(p.tp1)}</b></div><div data-info="tp">TP2<b class="mono up">${px(p.tp2)}</b></div>${p.tp3 ? `<div data-info="tp">TP3<b class="mono up">${px(p.tp3)}</b></div>` : ""}${p.tp4 ? `<div data-info="tp">TP4<b class="mono up">${px(p.tp4)}</b></div>` : ""}
+    <div data-info="rr">R:R ${p.tps ? "TP2 / TP" + p.tps.length : "TP1 / TP2"}<b class="mono ${p.rr_ok ? "up" : "down"}">1:${nf(p.rr, 2)} / 1:${nf(p.rr2, 2)}</b></div><div>ATR 4J<b class="mono">${nf(p.atr_pct, 2)}%</b></div></div>
+    <p class="tiny mute">SL di balik swing ${t.bias === "SHORT" ? "high" : "low"} terdekat dan minimal sejauh ATR (${nf(p.atr_pct, 2)}%) agar tidak kena stop hunt. Target dari ${esc(p.tp_src)}. Minimal 1:2, ideal 1:3 (risiko 1% / trade).</p>${fibBox(p, t.bias !== "SHORT")}
+    <div class="card" style="margin-top:6px"><h2>Ukuran posisi</h2><div class="row" style="gap:8px"><label class="f" style="flex:1;margin:0">Modal (USD)<input id="sz_cap" inputmode="decimal" value="${esc(LS.get("si_capusd") || "")}" placeholder="mis. 5000"></label><label class="f" style="width:90px;margin:0">Risiko %<input id="sz_r" inputmode="decimal" value="${esc(LS.get("si_riskp") || "1")}"></label></div><div id="sz_out" class="kv"></div></div>` : '<p class="small mute">Belum ada rencana (bias netral atau area belum ada).</p>'}
+  <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; liveApply(false); $("#close").onclick = () => ($("#sheet").hidden = true);
+  const size = () => { const o = $("#sz_out"); if (!o || !p) return; const num = (v) => parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+    const cap = num($("#sz_cap").value), rk = num($("#sz_r").value); LS.set("si_capusd", $("#sz_cap").value); LS.set("si_riskp", $("#sz_r").value);
+    if (!(cap > 0 && rk > 0)) { o.innerHTML = '<div class="small mute">Isi modal untuk menghitung.</div>'; return; }
+    const per = Math.abs(p.entry - p.sl), risk = cap * rk / 100, qty = risk / per, nom = qty * p.entry, lev = nom / cap;
+    o.innerHTML = `<div>Risiko maks<b class="mono">$${nf(risk, 2)}</b></div><div>Jumlah<b class="mono">${nf(qty, 6)} ${esc(sym)}</b></div><div>Nominal posisi<b class="mono">$${nf(nom, 2)}</b></div>
+    <div>Leverage efektif<b class="mono ${lev > 5 ? "down" : lev > 3 ? "warn" : "up"}">${nf(lev, 2)}×</b></div><div>Potensi TP1<b class="mono up">$${nf(qty * Math.abs(p.tp1 - p.entry), 2)}</b></div>
+    ${rk > 2 ? '<div class="warn">Risiko di atas 2% per trade.</div>' : ""}${lev > 5 ? '<div class="warn">Leverage efektif > 5× — perkecil posisi.</div>' : ""}`; };
+  if (p) { $("#sz_cap").oninput = $("#sz_r").oninput = size; size(); }
+  const paint = async () => { const w = $("#trchart"); if (!w) return; const tf = SOPCH; let cs = null;
+    try { cs = await getBars(sym, tf); } catch { cs = (C?.[`crypto:${sym}`] || {})[tf] || (C?.[`sop:${sym}`] || {})[tf]; }
+    if (tf !== SOPCH || !$("#trchart")) return;
+    if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${tf} untuk ${esc(sym)} belum tersedia.</div>`; return; }
+    const n = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 120, "1d": 180, "1w": 156 }[tf];
+    const plan = p && z ? (p.tps ? planFrom(t.bias, p) : mkPlan(t.bias, z.lo, z.hi, p.entry, p.sl, p.tp1, p.tp2)) : null;
+    tvChart(w, cs, { levels: plan || !z ? [] : [{ n: "area", v: z.hi, c: "#22c55e" }, { n: "", v: z.lo, c: "#22c55e" }], plan, showInd: true, intraday: !["1d", "1w"].includes(tf), focus: n, key: "tr:" + sym, tf, live: sym, kline: tf !== "45m" }); };
+  document.querySelectorAll("#trr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#trr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  try { await loadCharts(); } catch {} paint();
+}
+let SOPCH = "4h"; // Futures: 15m, 30m, 45m, 1J, 4J (data langsung Binance; 45m digabung dari 15m)
+async function openSop(sym) {
+  const r = (D.sop?.rows || []).find((x) => x.symbol === sym); if (!r) return;
+  const pl = r.plan, fs = r.funding_status || {}, sc = r.scenario, lv = r.levels || {};
+  const lvl = (a) => (a || []).map((v) => px(v)).join(" · ") || "–";
+  const liq = (a) => (a || []).map((c) => `${px(c.lo)}–${px(c.hi)} (${c.n}×)`).join(" · ") || "–";
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${esc(sym)}</div><div class="small mute">Perpetual · ${esc(r.funding_src || "")}</div></div><div style="text-align:right">${tierB(r.tier)}<div style="margin-top:4px">${sideB(r.side)}</div></div></div>
+  <div class="row" style="margin-top:10px"><span class="mono" style="font-size:22px;font-weight:800" data-lp="${esc(sym)}">${px(r.price)}</span><span class="small">${pct(r.chg24)} 24j · vol ${usd(r.vol24)} · OI ${usd(r.oi)}</span></div>
+  <div class="explain"><b>${r.ready ? "🎯 " : ""}Keputusan</b><p>${esc(r.tier_why)}</p><p><b>${esc(r.action)}</b></p>${r.quant ? `<p class="tiny mute">${esc(r.quant)} (quant trigger: harga + OI + funding).</p>` : ""}</div>
+  <div class="row" style="flex-wrap:wrap"><div class="seg" id="sopr">${[["15m", "15m"], ["30m", "30m"], ["45m", "45m"], ["1h", "1J"], ["4h", "4J"]].map(([k, n]) => `<button data-sc="${k}" class="${SOPCH === k ? "on" : ""}">${n}</button>`).join("")}</div>${ii("chart")}</div>
+  <div id="sopchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div>
+  <div class="legend tiny mute"><span><i style="background:#f97316"></i>zona entry</span><span><i style="background:#f04444"></i>SL</span><span><i style="background:#2dd4bf"></i>TP1–TP4</span><span><i style="background:#f1f5f9"></i>EMA 13</span><span><i style="background:#c084fc"></i>EMA 21</span></div>
+  <h2 style="margin-top:14px">Checklist SOP ${ii("sop")}</h2>
+  <div>${r.checks.map((c) => `<div class="row small" style="align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)"><span style="width:18px">${ck(c.ok)}</span><span style="flex:1"><b>${esc(c.title)}</b>${c.core ? "" : ' <span class="tiny mute">(pendukung)</span>'}<br><span class="mute">${esc(c.detail)}</span></span></div>`).join("")}</div>
+  ${pl ? `<h2 style="margin-top:14px">Rencana setup ${ii("sop_risk")}</h2><div class="kv">
+    <div data-info="entry">Zona ${r.side === "bearish" ? "supply" : "demand"}<b class="mono">${px(pl.zone_lo)}–${px(pl.zone_hi)}</b></div><div data-info="sop_trig">Alert sentuh<b class="mono">${px(pl.alert)}</b></div>
+    <div data-info="sl">Invalidasi (close 4J)<b class="mono down">${px(pl.invalidation)}</b></div><div data-info="entry">Entry (limit)<b class="mono">${px(pl.entry)}</b></div>
+    <div data-info="sl">Stop loss<b class="mono down">${px(pl.sl)} <span class="tiny">(${nf(pl.sl_pct, 2)}%)</span></b></div><div data-info="tp">TP1<b class="mono up">${px(pl.tp1)}</b></div>
+    <div data-info="tp">TP2<b class="mono up">${px(pl.tp2)}</b></div>${pl.tp3 ? `<div data-info="tp">TP3<b class="mono up">${px(pl.tp3)}</b></div>` : ""}${pl.tp4 ? `<div data-info="tp">TP4<b class="mono up">${px(pl.tp4)}</b></div>` : ""}<div data-info="rr">Risk : Reward${pl.tps ? " (TP2)" : ""}<b class="mono ${pl.rr_ok ? "up" : "down"}">1 : ${nf(pl.rr, 2)}</b></div></div>
+    <p class="tiny mute">Target dari ${esc(pl.tp_from)}. ${pl.tps ? "SL di balik titik awal impuls − 0,2× ATR." : "SL di luar swing + buffer 0,3× ATR (anti stop hunt)."}</p>${fibBox(pl, r.side !== "bearish")}
+    <div class="card" style="margin-top:6px"><h2>Ukuran posisi ${ii("sop_risk")}</h2><div class="row" style="gap:8px"><label class="f" style="flex:1;margin:0">Modal (USD)<input id="sz_cap" inputmode="decimal" value="${esc(LS.get("si_capusd") || "")}" placeholder="mis. 5000"></label><label class="f" style="width:90px;margin:0">Risiko %<input id="sz_r" inputmode="decimal" value="${esc(LS.get("si_riskp") || "1")}"></label></div><div id="sz_out" class="kv"></div></div>` : ""}
+  <h2 style="margin-top:14px">Data futures</h2><div class="kv">
+    <div data-info="sop_fund">Funding /8 jam<b class="mono ${FCOL[fs.code] || ""}">${r.funding == null ? "–" : nf(r.funding, 4) + "%"}</b><span class="tiny">${esc(fs.label || "")} · risiko ${esc(r.funding_risk || "–")}</span></div>
+    <div data-info="sop_oi">OI 4 jam<b class="mono">${pct(r.oi_c4, 1)}</b></div><div data-info="sop_oi">OI 24 jam<b class="mono">${pct(r.oi_c24, 1)}</b></div>
+    <div data-info="sop_vol">Volume / M.cap<b class="mono">${r.vol_mcap == null ? "–" : nf(r.vol_mcap, 1) + "%"}</b></div></div>
+  ${sc ? `<p class="small"><b>${esc(sc.label)}</b> — ${esc(sc.read)} <span class="tiny mute">(${esc(r.oi_src || "")})</span></p>` : ""}
+  <p class="small mute">${esc(fs.note || "")}</p>
+  <h2 style="margin-top:14px">Struktur & area ${ii("sop_struct")}</h2>
+  <ul class="clean small"><li>4 jam: <b>${r.st4 ? esc(r.st4.labels.join(" + ") + " → " + r.st4.trend) : "–"}</b>${r.st4?.event ? ` · ${esc(r.st4.event)} (${r.st4.event_bars_ago} candle lalu)` : ""}</li>
+  <li>Harian: <b>${r.std ? esc(r.std.labels.join(" + ") + " → " + r.std.trend) : "–"}</b>${r.std?.event ? ` · ${esc(r.std.event)}` : ""}</li>
+  ${r.es4 ? `<li>Tren-Momentum 4 jam: ${badge(r.es4)}</li>` : ""}
+  <li>Resistance: <span class="mono">${lvl(lv.resistance)}</span></li><li>Support: <span class="mono">${lvl(lv.support)}</span></li>
+  <li>Likuiditas atas (perkiraan): <span class="mono">${liq(lv.liq_above)}</span> ${ii("sop_liq")}</li><li>Likuiditas bawah (perkiraan): <span class="mono">${liq(lv.liq_below)}</span></li>
+  ${r.fib ? `<li>Fib 0,5–0,618 (money magnet): <span class="mono">${px(r.fib.lo)}–${px(r.fib.hi)}</span></li>` : ""}
+  ${r.st4 ? `<li>ATR 4 jam: ${nf(r.st4.atr_pct, 2)}% · EMA 21 4J: <span class="mono">${px(r.st4.ema21)}</span></li>` : ""}</ul>
+  <h2 style="margin-top:14px">Trigger entry 1 jam ${ii("sop_trig")}</h2>
+  ${r.triggers.length ? `<ul class="clean small">${r.triggers.map((t) => `<li>${esc(t.name)} — ${t.ago ? t.ago + " candle lalu" : "candle terakhir"}</li>`).join("")}</ul>` : '<p class="small mute">Belum ada. Tunggu rejection candle, engulfing, break konsolidasi, volume spike, atau The Grab di zona.</p>'}
+  <button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; liveApply(false); $("#close").onclick = () => ($("#sheet").hidden = true);
+  const size = () => { const o = $("#sz_out"); if (!o || !pl) return; const num = (v) => parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+    const cap = num($("#sz_cap").value), rk = num($("#sz_r").value); LS.set("si_capusd", $("#sz_cap").value); LS.set("si_riskp", $("#sz_r").value);
+    if (!(cap > 0 && rk > 0)) { o.innerHTML = '<div class="small mute">Isi modal untuk menghitung.</div>'; return; }
+    const per = Math.abs(pl.entry - pl.sl), risk = cap * rk / 100, qty = risk / per, nom = qty * pl.entry, lev = nom / cap;
+    o.innerHTML = `<div>Risiko maks<b class="mono">$${nf(risk, 2)}</b></div><div>Jumlah<b class="mono">${nf(qty, 6)} ${esc(sym)}</b></div><div>Nominal posisi<b class="mono">$${nf(nom, 2)}</b></div>
+    <div>Leverage efektif<b class="mono ${lev > 5 ? "down" : lev > 3 ? "warn" : "up"}">${nf(lev, 2)}×</b></div><div>Potensi TP1<b class="mono up">$${nf(qty * Math.abs(pl.tp1 - pl.entry), 2)}</b></div>
+    ${rk > 2 ? '<div class="warn">Risiko di atas 2% per trade — melebihi golden rule SOP.</div>' : ""}${lev > 5 ? '<div class="warn">Leverage efektif > 5× — perkecil posisi.</div>' : ""}`; };
+  if (pl) { $("#sz_cap").oninput = $("#sz_r").oninput = size; size(); }
+  const paint = async () => { const w = $("#sopchart"); if (!w) return; const tf = SOPCH; let cs = null;
+    try { cs = await getBars(sym, tf); } catch { cs = (C?.[`crypto:${sym}`] || {})[tf] || (C?.[`sop:${sym}`] || {})[tf]; }
+    if (tf !== SOPCH || !$("#sopchart")) return;
+    if (!cs) { chartKill(); w.innerHTML = `<div class="empty small">Grafik ${tf} untuk ${esc(sym)} belum tersedia.</div>`; return; }
+    const n = { "15m": 160, "30m": 150, "45m": 140, "1h": 150, "4h": 120 }[tf];
+    const plan = planFrom(r.side === "bearish" ? "SHORT" : "LONG", pl);
+    tvChart(w, cs, { levels: [], plan, showInd: true, intraday: true, focus: n, key: "sop:" + sym, tf, live: sym, kline: tf !== "45m" }); };
+  document.querySelectorAll("#sopr button").forEach((b) => (b.onclick = () => { SOPCH = b.dataset.sc; document.querySelectorAll("#sopr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  try { await loadCharts(); paint(); } catch (err) { const w = $("#sopchart"); if (w) w.innerHTML = `<div class="empty small">${esc(err.message)}</div>`; }
+}
+
+/* ---------- harga kripto & emas live tiap detik (WebSocket Binance; cadangan REST tiap 10 detik) ---------- */
+// Emas: tidak ada aliran XAU gratis, jadi dipakai PAXG (token 1:1 emas fisik) × faktor penyesuaian ke harga XAU server.
+const LV = { p: {}, prev: {}, bad: new Set(), ok: 0, src: "", cg: 0, timer: null, ws: null, wsOk: 0, subs: new Set(), id: 1, basis: null, dirty: false, retry: 0 };
+const WIB_S = 7 * 3600;
+const toB = (s) => (s === "XAU" ? "PAXG" : s);
+function goldBasis(paxg) { if (LV.basis == null && paxg > 0) { const ref = lastC("gold:XAU"); if (ref) LV.basis = ref / paxg; } return LV.basis; }
+function lvSet(sym, price) { // sym = simbol Binance tanpa USDT
+  const out = [];
+  if (sym === "PAXG") { const b = goldBasis(price); if (b) out.push(["XAU", price * b]); }
+  out.push([sym, price]);
+  for (const [s, p] of out) { if (LV.p[s] !== p) { LV.prev[s] = LV.p[s]; LV.p[s] = p; LV.dirty = true; } }
+  LV.ok = Date.now();
+  if (CHL && CHL.live) chartTick(sym, price);
+}
+async function lvBinance(syms) {
+  const ask = [...new Set(syms.map(toB))].filter((s) => !LV.bad.has(s)); if (!ask.length) return {};
+  const get = async (list) => { const r = await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(list.map((s) => s + "USDT"))), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  let rows;
+  try { rows = await get(ask); } catch (e) {
+    if (!/HTTP 400/.test(e.message)) throw e; // ada simbol yang tidak dijual di Binance: cek satu per satu, sekali saja
+    rows = []; for (const s of ask) { try { rows.push(...(await get([s]))); } catch (e2) { if (/HTTP 400/.test(e2.message)) LV.bad.add(s); else throw e2; } }
+  }
+  const out = {}; rows.forEach((x) => (out[x.symbol.replace(/USDT$/, "")] = +x.price)); return out;
+}
+async function lvGecko(syms) {
+  const r = await fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&symbols=" + syms.map((s) => s.toLowerCase()).join(","), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json(), out = {}; for (const [k, v] of Object.entries(j)) if (v && v.usd != null) out[k.toUpperCase()] = +v.usd; return out;
+}
+const lvWanted = () => [...new Set([...document.querySelectorAll("[data-lp]")].map((e) => e.dataset.lp).filter(Boolean))].slice(0, 120);
+function lvStreams() {
+  const st = new Set(lvWanted().map((s) => toB(s)).filter((s) => !LV.bad.has(s)).map((s) => s.toLowerCase() + "usdt@miniTicker"));
+  if (CHL && CHL.live) { st.add(CHL.bsym.toLowerCase() + "usdt@miniTicker"); if (CHL.kline) st.add(CHL.bsym.toLowerCase() + "usdt@kline_" + CHL.tf); }
+  return st;
+}
+function lvSync() {
+  const ws = LV.ws; if (!ws || ws.readyState !== 1) return;
+  const want = lvStreams(), add = [...want].filter((s) => !LV.subs.has(s)), del = [...LV.subs].filter((s) => !want.has(s));
+  if (add.length) ws.send(JSON.stringify({ method: "SUBSCRIBE", params: add, id: LV.id++ }));
+  if (del.length) ws.send(JSON.stringify({ method: "UNSUBSCRIBE", params: del, id: LV.id++ }));
+  LV.subs = want;
+}
+function lvConnect() {
+  if (!D || document.visibilityState !== "visible") return;
+  if (LV.ws && LV.ws.readyState <= 1) return;
+  let ws; try { ws = new WebSocket("wss://data-stream.binance.vision/ws"); } catch { return; }
+  LV.ws = ws; LV.subs = new Set();
+  ws.onopen = () => { LV.retry = 0; LV.wsOk = Date.now(); LV.src = "Binance (live)"; lvSync(); };
+  ws.onmessage = (ev) => { let d; try { d = JSON.parse(ev.data); } catch { return; } if (!d || !d.e) return;
+    LV.wsOk = Date.now();
+    if (d.e === "24hrMiniTicker") lvSet(d.s.replace(/USDT$/, ""), +d.c);
+    else if (d.e === "kline" && CHL && CHL.kline) chartKline(d.s.replace(/USDT$/, ""), d.k); };
+  ws.onclose = () => { if (LV.ws === ws) LV.ws = null; if (document.visibilityState === "visible") setTimeout(lvConnect, Math.min(30000, 2000 * 2 ** LV.retry++)); };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+async function liveTick() { // cadangan: dipakai bila WebSocket tidak tersambung, plus CoinGecko untuk koin yang tidak ada di Binance
+  if (!D || document.visibilityState !== "visible") return;
+  lvConnect(); lvSync();
+  const syms = lvWanted(); if (!syms.length) return liveApply(false);
+  const wsLive = LV.ws && LV.ws.readyState === 1 && Date.now() - LV.wsOk < 15000;
+  const got = {};
+  if (!wsLive) { try { Object.assign(got, await lvBinance(syms)); LV.src = "Binance"; } catch {} }
+  const miss = syms.filter((s) => (wsLive ? LV.p[s] == null : got[toB(s)] == null) && s !== "XAU");
+  if (miss.length && Date.now() - LV.cg > 30000) { LV.cg = Date.now(); try { Object.assign(got, await lvGecko(miss)); } catch {} }
+  for (const [s, p] of Object.entries(got)) lvSet(s, p);
+  liveApply(true);
+}
+function liveApply(flash) {
+  if (TAB === "pf") pfUpdate();
+  document.querySelectorAll("[data-lp]").forEach((el) => { const s = el.dataset.lp, p = LV.p[s]; if (p == null) return; const old = LV.prev[s]; const t = px(p); if (el.textContent !== t) el.textContent = t;
+    if (flash && old != null && old !== p) { el.classList.remove("fu", "fd"); void el.offsetWidth; el.classList.add(p > old ? "fu" : "fd"); } });
+  const ind = $("#live"); if (!ind) return; const age = (Date.now() - LV.ok) / 1000;
+  const h = LV.ok && age < 20 ? '<span class="up" data-info="live">● live</span>' : LV.ok ? `<span class="warn" data-info="live">● ${age < 120 ? nf(age, 0) + " dtk" : nf(age / 60, 0) + " mnt"}</span>` : "";
+  if (ind.innerHTML !== h) ind.innerHTML = h;
+  if (!flash) setTimeout(lvSync, 0);
+}
+function startLive() {
+  if (LV.timer) return; lvConnect(); liveTick(); LV.timer = setInterval(liveTick, 10000);
+  setInterval(() => { if (CHL && $("#sheet").hidden) chartKill(); if (LV.dirty) { LV.dirty = false; liveApply(true); } else liveApply(false); }, 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { lvConnect(); liveTick(); } });
+}
+
+/* ---------- candle langsung dari Binance (Futures 15m–4J, Spot 1J–1T) ---------- */
+const KC = {};
+async function bnK(sym, iv, limit = 500) {
+  const key = sym + ":" + iv, hit = KC[key]; if (hit && Date.now() - hit.at < 60000) return hit.d;
+  const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${toB(sym)}USDT&interval=${iv}&limit=${limit}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`Data ${sym} tidak tersedia di Binance.`);
+  const j = await r.json(), d = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  j.forEach((x) => { d.t.push(Math.floor(x[0] / 1000)); d.o.push(+x[1]); d.h.push(+x[2]); d.l.push(+x[3]); d.c.push(+x[4]); d.v.push(+x[5]); });
+  if (sym === "XAU" && d.c.length) { const b = goldBasis(d.c[d.c.length - 1]); if (b) ["o", "h", "l", "c"].forEach((f) => (d[f] = d[f].map((v) => v * b))); }
+  KC[key] = { at: Date.now(), d }; return d;
+}
+function aggBars(d, bucket) {
+  const o = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  d.t.forEach((t, i) => { const b = bucket(t), n = o.t.length - 1;
+    if (n < 0 || o.t[n] !== b) { o.t.push(b); o.o.push(d.o[i]); o.h.push(d.h[i]); o.l.push(d.l[i]); o.c.push(d.c[i]); o.v.push(d.v[i]); }
+    else { o.h[n] = Math.max(o.h[n], d.h[i]); o.l[n] = Math.min(o.l[n], d.l[i]); o.c[n] = d.c[i]; o.v[n] += d.v[i]; } });
+  return o;
+}
+async function getBars(sym, tf) {
+  if (tf === "45m") return aggBars(await bnK(sym, "15m", 1000), (t) => Math.floor(t / 2700) * 2700);
+  if (tf === "1Y") return aggBars(await bnK(sym, "1M", 500), (t) => Date.UTC(new Date(t * 1000).getUTCFullYear(), 0, 1) / 1000);
+  return bnK(sym, tf, tf === "15m" ? 1000 : 500);
+}
+function tmSignal(d) { // aturan Tren-Momentum yang sama dengan server (candle tutup)
+  const n = d.c.length - 1; if (n < 30) return null;
+  const { e13, e21, k, d: dd } = esMarks(d), up = (i) => e13[i] > e21[i];
+  if ([n, n - 1, n - 2].some((i) => k[i] == null || dd[i] == null)) return null;
+  const emaUp = [n - 2, n - 1, n].some((i) => up(i) && !up(i - 1)), emaDn = [n - 2, n - 1, n].some((i) => !up(i) && up(i - 1));
+  const kxU = [n - 1, n].some((i) => k[i] > dd[i] && k[i - 1] <= dd[i - 1]), kxD = [n - 1, n].some((i) => k[i] < dd[i] && k[i - 1] >= dd[i - 1]);
+  const buy = kxU && Math.min(k[n], k[n - 1], k[n - 2]) < 20, sell = kxD && Math.max(k[n], k[n - 1], k[n - 2]) > 80, tu = up(n), kk = k[n];
+  return tu && (buy || (emaUp && kk < 80)) ? "BELI" : !tu && (sell || (emaDn && kk > 20)) ? "JUAL" : tu && kk > 80 ? "WASPADA" : !tu && kk < 20 ? "PANTAU" : tu ? "TAHAN" : "HINDARI";
+}
+function spotAreas(d, tf) {
+  const n = d.c.length; if (n < 6) return null;
+  const cl = Object.fromEntries(Object.entries(d).map(([f, a]) => [f, a.slice(0, -1)])), price = d.c[n - 1];
+  const kw = { "1h": 3, "4h": 3, "1d": 3, "1w": 2, "1M": 2, "1Y": 1 }[tf] || 3, m = cl.c.length;
+  const tr = cl.c.map((c, i) => (i ? Math.max(cl.h[i] - cl.l[i], Math.abs(cl.h[i] - cl.c[i - 1]), Math.abs(cl.l[i] - cl.c[i - 1])) : cl.h[i] - cl.l[i]));
+  const w = tr.slice(-14), a = w.reduce((s, x) => s + x, 0) / w.length || price * 0.02;
+  const lows = [], highs = [];
+  for (let i = kw; i < m - kw; i++) {
+    let H = true, L = true;
+    for (let j = i - kw; j <= i + kw; j++) { if (j === i) continue;
+      if (j < i ? cl.h[j] >= cl.h[i] : cl.h[j] > cl.h[i]) H = false;
+      if (j < i ? cl.l[j] <= cl.l[i] : cl.l[j] < cl.l[i]) L = false; }
+    if (H && cl.h[i] > price) highs.push(cl.h[i]); if (L && cl.l[i] < price) lows.push(cl.l[i]);
+  }
+  const ded = (arr) => arr.reduce((o, p) => (o.length && Math.abs(p - o[o.length - 1]) < 0.5 * a ? o : [...o, p]), []);
+  const L = ded(lows.sort((x, y) => y - x)), Hh = ded(highs.sort((x, y) => x - y));
+  if (!L.length) { const mn = Math.min(...cl.l); if (mn < price) L.push(mn); }
+  const buy = L.slice(0, 2).map((p) => ({ lo: p, hi: Math.min(price, p + 0.5 * a) })), sell = Hh.slice(0, 2).map((p) => ({ lo: Math.max(price, p - 0.5 * a), hi: p }));
+  return { price, a, buy, sell, sig: tf === "1Y" ? null : tmSignal(cl), inBuy: !!buy[0] && price <= buy[0].hi + 0.1 * a, inSell: !!sell[0] && price >= sell[0].lo - 0.1 * a };
+}
+const SP = { tf: "1d", busy: false }, SPR = {};
+const SPTF = [["1h", "1J"], ["4h", "4J"], ["1d", "1H"], ["1w", "1Mg"], ["1M", "1B"], ["1Y", "1T"]];
+const SPN = { "1h": "1 jam", "4h": "4 jam", "1d": "harian", "1w": "mingguan", "1M": "bulanan", "1Y": "tahunan" };
+const spotList = () => [...(D.watch_keys || []).filter((k) => k.startsWith("crypto:")).map((k) => k.split(":")[1]), ...(D.series?.["gold:XAU"] ? ["XAU"] : [])];
+const dpct = (z, p) => nf((z / p - 1) * 100, 1) + "%";
+function spotPage() {
+  const rows = spotList().map((s) => { const r = SPR[s + ":" + SP.tf], nm = s === "XAU" ? "Emas (XAU)" : s;
+    if (!r || r.err) return `<div class="item" data-spot="${s}"><div><span class="sym">${nm}</span><div class="small mute">${r ? esc(r.err) : "memuat…"}</div></div><div></div></div>`;
+    const zb = r.buy[0], zs = r.sell[0];
+    const st = r.inBuy ? '<span class="badge b-BELI">DI AREA BELI</span>' : r.inSell ? '<span class="badge b-JUAL">DI AREA JUAL</span>' : '<span class="badge b-HINDARI">DI TENGAH</span>';
+    return `<div class="item" data-spot="${s}"><div><span class="sym">${nm}</span> ${r.sig ? badge(r.sig) : ""}<div class="small"><span class="mono" data-lp="${s}">${px(r.price)}</span></div>
+      <div class="tiny" style="margin-top:3px"><b class="up">Beli</b> ${zb ? `<span class="mono">${px(zb.lo)}–${px(zb.hi)}</span> (${dpct(zb.hi, r.price)})` : "–"} · <b class="down">Jual</b> ${zs ? `<span class="mono">${px(zs.lo)}–${px(zs.hi)}</span> (+${dpct(zs.lo, r.price)})` : "di atas harga tertinggi"}</div></div>
+      <div style="text-align:right">${st}</div></div>`; }).join("");
+  return `<div class="card"><h2>Spot · area beli & jual ${ii("spot")}</h2><div class="seg">${SPTF.map(([k, nm]) => `<button data-sptf="${k}" class="${SP.tf === k ? "on" : ""}">${nm}</button>`).join("")}</div>
+  <p class="tiny mute" style="margin:8px 0 0">Timeframe ${SPN[SP.tf]} · 1J = 1 jam · 4J = 4 jam · 1H = 1 hari · 1Mg = 1 minggu · 1B = 1 bulan · 1T = 1 tahun. Data langsung Binance. Ketuk koin untuk grafik & penjelasan.</p></div>
+  <div class="list" style="margin-top:12px">${rows || '<div class="empty">Belum ada daftar koin.</div>'}</div>`;
+}
+async function spotLoad() {
+  if (SP.busy) return; SP.busy = true; const tf = SP.tf;
+  try { await Promise.all(spotList().map(async (s) => { const key = s + ":" + tf; if (SPR[key] && Date.now() - SPR[key].at < 60000) return;
+    try { const d = await getBars(s, tf), r = spotAreas(d, tf); SPR[key] = r ? { ...r, at: Date.now() } : { err: "Data belum cukup.", at: Date.now() }; }
+    catch (e) { SPR[key] = { err: e.message, at: Date.now() }; } })); } finally { SP.busy = false; }
+  if (TAB === "spot") render();
+}
+function spotExplain(s, r, tf) {
+  const b = r.buy.map((z, i) => `<li><b class="up">Area beli ${i + 1}</b>: <span class="mono">${px(z.lo)}–${px(z.hi)}</span> (${dpct(z.hi, r.price)} dari harga)</li>`).join("") || "<li>Tidak ada support di bawah harga pada data timeframe ini.</li>";
+  const j = r.sell.map((z, i) => `<li><b class="down">Area jual ${i + 1}</b>: <span class="mono">${px(z.lo)}–${px(z.hi)}</span> (+${dpct(z.lo, r.price)} dari harga)</li>`).join("") || "<li>Harga di atas semua resistance yang tercatat (area harga tertinggi) — belum ada area jual historis; lindungi untung dengan trailing stop.</li>";
+  const st = r.inBuy ? "Harga <b class='up'>sedang di area beli</b> — area wajar untuk mencicil beli (spot)." : r.inSell ? "Harga <b class='down'>sedang di area jual</b> — area wajar untuk ambil untung sebagian." : "Harga <b>di tengah</b> — tunggu turun ke area beli atau naik ke area jual.";
+  return `<div class="explain"><b>Spot ${SPN[tf]}</b><p>${st}${r.sig ? ` Sinyal Tren-Momentum ${SPN[tf]}: ${badge(r.sig)}.` : ""}</p><ul class="clean small">${b}${j}</ul>
+  <p class="tiny mute">Area beli = swing low terdekat di bawah harga (+0,5×ATR); area jual = swing high terdekat di atas harga (−0,5×ATR).${r.buy[0] ? ` Batas rugi spot yang wajar: sedikit di bawah area beli 1 (±${px(r.buy[0].lo - 0.5 * r.a)}).` : ""} Bukan perintah transaksi.</p></div>`;
+}
+async function openSpot(s) {
+  let tf = SP.tf;
+  $("#sheetbody").innerHTML = `<div class="row"><div><div class="big">${s === "XAU" ? "Emas" : esc(s)}</div><div class="small mute">Spot · area beli & jual${s === "XAU" ? " · via PAXG" : ""}</div></div><span class="mono" style="font-size:22px;font-weight:800" data-lp="${s}">–</span></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap"><div class="seg" id="spr">${SPTF.map(([k, nm]) => `<button data-k="${k}" class="${tf === k ? "on" : ""}">${nm}</button>`).join("")}</div>${ii("chart")}</div>
+  <div id="spchart" style="margin-top:8px"><div class="empty small">Memuat grafik…</div></div><div class="legend tiny mute"><span class="up">— area beli</span><span class="down">— area jual</span><span>↔ geser · 🤏 zoom · candle terakhir live</span></div>
+  <div id="spinfo"></div><button class="btn" id="close" style="margin-top:14px">Tutup</button>`;
+  $("#sheet").hidden = false; $("#close").onclick = () => ($("#sheet").hidden = true); liveApply(false);
+  const paint = async () => { const w = $("#spchart"); if (!w) return;
+    try { const d = await getBars(s, tf), r = spotAreas(d, tf); if (!r) throw new Error("Data belum cukup untuk timeframe ini.");
+      const lv = [...r.buy.flatMap((z, i) => [{ n: "Beli " + (i + 1), v: z.hi, c: "#22c55e" }, { n: "", v: z.lo, c: "#22c55e" }]), ...r.sell.flatMap((z, i) => [{ n: "Jual " + (i + 1), v: z.lo, c: "#f04444" }, { n: "", v: z.hi, c: "#f04444" }])];
+      tvChart(w, d, { levels: lv, showInd: tf !== "1Y", intraday: tf === "1h" || tf === "4h", focus: { "1h": 150, "4h": 150, "1d": 180, "1w": 156, "1M": 120, "1Y": 20 }[tf], key: "spot:" + s, tf, live: toB(s), kline: s !== "XAU" && tf !== "1Y" });
+      $("#spinfo").innerHTML = spotExplain(s, r, tf);
+      const hp = $("#sheetbody [data-lp]"); if (hp && hp.textContent === "–") hp.textContent = px(r.price);
+    } catch (e) { chartKill(); w.innerHTML = `<div class="empty small">${esc(e.message)}</div>`; } };
+  document.querySelectorAll("#spr button").forEach((b) => (b.onclick = () => { tf = b.dataset.k; document.querySelectorAll("#spr button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }));
+  paint();
+}
+
+/* ---------- grafik interaktif gaya TradingView (Lightweight Charts™ by TradingView, Apache-2.0) ---------- */
+let CHL = null;
+function chartKill() { if (CHL) { try { CHL.ro && CHL.ro.disconnect(); CHL.chart.remove(); } catch {} CHL = null; setTimeout(lvSync, 0); } }
+const pfmt = (v) => { const a = Math.abs(v); const p = a >= 1000 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 6 : 8; return { type: "price", precision: p, minMove: 1 / 10 ** p }; };
+/* ---------- rencana trading di grafik: zona entry, SL, TP bertingkat + posisi harga sekarang ---------- */
+function mkPlan(side, lo, hi, entry, sl, tp1, tp2) {
+  const ok = (v) => v != null && isFinite(v);
+  if (!ok(lo) && ok(hi)) lo = hi; if (!ok(hi) && ok(lo)) hi = lo;
+  if (![lo, hi, sl, tp1].every(ok)) return null;
+  if (lo > hi) [lo, hi] = [hi, lo];
+  const L = side === "SHORT" ? false : side === "LONG" ? true : tp1 > sl;
+  const e = ok(entry) ? entry : (lo + hi) / 2, R = Math.abs(e - sl); if (!(R > 0)) return null;
+  const sg = L ? 1 : -1, tps = [{ v: e + sg * R, f: "1:1" }];
+  const cand = [[tp1, "Area"], [tp2, "Area"], [e + sg * 2 * R, "2R"], [e + sg * 3 * R, "3R"], [e + sg * 4 * R, "4R"]].filter(([v]) => ok(v)).sort((a, b) => sg * (a[0] - b[0]));
+  for (const [v, f] of cand) if (tps.length < 4 && sg * (v - tps[tps.length - 1].v) > 0.3 * R) tps.push({ v, f });
+  return { L, lo, hi, e, sl, R, tps: tps.map((t, i) => ({ n: "TP" + (i + 1), v: t.v, f: t.f, rr: Math.abs(t.v - e) / R })) };
+}
+function planFrom(side, pl) { // rencana dari server: Fibonacci (punya tps) atau lama (tp1/tp2)
+  if (!pl) return null;
+  if (!pl.tps) return mkPlan(side, pl.zone_lo, pl.zone_hi, pl.entry, pl.sl, pl.tp1, pl.tp2);
+  const L = side === "LONG", e = pl.entry, R = Math.abs(e - pl.sl); if (!(R > 0)) return null;
+  return { L, lo: pl.zone_lo, hi: pl.zone_hi, e, sl: pl.sl, R, inv: pl.invalidation, fib: pl.fib,
+    tps: pl.tps.map((t) => ({ n: t.n, v: t.v, rr: t.rr, f: t.fib, star: t.star })) };
+}
+function fibJS(full, long = true) { // Fibonacci dari candle grafik yang dibuka (detail aset): aturan sama dengan cloud/fib.py
+  const n = full.c.length; if (n < 60) return null;
+  const H = full.h, Lo = full.l, C = full.c, k = 3; let tr = [];
+  for (let i = 1; i < n; i++) tr.push(Math.max(H[i] - Lo[i], Math.abs(H[i] - C[i - 1]), Math.abs(Lo[i] - C[i - 1])));
+  const a = tr.slice(-14).reduce((x, y) => x + y, 0) / 14; if (!(a > 0)) return null;
+  const price = C[n - 1], sg = long ? 1 : -1;
+  for (let i = n - k - 1; i >= Math.max(k, n - 150); i--) {
+    let isL = true, isH = true;
+    for (let j = i - k; j <= i + k; j++) { if (j === i) continue; if (j < i ? Lo[j] <= Lo[i] : Lo[j] < Lo[i]) isL = false; if (j < i ? H[j] >= H[i] : H[j] > H[i]) isH = false; }
+    if (long ? !isL : !isH) continue;
+    const s0 = long ? Lo[i] : H[i]; let jx = i, ok = true;
+    for (let j = i; j < n; j++) { if (long ? Lo[j] < s0 : H[j] > s0) { ok = false; break; } if (long ? H[j] > H[jx] : Lo[j] < Lo[jx]) jx = j; }
+    if (!ok) continue;
+    const s1 = long ? H[jx] : Lo[jx], R = Math.abs(s1 - s0); if (jx - i < 3 || R < 3.5 * a) continue;
+    const ret = (x) => s1 - sg * x * R, ext = (x) => s0 + sg * x * R;
+    const zlo = Math.min(ret(0.618), ret(0.705)), zhi = Math.max(ret(0.618), ret(0.705)), inv = ret(0.786), sl = s0 - sg * 0.2 * a;
+    if (long ? price < inv : price > inv) continue; // sudah tembus 0,786 → batal
+    const e = long ? (price > zhi ? zhi : price >= inv ? price : zlo) : (price < zlo ? zlo : price <= inv ? price : zhi), risk = Math.abs(e - sl);
+    if (risk / e * 100 > 15) continue; // SL terlalu lebar → coba impuls lain
+    const t1 = e + sg * risk; let lv = [[s1, "Swing " + (long ? "high" : "low")], [ext(1.272), "Fib 1,272"], [ext(1.618), "Fib 1,618"], [ext(2), "Fib 2,0"]].filter(([v]) => sg * (v - t1) > 0.3 * risk);
+    if (lv.length > 3) lv = lv.slice(1);
+    const tps = [[t1, "1:1"], ...lv].map(([v, f], q) => ({ n: "TP" + (q + 1), v, f, rr: Math.abs(v - e) / risk, star: false }));
+    return { L: long, lo: zlo, hi: zhi, e, sl, R: risk, inv, tps, fib: { start: s0, end: s1, t0: full.t[i], t1: full.t[jx], levels: { "0.5": ret(0.5), "0.618": ret(0.618), "0.705": ret(0.705), "0.786": inv } }, local: true };
+  }
+  return null;
+}
+const fibBox = (pl, long) => pl && pl.fib ? `<div class="explain" style="margin-top:8px"><b>📐 Fibonacci ${ii("fibp")}</b>
+  <p class="small">Impuls 4J <span class="mono">${px(pl.fib.start)} → ${px(pl.fib.end)}</span>. Entry di retracement <b>0,618–0,705</b> (<span class="mono">${px(pl.zone_lo)}–${px(pl.zone_hi)}</span>) · 0,5 agresif <span class="mono">${px(pl.fib.levels["0.5"])}</span> · <b class="down">0,786 = batas akhir</b> <span class="mono">${px(pl.invalidation)}</span>. SL di balik titik awal impuls (1,0).</p>
+  <ul class="clean small">${pl.tps.map((t) => `<li><b class="up">${t.n}</b> <span class="mono">${px(t.v)}</span>${/^(1:1|\dR)$/.test(t.fib) ? "" : " · " + esc(t.fib)}${t.shift ? ` (digeser ke depan ${long ? "resistance" : "support"})` : ""} · R:R 1:${nf(t.rr, 2)}${t.star ? " ⭐" : ""}</li>`).join("")}</ul>
+  <p class="tiny mute">Kelola posisi: di TP1 ambil sebagian lalu pindahkan SL ke titik masuk (break-even); sisanya ke TP2–TP4. Syarat R:R ke TP2 ≥ 1:2. ${pl.invalid ? '<b class="down">Harga sudah menembus 0,786 — setup batal.</b>' : ""}</p></div>` : "";
+function planState(p, x) {
+  if (!p || !(x > 0)) return null;
+  const s = p.L ? 1 : -1, last = p.tps[p.tps.length - 1], hit = p.tps.filter((t) => s * (x - t.v) >= 0).length;
+  const dz = Math.abs((x / (p.L ? p.hi : p.lo) - 1) * 100), rrNow = Math.abs(last.v - x) / Math.max(Math.abs(x - p.sl), 1e-12);
+  if (p.inv != null && s * (x - p.inv) < 0 && s * (x - p.sl) > 0) return { c: "#f04444", s: "❌ Tembus Fib 0,786", t: `❌ Harga menembus Fibonacci 0,786 (${px(p.inv)}) — setup batal, jangan masuk. Tunggu impuls & tarikan Fibonacci baru.` };
+  if (s * (x - p.sl) <= 0) return { c: "#f04444", s: "❌ Kena SL", t: `❌ Harga sudah menyentuh SL ${px(p.sl)} — rencana batal, tunggu setup baru.` };
+  if (hit) return { c: "#38bdf8", s: `🚀 Sudah ${p.tps[hit - 1].n}`, t: `🚀 Harga sudah mencapai ${p.tps[hit - 1].n} (${p.L ? "+" : "−"}${nf(dz, 2)}% dari zona entry) — sudah bergerak, terlambat masuk. Tunggu setup baru / pullback besar.` };
+  if (x >= p.lo && x <= p.hi) return { c: "#22c55e", s: "✅ Di zona entry", t: `✅ Harga DI ZONA ENTRY ${px(p.lo)}–${px(p.hi)} — masih bisa masuk sesuai rencana (R:R ke ${last.n} 1:${nf(rrNow, 1)}).` };
+  if (p.L ? x > p.hi : x < p.lo) return { c: "#f59e0b", s: `⚠️ ${p.L ? "+" : "−"}${nf(dz, 1)}% dari zona`,
+    t: `⚠️ Harga ${p.L ? "+" : "−"}${nf(dz, 2)}% ${p.L ? "di atas" : "di bawah"} zona entry — jangan kejar. Tunggu harga kembali ke zona ${px(p.lo)}–${px(p.hi)} (pasang limit/alert). Bila masuk di harga sekarang, R:R hanya 1:${nf(rrNow, 1)}.` };
+  return { c: "#f59e0b", s: "⏳ Antara zona & SL", t: `⏳ Harga di antara zona entry dan SL — belum batal, tunggu candle konfirmasi berbalik ${p.L ? "naik" : "turun"} sebelum masuk.` };
+}
+const planChip = (p, x) => { const s = planState(p, x); return s ? `<div class="tiny" style="margin-top:3px;color:${s.c};font-weight:700">${s.s}</div>` : ""; };
+function planOverlay(chart, cs, p, n) {
+  const box = $("#tvc").parentElement, cv = document.createElement("canvas");
+  cv.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2"; box.appendChild(cv);
+  [[p.sl, "#f04444"], [p.lo, "#f97316"], [p.hi, "#f97316"], ...p.tps.map((t) => [t.v, "#14b8a6"])].forEach(([v, c]) => cs.createPriceLine({ price: v, color: c, lineVisible: false, axisLabelVisible: true, title: "" }));
+  let sig = "";
+  const draw = () => {
+    if (!CHL || CHL.chart !== chart) return; requestAnimationFrame(draw);
+    const ts = chart.timeScale(), W = ts.width(); let H; try { H = chart.panes()[0].getHeight(); } catch { H = box.clientHeight; }
+    const y = (v) => cs.priceToCoordinate(v), xl = ts.logicalToCoordinate(n - 1), price = CHL.last?.close;
+    const key = [W, H, y(p.sl), y(p.tps[p.tps.length - 1].v), y(p.e), xl, price].join("|"); if (key === sig || !W || !H) return; sig = key;
+    const dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const x1 = W - 4, x0 = Math.max(0, Math.min(xl == null ? W * 0.6 : xl + 10, W - 170));
+    const vis = (yy) => yy != null && yy > -2 && yy < H + 2;
+    g.font = "700 11px system-ui, sans-serif"; g.textBaseline = "middle"; g.textAlign = "right";
+    const lab = (t, yy, c) => { if (!vis(yy)) return; const w = g.measureText(t).width + 8; g.fillStyle = "rgba(11,18,25,.82)"; g.fillRect(x1 - w, yy - 8, w, 16); g.fillStyle = c; g.fillText(t, x1 - 4, yy); };
+    const line = (v, c, dash) => { const yy = y(v); if (!vis(yy)) return; g.strokeStyle = c; g.lineWidth = 1.3; g.setLineDash(dash || [6, 5]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); };
+    const ya = y(p.hi), yb = y(p.lo);
+    if (ya != null && yb != null) { const t = Math.min(ya, yb), h = Math.max(4, Math.abs(yb - ya)); g.fillStyle = "rgba(249,115,22,.30)"; g.fillRect(x0, t, x1 - x0, h); g.strokeStyle = "#f97316"; g.lineWidth = 1; g.strokeRect(x0 + .5, t + .5, x1 - x0 - 1, h - 1); }
+    line(p.sl, "#f04444");
+    if (p.inv != null) line(p.inv, "rgba(248,113,113,.6)", [2, 4]);
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; line(tp.v, done ? "rgba(34,197,94,.45)" : "#2dd4bf", done ? [] : null); });
+    const yE = y(p.e), lastTp = p.tps[p.tps.length - 1], yT = y(lastTp.v);
+    if (yE != null && yT != null) { const ax0 = x0 + 14, ax1 = x0 + (x1 - x0) * 0.5, ty = Math.max(4, Math.min(H - 4, yT));
+      g.strokeStyle = "#2dd4bf"; g.lineWidth = 1.6; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(ax0, yE); g.lineTo(ax1, ty); g.stroke(); g.setLineDash([]);
+      const a = Math.atan2(ty - yE, ax1 - ax0); g.fillStyle = "#2dd4bf"; g.beginPath(); g.moveTo(ax1, ty); g.lineTo(ax1 - 9 * Math.cos(a - 0.45), ty - 9 * Math.sin(a - 0.45)); g.lineTo(ax1 - 9 * Math.cos(a + 0.45), ty - 9 * Math.sin(a + 0.45)); g.closePath(); g.fill(); }
+    lab(`ENTRY ${px(p.lo)}–${px(p.hi)}`, ya != null && yb != null ? (ya + yb) / 2 : null, "#fb923c");
+    lab(`SL ${px(p.sl)} (${nf(Math.abs(p.sl / p.e - 1) * 100, 2)}%)`, y(p.sl), "#f87171");
+    p.tps.forEach((tp) => { const done = p.L ? price >= tp.v : price <= tp.v; lab(`${done ? "✓ " : ""}${tp.n}`, y(tp.v), done ? "#86efac" : "#2dd4bf"); });
+    [[p.sl, "SL"], ...p.tps.map((t) => [t.v, t.n])].forEach(([v, nm]) => { const yy = y(v); if (yy == null || vis(yy)) return; const up = yy < 0; lab(`${up ? "↑" : "↓"} ${nm} ${px(v)}`, up ? 30 : H - 12, nm === "SL" ? "#f87171" : "#2dd4bf"); });
+    g.textAlign = "right"; g.fillStyle = "#e8eef5"; g.font = "700 12px system-ui, sans-serif"; g.fillText(`Plan ${p.L ? "LONG" : "SHORT"}${p.fib ? " Fibonacci" : ""} · Max RR 1:${nf(lastTp.rr, 1)}`, x1 - 4, 34);
+    const st = planState(p, price), el = $("#tvst"); if (el && st) { el.innerHTML = st.t + (p.local ? ` <span class="tiny mute">(Fibonacci dari grafik ${esc(CHL.tf || "")} yang dibuka)</span>` : ""); el.style.borderColor = st.c; el.style.color = st.c; }
+  };
+  requestAnimationFrame(draw);
+}
+function tvChart(wrap, full, o) {
+  // o: { levels, showInd, intraday, focus (jumlah candle terlihat), key, tf, live: simbol Binance (kripto/emas) }
+  chartKill();
+  const LW = window.LightweightCharts;
+  const P = o.plan || null;
+  if (!LW) { const lv = (o.levels || []).concat(P ? [{ n: "entry", v: P.hi, c: "#f97316" }, { n: "", v: P.lo, c: "#f97316" }, { n: "SL", v: P.sl, c: "#f04444" }, ...P.tps.map((t) => ({ n: t.n, v: t.v, c: "#2dd4bf" }))] : []);
+    wrap.innerHTML = '<canvas id="dchart"></canvas>'; candles(wrap.firstChild, full, Math.max(0, full.c.length - (o.focus || 120)), lv, o.intraday); return; }
+  const n = full.c.length, T = full.t.map((t) => t + WIB_S);
+  wrap.innerHTML = `${P ? '<div class="tvst small" id="tvst"></div>' : ""}<div class="tvbox"><div class="tvleg tiny mono" id="tvleg"></div><div id="tvc" style="height:${o.showInd ? 470 : 380}px"></div></div>`;
+  const el = $("#tvc"), last = full.c[n - 1];
+  const chart = LW.createChart(el, {
+    autoSize: true, layout: { background: { type: "solid", color: "#0b1219" }, textColor: "#8696a7", fontSize: 11, panes: { separatorColor: "#1c2835" } },
+    grid: { vertLines: { color: "#111b26" }, horzLines: { color: "#111b26" } },
+    rightPriceScale: { borderColor: "#1c2835" }, timeScale: { borderColor: "#1c2835", timeVisible: !!o.intraday, secondsVisible: false, rightOffset: 4 },
+    crosshair: { mode: 0 }, localization: { locale: "id-ID", priceFormatter: (v) => px(v) }, handleScale: { axisPressedMouseMove: true }, kineticScroll: { touch: true, mouse: true },
+  });
+  const cs = chart.addSeries(LW.CandlestickSeries, { upColor: "#22c55e", downColor: "#f04444", wickUpColor: "#22c55e", wickDownColor: "#f04444", borderVisible: false, priceFormat: pfmt(last) });
+  const bars = T.map((t, i) => ({ time: t, open: full.o[i], high: full.h[i], low: full.l[i], close: full.c[i] }));
+  cs.setData(bars);
+  let vs = null;
+  if (full.v && full.v.some((x) => x > 0)) {
+    vs = chart.addSeries(LW.HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    vs.setData(T.map((t, i) => ({ time: t, value: full.v[i] || 0, color: full.c[i] >= full.o[i] ? "rgba(34,197,94,.35)" : "rgba(240,68,68,.35)" })));
+  }
+  let ind = null, e13s = null, e21s = null;
+  if (o.showInd) {
+    ind = esMarks(full);
+    const lineData = (arr) => arr.map((v, i) => (v == null ? null : { time: T[i], value: v })).filter(Boolean);
+    const lo = { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false };
+    e13s = chart.addSeries(LW.LineSeries, { ...lo, color: "#f1f5f9" }); e13s.setData(lineData(ind.e13));
+    e21s = chart.addSeries(LW.LineSeries, { ...lo, color: "#c084fc" }); e21s.setData(lineData(ind.e21));
+    const ks = chart.addSeries(LW.LineSeries, { ...lo, color: "#e8eef5", lineWidth: 1.2, priceFormat: { type: "price", precision: 0, minMove: 1 } }, 1);
+    const ds = chart.addSeries(LW.LineSeries, { ...lo, color: "#a78bfa", lineWidth: 1.2 }, 1);
+    ks.setData(lineData(ind.k)); ds.setData(lineData(ind.d));
+    [20, 80].forEach((v) => ks.createPriceLine({ price: v, color: "#2a3a4c", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" }));
+    try { chart.panes()[1].setHeight(110); } catch {}
+    const mk = ind.marks.map((m) => (m.t === "B" ? { time: T[m.i], position: "belowBar", color: "#22c55e", shape: "arrowUp", text: "B" } : { time: T[m.i], position: "aboveBar", color: "#f04444", shape: "arrowDown", text: "S" }));
+    if (LW.createSeriesMarkers) LW.createSeriesMarkers(cs, mk);
+  }
+  (o.levels || []).filter((l) => l.v != null && isFinite(l.v)).forEach((l) => cs.createPriceLine({ price: l.v, color: l.c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: l.n }));
+  if (P) { const ext = [P.sl, P.lo, P.hi, ...P.tps.map((t) => t.v)];
+    cs.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); if (!r || !r.priceRange) return r; r.priceRange.minValue = Math.min(r.priceRange.minValue, ...ext); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...ext); return r; } }); }
+  const show = Math.min(n, o.focus || 120);
+  chart.timeScale().setVisibleLogicalRange({ from: n - show, to: n + (P ? Math.round(show * 0.4) : 3) });
+  const leg = $("#tvleg");
+  const fmtT = (t) => new Date((t - WIB_S) * 1000).toLocaleString("id-ID", o.intraday ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" } : { day: "2-digit", month: "short", year: "2-digit", timeZone: "Asia/Jakarta" });
+  const legend = (b) => { if (!b || !leg) return; const up = b.close >= b.open; leg.innerHTML = `<span class="mute">${fmtT(b.time)}</span> O <b>${px(b.open)}</b> H <b>${px(b.high)}</b> L <b>${px(b.low)}</b> C <b class="${up ? "up" : "down"}">${px(b.close)}</b>`; };
+  chart.subscribeCrosshairMove((p) => { const b = p && p.time != null ? p.seriesData.get(cs) : null; if (CHL) CHL.hover = !!b; legend(b || CHL?.last); });
+  CHL = { chart, cs, vs, e13s, e21s, last: bars[n - 1], key: o.key, tf: o.tf, live: !!o.live, bsym: o.live || "", kline: o.kline != null ? !!o.kline : !!o.live && o.live !== "PAXG", full, T, legend, hover: false };
+  legend(CHL.last);
+  if (P) planOverlay(chart, cs, P, n);
+  setTimeout(lvSync, 0);
+}
+function emaNext(prevEma, v, n) { const k = 2 / (n + 1); return v * k + prevEma * (1 - k); }
+function chartBar(b) { // perbarui / tambah candle terakhir + EMA (perkiraan dari candle berjalan)
+  const c = CHL; if (!c) return;
+  if (b.time < c.last.time) return;
+  c.cs.update(b); c.last = b;
+  if (c.e13s && c.full) { const n = c.full.c.length, isNew = b.time > c.T[n - 1]; const i = isNew ? n - 1 : n - 2; if (i >= 0) {
+    const ind = c._ind || (c._ind = esMarks(c.full));
+    if (ind.e13[i] != null) c.e13s.update({ time: b.time, value: emaNext(ind.e13[i], b.close, 13) });
+    if (ind.e21[i] != null) c.e21s.update({ time: b.time, value: emaNext(ind.e21[i], b.close, 21) }); } }
+  if (!c.hover) c.legend(b);
+}
+function chartKline(sym, k) { // kripto: candle live dari aliran kline Binance pada timeframe yang dibuka
+  const c = CHL; if (!c || sym !== c.bsym) return;
+  const time = Math.floor(k.t / 1000) + WIB_S;
+  chartBar({ time, open: +k.o, high: +k.h, low: +k.l, close: +k.c });
+  if (c.vs && time >= c.last.time) c.vs.update({ time, value: +k.v, color: +k.c >= +k.o ? "rgba(34,197,94,.35)" : "rgba(240,68,68,.35)" });
+}
+function chartTick(sym, price) { // emas (PAXG→XAU): geser candle terakhir mengikuti harga live
+  const c = CHL; if (!c || c.kline || sym !== c.bsym) return;
+  const b = sym === "PAXG" ? goldBasis(price) : 1; if (!b) return; const p = price * b, L = c.last;
+  chartBar({ time: L.time, open: L.open, high: Math.max(L.high, p), low: Math.min(L.low, p), close: p });
+}
+
+/* ---------- navigasi ---------- */
+const TABS = [["home", "Beranda"], ["sop", "Futures"], ["spot", "Spot"], ["crypto", "Kripto"], ["idx", "Saham IDX"], ["us", "Saham AS"], ["wallet", "Wallet"], ["pf", "Portofolio"], ["alerts", "Alert"], ["tools", "Alat & panduan"]];
+function go(t) { TAB = t; LS.set("si_tab", t); F.flag = ""; render(); window.scrollTo(0, 0); }
+function render() {
+  const age = (Date.now() - new Date(D.generated_at)) / 60000;
+  $("#upd").innerHTML = `${wib(D.generated_at)}${age > 90 ? ` <span class="warn">· ${nf(age / 60, 1)} jam lalu</span>` : ""}${D.is_demo ? ' <b class="warn">DEMO</b>' : ""}`;
+  $("#tabs").innerHTML = TABS.map(([k, n]) => `<button class="${TAB === k ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+  $("#main").innerHTML = TAB === "home" ? home() : TAB === "alerts" ? alertsPage() : TAB === "wallet" ? walletPage() : TAB === "pf" ? pfPage() : TAB === "tools" ? toolsPage() : TAB === "sop" ? sopPage() : TAB === "spot" ? spotPage() : marketPage(TAB);
+  document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+  document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = () => openDetail(el.dataset.open)));
+  document.querySelectorAll("[data-wal]").forEach((el) => (el.onclick = () => openWallet(el.dataset.wal)));
+  document.querySelectorAll("[data-star]").forEach((el) => (el.onclick = (e) => { e.stopPropagation(); wlToggle(el.dataset.star); render(); }));
+  document.querySelectorAll("[data-flag]").forEach((b) => (b.onclick = () => { F.flag = F.flag === b.dataset.flag && b.dataset.flag ? "" : b.dataset.flag; render(); }));
+  document.querySelectorAll("[data-sop]").forEach((el) => (el.onclick = () => openSop(el.dataset.sop)));
+  document.querySelectorAll("[data-tr]").forEach((el) => (el.onclick = () => openTr(el.dataset.tr)));
+  document.querySelectorAll("[data-fm]").forEach((b) => (b.onclick = () => { FM = b.dataset.fm; LS.set("si_fm", FM); render(); }));
+  document.querySelectorAll("[data-trf]").forEach((b) => (b.onclick = () => { TRF.s = b.dataset.trf; render(); }));
+  document.querySelectorAll("[data-spot]").forEach((el) => (el.onclick = () => openSpot(el.dataset.spot)));
+  document.querySelectorAll("[data-sptf]").forEach((b) => (b.onclick = () => { SP.tf = b.dataset.sptf; render(); spotLoad(); }));
+  if (TAB === "spot" && spotList().some((x) => !SPR[x + ":" + SP.tf])) spotLoad();
+  document.querySelectorAll("[data-tierf]").forEach((b) => (b.onclick = () => { const v = b.dataset.tierf; SF.tier = v === "ready" ? "ready" : +v; render(); }));
+  document.querySelectorAll("[data-estf]").forEach((b) => (b.onclick = () => { F.estf = b.dataset.estf; render(); }));
+  const q = $("#q"); if (q) { q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); }; $("#sort").value = F.sort; $("#sort").onchange = (e) => { F.sort = e.target.value; render(); }; }
+  if (TAB === "tools") { document.querySelectorAll("#main input, #main select").forEach((el) => (el.oninput = el.onchange = calc)); const c = LS.get("si_cap"); if (c) $("#t_cap").value = c; $("#t_cap").addEventListener("change", (e) => LS.set("si_cap", e.target.value)); calc(); }
+  pfBind();
+  requestAnimationFrame(paintSparks); liveApply(false);
+}
+window.addEventListener("resize", () => D && requestAnimationFrame(paintSparks));
+
+const VER = "2026-12-15l+60137b9d";
+async function verCheck() { // muat ulang otomatis bila tampilan dashboard diperbarui
+  try { const t = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text(); const m = t.match(/const VER = "([^"]+)"/);
+    if (m && m[1] !== VER) { if ($("#sheet").hidden) location.reload(); else $("#upd").innerHTML = '<a href="#" onclick="location.reload();return false" style="color:var(--warn)">Versi baru — ketuk untuk muat ulang</a>'; } } catch {}
+}
+async function load(pw) {
+  const r = await fetch("data.enc?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("Data belum tersedia (tunggu pembaruan pertama).");
+  const nd = await decrypt(await r.json(), pw);
+  if (D && nd.generated_at !== D.generated_at) { C = null; CLOAD = null; LV.basis = null; }
+  D = nd; $("#lock").hidden = true; $("#appwrap").hidden = false; render(); verCheck();
+}
+async function open_(pw, remember) {
+  try {
+    PW = pw; await load(pw); startLive();
+    try { sessionStorage.setItem("si_pw", pw); } catch {}
+    if (remember) LS.set("si_pw", pw);
+    setInterval(() => { if ($("#sheet").hidden) load(pw).catch(() => {}); }, 5 * 60 * 1000);
+  } catch (e) {
+    $("#err").textContent = e.name === "OperationError" ? "Kata sandi salah." : (e.message || "Gagal membuka data.");
+    LS.del("si_pw");
+  }
+}
+$("#f").onsubmit = (e) => { e.preventDefault(); $("#err").textContent = "Membuka…"; open_($("#pw").value, $("#rem").checked); };
+$("#out").onclick = () => { LS.del("si_pw"); try { sessionStorage.removeItem("si_pw"); } catch {} location.reload(); };
+$("#reload").onclick = () => PW && load(PW).catch((e) => ($("#upd").textContent = e.message));
+let saved = null; try { saved = sessionStorage.getItem("si_pw"); } catch {}
+saved = saved || LS.get("si_pw");
+if (saved) open_(saved, false);
+</script>
+<script src="sync.js?v=6a4d2819"></script>
+<script src="moon.js?v=1d69e691"></script>
+<script src="pa.js?v=63f12919"></script>
+<script src="live.js?v=d4e65fe0"></script>
+<script src="scan.js?v=ce482b15"></script>
+<script src="brk.js?v=0a885eb9"></script>
+</body>
+</html>

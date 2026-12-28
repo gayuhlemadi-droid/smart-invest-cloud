@@ -811,6 +811,13 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
     except Exception as e:  # noqa: BLE001
         brk_pub = None
         errors.append(f"BRK: {type(e).__name__}: {str(e)[:80]}")
+    # ringkasan syarat inti yang menahan koin (tampil di daftar Futures) → terlihat kenapa Tier 1 / siap entry jarang
+    nm = {"volume": "volume", "vol_mcap": "volume/market cap", "fomo": "FOMO", "funding": "funding", "oi": "OI", "struktur": "struktur 4J", "rr": "R:R"}
+    fl = [[c["key"] for c in r["checks"] if c["core"] and c["ok"] is False] for r in rows]
+    cnt = {k: sum(k in x for x in fl) for k in nm}
+    one = {k: sum(x == [k] for x in fl) for k in nm}
+    show = lambda d: ", ".join(f"{nm[k]} {v}" for k, v in sorted(d.items(), key=lambda t: -t[1]) if v) or "–"  # noqa: E731
+    src += f" · Tidak lolos: {show(cnt)} · Hanya kurang satu syarat: {show(one)}"
     return {"brk": brk_pub, "generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
             "counts": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
             "btc": {"funding": btc["funding"], "chg24": btc["chg24"], "vol24": btc["vol24"], "oi": btc["oi"]} if btc else None,

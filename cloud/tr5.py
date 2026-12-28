@@ -477,7 +477,7 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
     elif not z or z["n"] < (1 if plan and plan.get("method") == "fib" else 2):
         status, why = "HINDARI", "Belum ada area support/resistance yang kuat (minimal 2 jenis metode area bertemu) di arah bias."
     elif not rr_ok:
-        status, why = "HINDARI", f"Risk:reward kurang dari 1:{rr_min:g} — modul 5: lewati setup ini."
+        status, why = "HINDARI", f"Target struktur pertama hanya 1:{plan.get('rr_gate', plan['rr']):g} (minimal 1:{rr_min:g}) — modul 5: lewati setup ini." if plan else "Rencana belum bisa dihitung."
     elif not ar["at"]:
         status, why = "TUNGGU AREA", f"Bias {bias} sudah jelas, tetapi harga belum masuk area {'support' if bias == 'LONG' else 'resistance'} ({z['dist']:+.2f}%)."
     elif not t_ok:
@@ -486,7 +486,7 @@ def analyze(sym: str, price: float, d1, d4, h1, m15=None, dw=None, cfg=None) -> 
         status, why = "SIAP ENTRY", "Trend, area, dan trigger sejalan — eksekusi sesuai rencana & ukuran posisi."
     score = (30 * min(abs(t["votes"]) / max(t["max"], 1) / 0.8, 1) if bias != "NETRAL" else 0) \
         + (min(z["n"], 4) / 4 * 25 if z else 0) + (15 if p_ok else 0) - (5 if p_bad else 0) \
-        + (15 if t_ok else 5 if trig else 0) + (15 if plan and plan["rr"] >= 3 else 10 if rr_ok else 0)
+        + (15 if t_ok else 5 if trig else 0) + (15 if plan and plan.get("rr_gate", plan["rr"]) >= 3 else 10 if rr_ok else 0)
     return {"symbol": sym, "price": r6(price), "bias": bias, "status": status, "why": why, "score": int(max(0, min(100, round(score)))),
             "trend": t, "area": {k: v for k, v in ar.items() if not k.startswith("_")}, "patterns": pats, "pattern_ok": bool(p_ok),
             "pattern_conflict": bool(p_bad), "triggers": trig, "trigger_ok": t_ok, "plan": plan}

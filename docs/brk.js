@@ -82,5 +82,12 @@ tvChart = function (w, full, o) {
     const pts = c.full.t.filter((t) => t + st > L.t0 && t <= end).map((t) => ({ time: t + WIB_S, value: y(Math.max(t, L.t0)) })); if (pts.length < 2) return;
     const s = c.chart.addSeries(LW.LineSeries, { color: "#f87171", lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null }); s.setData(pts);
   } catch (e) { console.log("brk", e); } };
+/* ---- TP di grafik detail aset: sama dengan cloud/fib.py → TP1 1:1, TP2 1:2, lalu dua target struktur berikutnya (≥ 0,5R) ---- */
+const _fj = fibJS;
+fibJS = function (full, long = true) {
+  const p = _fj(full, long); if (!p?.fib) return p; const sg = long ? 1 : -1, { start: a, end: b } = p.fib, ext = (x) => a + (b - a) * x; let prev = p.e + sg * 2 * p.R;
+  const t = [[p.e + sg * p.R, "1:1"], [prev, "2R"]]; for (const [v, f] of [[b, "Swing " + (long ? "high" : "low")], [ext(1.272), "Fib 1,272"], [ext(1.618), "Fib 1,618"], [ext(2), "Fib 2,0"]]) if (t.length < 4 && sg * (v - prev) > .5 * p.R) { t.push([v, f]); prev = v; }
+  p.tps = t.map(([v, f], i) => ({ n: "TP" + (i + 1), v, f, rr: Math.abs(v - p.e) / p.R, star: false })); return p;
+};
 if (D && TAB === "sop") render();
 })();

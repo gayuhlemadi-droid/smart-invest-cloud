@@ -1,4 +1,4 @@
-/* Smart Invest — "Analisa Chart" per timeframe: garis miring (kuning), zona supply/demand, stochastic dengan lingkaran merah di persilangan terakhir, dan kesimpulannya.
+/* Smart Invest — "Analisa Chart" per timeframe: garis miring (kuning), zona supply/demand, stochastic, dan kesimpulannya.
    Futures ① ②: 15m, 30m, 1J, 4J, Daily. Spot, Kripto, Saham, Emas: Daily, Weekly. Keterangan tambahan, bukan penentu (tidak mengubah tier, status, atau alert).
    Dihitung di browser dengan rumus yang sama dengan cloud/sqz.py (server memakainya untuk tanda di daftar Futures). Dimuat setelah brk.js. */
 (() => {
@@ -74,7 +74,7 @@ function gambar(sym, tf, { o, run, q }) {
   [80, 50, 20].forEach((v) => (s += `<line x1="0" x2="${X}" y1="${ys(v)}" y2="${ys(v)}" stroke="#5b6b7f" stroke-dasharray="5 5" stroke-opacity="${v === 50 ? .4 : .8}"/>`));
   [80, 20].forEach((v) => { if (Math.abs(S.k[N - 1] - v) > 24 && Math.abs(S.d[N - 1] - v) > 24) s += `<text x="${X + 5}" y="${ys(v) + 3.5}" fill="#8b9bb0" font-size="10">${v}</text>`; });
   const path = (a, c) => `<polyline fill="none" stroke="${c}" stroke-width="1.5" points="${a.map((v, i) => i >= n0 && v != null ? `${x(i).toFixed(1)},${ys(v).toFixed(1)}` : "").filter(Boolean).join(" ")}"/>`; s += path(S.d, "#a78bfa") + path(S.k, "#f1f5f9");
-  const cr = crosses(S).pop(); let ket = ""; if (cr && cr.i > n0) { s += `<circle cx="${x(cr.i - 1 + cr.w)}" cy="${ys(cr.v)}" r="15" fill="none" stroke="#ef4444" stroke-width="2"/>`; const ago = N - 1 - cr.i; ket = `<tspan fill="${cr.d > 0 ? "#22c55e" : "#f87171"}" font-weight="700"> ${cr.d > 0 ? "▲ potong naik" : "▼ potong turun"}</tspan> ${ago ? `${ago} candle lalu` : run ? "di candle berjalan" : "di candle terakhir"}`; }
+  const cr = crosses(S).pop(); let ket = ""; if (cr && cr.i > n0) { const ago = N - 1 - cr.i; ket = `<tspan fill="${cr.d > 0 ? "#22c55e" : "#f87171"}" font-weight="700"> ${cr.d > 0 ? "▲ potong naik" : "▼ potong turun"}</tspan> ${ago ? `${ago} candle lalu` : run ? "di candle berjalan" : "di candle terakhir"}`; }
   s += `<text x="8" y="${T0 + 13}" fill="#8b9bb0" font-size="10">Stochastic 5,3,3${ket}</text>`;
   const k = S.k[N - 1], d = S.d[N - 1]; let yk = ys(k), yd = ys(d); if (Math.abs(yk - yd) < 17) { const c = (yk + yd) / 2, g = k >= d ? -8.5 : 8.5; yk = c + g; yd = c - g; } const cl = (v) => Math.max(B0 + 8, Math.min(B0 + Q - 8, v)); s += tag(cl(yk), nf(k, 1), "#f1f5f9", "#0b1119") + tag(cl(yd), nf(d, 1), "#a78bfa", "#0b1119");
   const jam = SEC[tf] < 14400, hr = (t) => new Date(t * 1000).toLocaleString("id-ID", tf === "1w" ? { month: "short", year: "2-digit", timeZone: "UTC" } : { day: "numeric", month: "short", ...(jam ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: SEC[tf] < 86400 ? "Asia/Jakarta" : "UTC" });
@@ -93,7 +93,7 @@ function teks(x, tf, q) {
   const awas = x.fut ? (x.arah && x.arah !== side && level !== "RENDAH" ? `Perhatian: arah ini berlawanan dengan setup ${x.arah} di atas.` : "") : !up && level !== "RENDAH" ? "Untuk Spot artinya: tunda beli dulu, atau tunggu harga sampai di area demand." : "";
   const uji = tf === "1w" ? "Weekly belum bisa dibuktikan: data uji baru ±1,5 tahun dan hasilnya berubah-ubah mengikuti arah pasar." : h1 ? (level === "TINGGI" ? `Uji kripto 38 koin: kondisi seperti ini berhasil ${nf(b, 1)}%, dibanding ${nf(a, 1)}% di hari biasa${up ? " (tahun 2025 hanya 50,8%)" : ""}.` : "Hanya potensi tinggi yang terbukti unggul di uji historis.") : `Uji 38 koin 2024–2026: tanda ${ar} di ${NP[tf]} berhasil ${nf(b, 1)}%, hampir sama dengan hari biasa (${nf(a, 1)}%). Jangan dijadikan alasan tunggal; arah Daily lebih bisa dipegang.`;
   return `<p style="margin:10px 0 6px">${inti}</p><p class="small" style="margin:6px 0">${zt}</p>${r.map(([ok, t]) => `<div class="row small" style="align-items:flex-start;padding:4px 0"><span style="width:18px">${ck(ok)}</span><span style="flex:1">${t}</span></div>`).join("")}${awas ? `<p class="small warn" style="margin:6px 0">${awas}</p>` : ""}
-  <p class="tiny mute" style="margin:6px 0 0">Analisa tambahan, bukan penentu keputusan. Kuning = garis miring, merah = supply, hijau = demand, lingkaran merah = persilangan stochastic terakhir. ${uji}${x.saham ? " Aturan ini baru diuji di kripto, belum di saham atau emas." : ""}</p>`;
+  <p class="tiny mute" style="margin:6px 0 0">Analisa tambahan, bukan penentu keputusan. Kuning = garis miring, merah = supply, hijau = demand. ${uji}${x.saham ? " Aturan ini baru diuji di kripto, belum di saham atau emas." : ""}</p>`;
 }
 /* ---- kotak di lembar detail ---- */
 let BX = null; // { id, x, tfs, tf, get }
@@ -112,7 +112,7 @@ function pasang(id, x, tfs, get) {
   const l = document.querySelector("#sheetbody .legend"); if (!l || document.getElementById("sqbox")) return;
   const b = (BX = { id, x, tfs, get, tf: PIL[x.fut ? "fut" : "spot"] }), d = document.createElement("div"); d.id = "sqbox";
   d.innerHTML = `<h2 style="margin-top:16px">Analisa Chart <span class="tiny sqtag" style="text-transform:none;letter-spacing:0"></span></h2><div class="seg" style="margin-bottom:8px">${tfs.map((t) => `<button data-sq="${t}">${NM[t]}<i style="font-style:normal"></i></button>`).join("")}</div><div class="sqisi"><div class="empty small">Memuat analisa…</div></div>`;
-  l.after(d); l.insertAdjacentHTML("beforeend", `<span class="sqleg"><i style="background:none;border:2px solid #ef4444;width:11px;height:11px;border-radius:50%;box-sizing:border-box"></i>persilangan stochastic</span>`);
+  l.after(d);
   d.querySelectorAll("[data-sq]").forEach((e) => (e.onclick = () => { b.tf = PIL[x.fut ? "fut" : "spot"] = e.dataset.sq; isi(b); })); isi(b).then(() => panah(b));
 }
 const dariC = async (keys, tf) => { try { await loadCharts(); } catch {} for (const k of keys) if (C?.[k]?.[tf]?.t?.length) return C[k][tf]; return null; };
@@ -130,16 +130,15 @@ render = function () { const x = _r.apply(this, arguments);
   if (D && TAB === "sop") document.querySelectorAll("#main .item[data-sop],#main .item[data-tr]").forEach((el) => { const q = row(el.dataset.sop || el.dataset.tr)?.sqz; if (!q || el.querySelector(".sqz")) return; const s = ["SHORT", "LONG"].find((k) => q[k]?.level === "TINGGI"); if (!s) return;
     const d = document.createElement("div"); d.className = "tiny sqz"; d.style.marginTop = "3px"; d.innerHTML = `⚡ <b class="${s === "LONG" ? "up" : "down"}">Berpotensi ${nama(s, q)}</b> (Daily)`; el.firstElementChild.appendChild(d); });
   return x; };
-/* grafik utama: lingkaran merah di persilangan stochastic terakhir */
+/* grafik utama: posisi kotak & timeframe mengikuti grafik */
 const _tv = tvChart;
 tvChart = function (w, full, o) {
-  _tv.apply(this, arguments); const c = CHL, bx = document.getElementById("sqbox"), pb = document.getElementById("pabox"), lg = document.querySelector("#sheetbody .legend");
+  _tv.apply(this, arguments); const bx = document.getElementById("sqbox"), pb = document.getElementById("pabox"), lg = document.querySelector("#sheetbody .legend");
   if (bx && pb && lg && lg.nextElementSibling !== bx) lg.after(bx); // tepat di bawah grafik, sebelum panel price action
   const b = BX; if (b && bx && o?.tf && b.chart !== o.tf) { const awal = b.chart == null; b.chart = o.tf; if (b.tfs.includes(o.tf) && b.tf !== o.tf && (!awal || b.x.fut)) { b.tf = o.tf; isi(b); } } // ikut timeframe grafik utama
-  if (!c?.full || c.key !== o?.key) return; const k = c.chart.panes()[1]?.getSeries()[0], T = c.full.t, z = k && crosses(stoch(c.full)).pop(), leg = document.querySelector("#sheetbody .sqleg"); if (leg) leg.hidden = !z; if (!z) return;
-  try { const ch = c.chart, t1 = T[z.i - 1] + WIB_S, t2 = T[z.i] + WIB_S; k.attachPrimitive({ paneViews: () => [{ zOrder: () => "top", renderer: () => ({ draw: (g) => g.useMediaCoordinateSpace(({ context: x }) => {
-    const a = ch.timeScale().timeToCoordinate(t1), e = ch.timeScale().timeToCoordinate(t2), y = k.priceToCoordinate(z.v); if (a == null || e == null || y == null) return; x.beginPath(); x.arc(a + (e - a) * z.w, y, 13, 0, 2 * Math.PI); x.strokeStyle = "#ef4444"; x.lineWidth = 2; x.stroke(); }) }) }] });
-  } catch (e) { console.log("sqz", e); } };
+};
+// selama lembar detail terbuka, analisa dihitung ulang tiap menit agar tidak tertinggal
+setInterval(() => { const h = document.getElementById("sheet"); if (BX && h && !h.hidden && !document.hidden && document.getElementById("sqbox")) isi(BX).then(() => panah(BX)); }, 60000);
 if (D && TAB === "sop") render();
 Object.assign(window, { sqzHitung: hitung });
 })();

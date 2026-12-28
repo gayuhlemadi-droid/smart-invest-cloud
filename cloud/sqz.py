@@ -11,8 +11,9 @@ import pandas as pd
 
 import brk
 
-# Uji historis 38 koin, Mar 2024 – Nov 2025 (candle Daily, target = SL = 1,5× ATR, maks. 10 hari): % kena target lebih dulu.
-RECORD = {"LONG": {"semua": 47.5, "TINGGI": 55.1, "SEDANG": 47.0}, "SHORT": {"semua": 52.5, "TINGGI": 59.0, "SEDANG": 54.6}}
+# Uji historis 38 koin, Mar 2024 – Nov 2026 (LONG dengan funding: s.d. Nov 2025) (candle Daily, target = SL = 1,5× ATR, maks. 10 hari): % kena target lebih dulu.
+# SHORT (garis + stochastic) juga dicek di 139 koin lain: 61,8% (2024 60,0 · 2025 64,5 · 2026 59,3). 15m–4J tidak punya keunggulan (lihat docs/sqz.js).
+RECORD = {"LONG": {"semua": 47.6, "TINGGI": 55.3}, "SHORT": {"semua": 52.4, "TINGGI": 61.2}}
 NEAR, FRESH = 1.5, 10  # jarak ke garis (ATR harian) dan umur tembusan (hari)
 
 
@@ -90,7 +91,8 @@ def analyze(d1, price: float, chg24=None, funding=None, fund_hist=None, oi_c24=N
                "funding": None if fa is None else bool(fa * sg < 0),
                "oi": None if oi_c24 is None or chg24 is None else bool(oi_c24 >= 2 and chg24 * sg <= 1)}
         tek, fuel = sum(bool(sig[q]) for q in ("garis", "stoch", "dasar")), sum(bool(sig[q]) for q in ("funding", "oi"))
-        # aturan dari uji historis: teknikal ≥ 2 dari 3 + funding berlawanan (OI belum bisa diuji → keterangan saja)
-        lvl = "RENDAH" if tek < 2 else "TINGGI" if sig["funding"] else "SEDANG"
+        # aturan dari uji historis: LONG = teknikal ≥ 2 dari 3 + funding negatif; SHORT = garis + stochastic (funding tidak menambah). OI: keterangan saja
+        hot = tek >= 2 and sig["funding"] if sg > 0 else sig["garis"] and sig["stoch"]
+        lvl = "TINGGI" if hot else "SEDANG" if tek >= 2 else "RENDAH"
         out[nm] = {"level": lvl, "yes": tek + fuel, "of": sum(v is not None for v in sig.values()), "sig": sig, "line": ln}
     return out

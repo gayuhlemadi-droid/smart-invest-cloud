@@ -768,6 +768,11 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
             r["tr5"] = t5
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s} TR5: {type(e).__name__}: {str(e)[:80]}")
+        try:  # analisa tambahan Daily: garis, supply/demand, stochastic, potensi squeeze (cloud/sqz.py) — keterangan saja
+            import sqz
+            r["sqz"] = sqz.analyze(dfs["1d"], r["price"], r.get("chg24"), r.get("funding"), fh, r.get("oi_c24"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{s} SQZ: {type(e).__name__}: {str(e)[:80]}")
         try:  # penyaring breakout & retest H4 + indikator 15m–Daily untuk ① dan ② (cloud/brk.py) + rekam jejak nyata
             import brk
             import mtf

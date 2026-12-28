@@ -6,10 +6,10 @@ Aturan (penerapan baku yang umum dipakai trader; ambang bisa disesuaikan):
   * Entry   : retracement 0,618–0,705 ("golden pocket"/OTE). 0,5 = agresif, 0,786 = batas akhir.
   * Batal   : harga menembus 0,786 (close 4 jam).
   * Stop    : di balik titik awal impuls (level 1,0) − 0,2× ATR.
-  * Target  : TP1 = 1:1 (jarak = risiko). Lalu target Fibonacci: swing high/low impuls (0), extension 1,272, 1,618, 2,0
-              (maks. 4 TP; bila 4 level Fibonacci tersisa, swing high/low dilewati). Bila ada resistance/support/likuiditas
-              ≤ 0,5× ATR sebelum target, target digeser ke depannya (⭐ confluence).
-  * Filter  : R:R ke TP2 minimal rr_min (default 1:2); jarak SL maks. max_sl_pct (default 15%) — impuls lebih baru dicoba
+  * Target  : TP1 = 1:1, TP2 = 1:2 (kelipatan risiko, supaya jaraknya merata). TP3–TP4 = dua target struktur berikutnya yang
+              berjarak ≥ 0,5R: swing high/low impuls (0), extension 1,272, 1,618, 2,0. Bila ada resistance/support/likuiditas
+              ≤ 0,5× ATR sebelum target struktur, target digeser ke depannya (⭐ confluence).
+  * Filter  : R:R ke target struktur pertama (rr_gate) minimal rr_min (default 1:2) — sama seperti sebelum TP2 dibuat 1:2; jarak SL maks. max_sl_pct (default 15%) — impuls lebih baru dicoba
               dulu, bila semua terlalu lebar ditandai sl_wide. TP1 = ambil sebagian lalu SL ke titik masuk (break-even).
 """
 from __future__ import annotations
@@ -88,43 +88,51 @@ def _build(side, im, price, obstacles, rr_min):
     if risk <= 0:
         return None
     obs = sorted({float(o) for o in obstacles if o and o == o})
-    t1 = entry + sg * risk
-    tps, prev = [{"n": "TP1", "v": r6(t1), "fib": "1:1", "rr": 1.0, "star": False, "shift": False}], t1
-    lv = [(x, name) for x, name in TPS if ((s1 if x == 0 else ext(x)) - t1) * sg > 0.3 * risk]
-    if len(lv) > 3:
-        lv = lv[1:]  # 4 level tersisa → lewati swing high/low agar TP2–TP4 = 1,272 / 1,618 / 2,0
-    for x, name in lv:
-        v = s1 if x == 0 else ext(x)
-        star, shifted = False, False
-        blk = [o for o in obs if (prev + sg * 0.3 * a - o) * sg < 0 and (v - o) * sg > 0 and abs(v - o) <= 0.5 * a]
-        if blk:
-            o = min(blk) if long else max(blk)
-            v, star, shifted = o - sg * 0.1 * a, True, True
-        elif any(abs(o - v) <= 0.3 * a for o in obs):
-            star = True
-        if (v - prev) * sg <= max(0.2 * a, 0.3 * risk) or len(tps) >= 4:
-            continue
-        tps.append({"n": f"TP{len(tps) + 1}", "v": r6(v), "fib": name.format("high" if long else "low") if x == 0 else name,
-                    "rr": round(abs(v - entry) / risk, 2), "star": star, "shift": shifted})
-        prev = v
-    if len(tps) < 2:
+    t1, t2 = entry + sg * risk, entry + sg * 2 * risk
+    val = lambda x: s1 if x == 0 else ext(x)  # noqa: E731
+
+    def struktur(prev, lv, gap, room):
+        """Target Fibonacci setelah `prev`, digeser ke depan resistance/support bila berdekatan."""
+        res = []
+        for x, name in lv:
+            v, star, shifted = val(x), False, False
+            blk = [o for o in obs if (prev + sg * 0.3 * a - o) * sg < 0 and (v - o) * sg > 0 and abs(v - o) <= 0.5 * a]
+            if blk:
+                o = min(blk) if long else max(blk)
+                v, star, shifted = o - sg * 0.1 * a, True, True
+            elif any(abs(o - v) <= 0.3 * a for o in obs):
+                star = True
+            if (v - prev) * sg <= max(0.2 * a, gap * risk) or len(res) >= room:
+                continue
+            res.append({"v": r6(v), "fib": name.format("high" if long else "low") if x == 0 else name,
+                        "rr": round(abs(v - entry) / risk, 2), "star": star, "shift": shifted})
+            prev = v
+        return res
+
+    # syarat R:R tetap dinilai dari target struktur pertama setelah TP1 (aturan lama), bukan dari TP2 yang selalu 1:2
+    lv = [(x, name) for x, name in TPS if (val(x) - t1) * sg > 0.3 * risk]
+    gate = struktur(t1, lv[1:] if len(lv) > 3 else lv, 0.3, 3)
+    if not gate:
         return None
-    rr2 = tps[1]["rr"]
+    gate = gate[0]["rr"]
+    tps = [{"v": r6(t1), "fib": "1:1", "rr": 1.0, "star": False, "shift": False},
+           {"v": r6(t2), "fib": "2R", "rr": 2.0, "star": any(abs(o - t2) <= 0.3 * a for o in obs), "shift": False}] + struktur(t2, TPS, 0.5, 2)
+    tps = [{"n": f"TP{i + 1}", **t} for i, t in enumerate(tps)]
     return {
         "method": "fib", "side": side, "entry": r6(entry), "sl": r6(sl), "zone_lo": r6(zlo), "zone_hi": r6(zhi),
         "invalidation": r6(inv), "alert": r6(zhi + 0.2 * a if long else zlo - 0.2 * a), "invalid": bool(invalid), "sl_wide": False,
         "tp1": tps[0]["v"], "tp2": tps[1]["v"], "tp3": tps[2]["v"] if len(tps) > 2 else None, "tp4": tps[3]["v"] if len(tps) > 3 else None,
-        "tps": tps, "rr": rr2, "rr1": tps[0]["rr"], "rr2": tps[-1]["rr"], "rr_ok": bool(rr2 >= rr_min),
+        "tps": tps, "rr": 2.0, "rr1": 1.0, "rr2": tps[-1]["rr"], "rr_gate": gate, "rr_ok": bool(gate >= rr_min),
         "sl_pct": round(risk / entry * 100, 2), "atr_pct": round(a / price * 100, 2),
-        "tp_from": "TP1 = 1:1, lalu Fibonacci (ujung impuls / extension 1,272 · 1,618 · 2,0; ⭐ = digeser/bertemu resistance)" if long else
-                   "TP1 = 1:1, lalu Fibonacci (ujung impuls / extension 1,272 · 1,618 · 2,0; ⭐ = digeser/bertemu support)",
+        "tp_from": "TP1 = 1:1, TP2 = 1:2, lalu swing high / Fibonacci 1,272 · 1,618 · 2,0 (⭐ = digeser/bertemu resistance)" if long else
+                   "TP1 = 1:1, TP2 = 1:2, lalu swing low / Fibonacci 1,272 · 1,618 · 2,0 (⭐ = digeser/bertemu support)",
         "fib": {"start": r6(s0), "end": r6(s1), "t0": im["t0"], "t1": im["t1"], "bars": im["bars"],
                 "levels": {k: r6(ret(float(k))) for k in ("0.5", "0.618", "0.705", "0.786")}},
     }
 
 
 def ladder(pl: dict | None, rr_min: float = 2.0) -> dict | None:
-    """Rencana lama (tp1/tp2 dari area) → TP1 = 1:1, TP2/TP3 = target area, sisanya kelipatan risiko (maks. 4 TP)."""
+    """Rencana lama (tp1/tp2 dari area) → TP1 = 1:1, TP2 = 1:2, lalu target area ≥ 0,5R lebih jauh atau kelipatan risiko (maks. 4 TP)."""
     if not pl or pl.get("tps"):
         return pl
     e, sl = pl["entry"], pl["sl"]
@@ -132,13 +140,13 @@ def ladder(pl: dict | None, rr_min: float = 2.0) -> dict | None:
     if not risk:
         return pl
     sg = 1 if pl.get("side") == "LONG" else -1
-    tps, prev = [{"n": "TP1", "v": r6(e + sg * risk), "fib": "1:1", "rr": 1.0, "star": False, "shift": False}], e + sg * risk
-    cand = [(v, "Area") for v in (pl.get("tp1"), pl.get("tp2")) if v] + [(e + sg * m * risk, f"{m}R") for m in (2, 3, 4)]
+    tps, prev = [{"n": f"TP{m}", "v": r6(e + sg * m * risk), "fib": "1:1" if m == 1 else "2R", "rr": float(m), "star": False, "shift": False} for m in (1, 2)], e + sg * 2 * risk
+    cand = [(v, "Area") for v in (pl.get("tp1"), pl.get("tp2")) if v] + [(e + sg * m * risk, f"{m}R") for m in (3, 4)]
     for v, name in sorted(cand, key=lambda t: sg * t[0]):
-        if (v - prev) * sg > 0.3 * risk and len(tps) < 4:
+        if (v - prev) * sg >= 0.499 * risk and len(tps) < 4:
             tps.append({"n": f"TP{len(tps) + 1}", "v": r6(v), "fib": name, "rr": round(abs(v - e) / risk, 2), "star": False, "shift": False})
             prev = v
     out = dict(pl)
     out.update(tps=tps, tp1=tps[0]["v"], tp2=tps[1]["v"], tp3=tps[2]["v"] if len(tps) > 2 else None, tp4=tps[3]["v"] if len(tps) > 3 else None,
-               rr=tps[1]["rr"], rr1=1.0, rr2=tps[-1]["rr"], rr_ok=bool(pl.get("rr_ok")))  # kelayakan tetap dari target area asli
+               rr=2.0, rr_gate=max(pl["rr"], pl.get("rr2") or 0), rr1=1.0, rr2=tps[-1]["rr"], rr_ok=bool(pl.get("rr_ok")))  # kelayakan tetap dari target area asli
     return out

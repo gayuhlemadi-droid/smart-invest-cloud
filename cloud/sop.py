@@ -517,7 +517,7 @@ def evaluate(u, d1, d4, h1, oi, cfg, mcap, es4=None, spot_vol=None, fhist=None):
         near = inside or (0 <= dist <= st4["atr_pct"])
         add("lokasi", near, "Harga di area entry", "Harga di dalam zona." if inside else
             f"Harga {abs(dist):.1f}% {'di atas' if side == 'bullish' else 'di bawah'} zona — tunggu retest ke {pl['zone_lo']:g}–{pl['zone_hi']:g}.")
-        add("rr", pl["rr_ok"], f"Risk : Reward ≥ 1:{cfg['rr_min']:g}", f"1:{pl['rr']} (SL {pl['sl_pct']}% dari entry).", True)
+        add("rr", pl["rr_ok"], f"Risk : Reward ≥ 1:{cfg['rr_min']:g}", f"Target struktur pertama 1:{pl.get('rr_gate', pl['rr'])} (SL {pl['sl_pct']}% dari entry).", True)
     else:
         add("rr", False, f"Risk : Reward ≥ 1:{cfg['rr_min']:g}", "Rencana belum bisa dihitung (arah/zone tidak jelas).", True)
     add("trigger", bool(trig), "Trigger entry 1 jam", "; ".join(f"{t['name']} ({t['ago']} candle lalu)" if t["ago"] else t["name"] + " (candle terakhir)" for t in trig)

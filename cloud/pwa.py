@@ -86,6 +86,12 @@ def icon(n: int) -> bytes:
 EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js", "scan.js", "brk.js", "sqz.js")  # dimuat setelah skrip utama index.html
 
 
+# keterangan TP di index.html yang ikut berubah sejak TP2 = 1:2 (cloud/fib.py)
+TEKS = (("Lalu target Fibonacci: extension 1,272, 1,618, 2,0 (ujung impuls dipakai bila level di atasnya kurang).", "<b>TP2 = 1:2</b>. TP3–TP4 = dua target berikutnya di antara swing high/low, extension 1,272, 1,618, dan 2,0 yang jaraknya cukup."),
+        ("<b>5. Filter</b>: R:R ke TP2 minimal 1:2", "<b>5. Filter</b>: target Fibonacci/swing pertama minimal 1:2"),
+        ("Syarat R:R ke TP2 ≥ 1:2.", "Syarat setup: target Fibonacci/swing pertama ≥ 1:2."))
+
+
 def inject_sync(out: Path) -> str:
     """Sisipkan skrip tambahan (sync.js: sinkron antar perangkat, moon.js: tab Potensi 2×) ke out/index.html: tag script,
     izin ntfy.sh di CSP, dan versi (VER) ikut berubah bila skrip berubah agar dashboard yang terbuka memuat ulang otomatis."""
@@ -98,6 +104,8 @@ def inject_sync(out: Path) -> str:
     tag = hashlib.sha256(b"".join((out / n).read_bytes() for n in js)).hexdigest()[:8]
     tags = "".join(f'<script src="{n}?v={hashlib.sha256((out / n).read_bytes()).hexdigest()[:8]}"></script>\n' for n in js if f'src="{n}' not in h)
     if tags:
+        for a, b in TEKS:
+            h = h.replace(a, b)
         h = h.replace("</body>", tags + "</body>", 1)
         h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) + "".join(" " + x for x in ("https://ntfy.sh", "wss://fstream.binance.com", "wss://ws.okx.com:8443", "https://www.okx.com", "wss://stream.bybit.com") if x not in m.group(1)), h, 1)
         h = re.sub(r'const VER = "([^"+]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)

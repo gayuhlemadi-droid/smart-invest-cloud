@@ -28,6 +28,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cloud"))
 import sop  # noqa: E402  (fungsi trigger yang sama dengan screening)
+import news  # noqa: E402  (kondisi berita & guncangan pasar)
 import wallets  # noqa: E402  (pelacak wallet whale, dikelola lewat perintah Telegram)
 
 PW = os.environ.get("DASH_PASSWORD", "")
@@ -41,6 +42,7 @@ SELF_MTIME = [p.stat().st_mtime for p in CODE]
 PLANS: dict[str, dict] = {}
 PRICE: dict[str, float] = {}
 TOUCHED: dict[str, float] = {}  # simbol → waktu terakhir harga di area entry
+BERITA = {"txt": ""}  # peringatan berita untuk pesan entry (kosong bila normal)
 
 
 def log(*a):
@@ -97,6 +99,8 @@ def reload_plans() -> bool:
         log("rencana belum bisa dibaca:", type(e).__name__); return False
     rows = (d.get("sop") or {}).get("rows") or []
     new = {r["symbol"]: r for r in rows if r.get("tier") == 1 and r.get("plan") and r.get("side") in ("bullish", "bearish")}
+    n = news.ringkas((d.get("sop") or {}).get("news"))
+    BERITA["txt"] = f"{n}\n" if n else ""
     changed = set(new) != set(PLANS)
     PLANS.clear(); PLANS.update(new)
     return changed
@@ -120,7 +124,7 @@ async def on_price(sym: str, p: float):
         if once(f"zone:{sym}:{pl['zone_lo']}:{pl['zone_hi']}"):
             await tg(f"📍 {sym} MASUK AREA ENTRY {side_txt(r)} — harga live {p:g}\n"
                      f"Zona {pl['zone_lo']:g}–{pl['zone_hi']:g} · SL {pl['sl']:g} · TP1 {pl['tp1']:g} · TP2 {pl['tp2']:g} · R:R 1:{pl['rr']}\n"
-                     f"Tunggu trigger candle 15M/1J tutup (rejection/engulfing/BoS minor) sebelum entry.\nBukan perintah transaksi.")
+                     f"{BERITA['txt']}Tunggu trigger candle 15M/1J tutup (rejection/engulfing/BoS minor) sebelum entry.\nBukan perintah transaksi.")
 
 
 async def candles(c: httpx.AsyncClient, sym: str, bar: str):
@@ -153,7 +157,7 @@ async def trigger_loop():
                     if trig and once(f"trig:{sym}:{tf}:{trig[0]['t']}"):
                         await tg(f"🎯 {sym} SIAP ENTRY {side_txt(r)} — trigger {tf} baru tutup: {'; '.join(t['name'] for t in trig[:2])}\n"
                                  f"Harga {PRICE.get(sym, r['price']):g} · Entry ±{pl['entry']:g} · SL {pl['sl']:g} · TP1 {pl['tp1']:g} · TP2 {pl['tp2']:g} · R:R 1:{pl['rr']}\n"
-                                 f"Hitung ukuran posisi dulu (risiko 1–2% modal). Bukan perintah transaksi.")
+                                 f"{BERITA['txt']}Hitung ukuran posisi dulu (risiko 1–2% modal). Bukan perintah transaksi.")
                     await asyncio.sleep(0.3)
             await asyncio.sleep(5)
 

@@ -705,6 +705,22 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
         return None
 
     rows, errors = [], []
+    nw = nl = None
+    try:  # kondisi berita, guncangan BTC, kalender ekonomi (cloud/news.py) — keterangan waktu masuk, tidak mengubah tier/status
+        import news
+        try:
+            b15 = router.get_ohlcv("crypto", "BTC", "15m").df
+        except Exception:  # noqa: BLE001
+            b15 = okx_candles(get_json, "BTC", "15m")
+
+        def kirim(txt):
+            from app import alerts as al
+            return bool(cfg.get("news_telegram", True) and al.send_telegram(txt)[0])
+        nw = news.run(state, now, b15, charts, kirim)
+        nl = news.ringkas(nw)
+        errors += [f"BERITA {e}" for e in nw["err"]]
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"BERITA: {type(e).__name__}: {str(e)[:80]}")
     try:  # analisa breakout H4 (cloud/brk.py) butuh keadaan BTC harian
         btc1d = router.get_ohlcv("crypto", "BTC", "1d").df
     except Exception:  # noqa: BLE001
@@ -765,6 +781,8 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
                     t5 = tr5.analyze(s, r["price"], dfs["1d"], dfs["4h"], dfs["1h"], router.get_ohlcv("crypto", s, "15m").df, dw, cfg) or t5
                 except Exception:  # noqa: BLE001
                     pass
+            if t5 and nl:
+                t5["nw"] = {"text": nl}
             r["tr5"] = t5
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s} TR5: {type(e).__name__}: {str(e)[:80]}")
@@ -818,7 +836,7 @@ def run(cfg_in: dict, watch_crypto: list[str], state: dict, now, es_all: dict, o
     one = {k: sum(x == [k] for x in fl) for k in nm}
     show = lambda d: ", ".join(f"{nm[k]} {v}" for k, v in sorted(d.items(), key=lambda t: -t[1]) if v) or "–"  # noqa: E731
     src += f" · Tidak lolos: {show(cnt)} · Hanya kurang satu syarat: {show(one)}"
-    return {"brk": brk_pub, "generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
+    return {"news": nw, "brk": brk_pub, "generated_at": now.isoformat(timespec="minutes"), "source": src, "source_note": note, "config": cfg, "rows": rows,
             "counts": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
             "btc": {"funding": btc["funding"], "chg24": btc["chg24"], "vol24": btc["vol24"], "oi": btc["oi"]} if btc else None,
             "errors": errors[:20]}
@@ -828,6 +846,12 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
     """Event Telegram: koin naik ke Tier 1 dan trigger entry baru di zona; ringkasan screening pagi."""
     prev = state.get("sop_last") or {}
     first = not prev
+    nl = None
+    try:
+        import news
+        nl = news.ringkas(res.get("news"))
+    except Exception:  # noqa: BLE001
+        pass
     cur, evs = {}, []
     cfg = res["config"]
     for r in res["rows"]:
@@ -853,7 +877,7 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
         if r["ready"] and trig_t and pl and (trig_t != p.get("trig") or not p.get("ready", True)):
             names = ", ".join(t["name"] for t in r["triggers"][:2])
             evs.append({"kind": "sop_entry", "short": f"🎯 {s} SIAP ENTRY {side} — trigger 1 jam: {names}. Harga {r['price']:g} · Entry ±{pl['entry']:g}, "
-                                                    f"SL {pl['sl']:g}, TP1 {pl['tp1']:g}, TP2 {pl['tp2']:g}, R:R 1:{pl['rr']}.{size}"})
+                                                    f"SL {pl['sl']:g}, TP1 {pl['tp1']:g}, TP2 {pl['tp2']:g}, R:R 1:{pl['rr']}.{size}" + (f" {nl}" if nl else "")})
         elif zone and not p.get("zone", zone):  # format lama (tanpa "zone") tidak memicu alert massal
             evs.append({"kind": "sop_zone", "short": f"📍 {s} MASUK AREA ENTRY {side}: harga {r['price']:g}, zona {pl['zone_lo']:g}–{pl['zone_hi']:g}. "
                                                    f"Tunggu trigger 1 jam (rejection/engulfing/BoS minor). SL {pl['sl']:g} · TP1 {pl['tp1']:g} · R:R 1:{pl['rr']}."})
@@ -868,6 +892,12 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
                  f"{len(res['rows'])} koin futures volume terbesar dicek · Tier 1: {len(t1)} · Tier 2: {len(t2)}"]
         if res.get("btc") and res["btc"]["funding"] is not None and res["btc"]["chg24"] is not None:
             lines.append(f"BTC: {res['btc']['chg24']:+.2f}% 24j · funding {res['btc']['funding']:+.4f}%")
+        nw = res.get("news")
+        if nw:
+            lines.append("\n📰 " + (nl or "Berita & pasar kripto: normal, tidak ada guncangan besar 24 jam terakhir."))
+            ev = [e for e in nw["agenda"] if 0 <= e["t"] - now.timestamp() <= 7 * 86400]
+            if ev:
+                lines.append("📅 " + " · ".join(f"{news.jam_wib(e['t'])} {e['nama']}" for e in ev[:3]))
         if t1:
             lines.append("\n⭐ TIER 1 — Prime setup")
             for r in t1[:8]:

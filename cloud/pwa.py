@@ -83,7 +83,7 @@ def icon(n: int) -> bytes:
     return png(n, n, px)
 
 
-EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js", "scan.js", "brk.js", "sqz.js")  # dimuat setelah skrip utama index.html
+EXTRA_JS = ("sync.js", "moon.js", "pa.js", "live.js", "scan.js", "brk.js", "sqz.js", "berita.js")  # dimuat setelah skrip utama index.html
 
 
 # keterangan TP di index.html yang ikut berubah sejak TP2 = 1:2 (cloud/fib.py)

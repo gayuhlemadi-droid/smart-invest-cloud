@@ -1,0 +1,11 @@
+{
+  "_sumber": "FOMC: federalreserve.gov (kalender 2027, tentatif) · CPI & tenaga kerja: bls.gov · RDG: siaran pers Bank Indonesia 23 Des 2026. Diperiksa 2 Jan 2027. Jam ET (New York) atau WIB.",
+  "FOMC": {"nama": "Keputusan suku bunga The Fed (FOMC)", "zona": "America/New_York", "jam": "14:00", "pasar": ["crypto", "us", "gold", "idx"],
+    "tanggal": ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"]},
+  "CPI": {"nama": "Data inflasi AS (CPI)", "zona": "America/New_York", "jam": "08:30", "pasar": ["crypto", "us", "gold"],
+    "tanggal": ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]},
+  "NFP": {"nama": "Data tenaga kerja AS (NFP)", "zona": "America/New_York", "jam": "08:30", "pasar": ["crypto", "us", "gold"],
+    "tanggal": ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"]},
+  "RDG": {"nama": "Keputusan BI-Rate (RDG Bank Indonesia)", "zona": "Asia/Jakarta", "jam": "14:00", "pasar": ["idx"],
+    "tanggal": ["2027-01-20", "2027-02-17", "2027-03-24", "2027-04-21", "2027-05-26", "2027-06-23", "2027-07-21", "2027-08-19", "2027-09-22", "2027-10-20", "2027-11-17", "2027-12-15"]}
+}

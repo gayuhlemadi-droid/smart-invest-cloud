@@ -898,6 +898,9 @@ def events(res: dict, state: dict, now, send_daily: bool) -> tuple[list[dict], s
             ev = [e for e in nw["agenda"] if 0 <= e["t"] - now.timestamp() <= 7 * 86400]
             if ev:
                 lines.append("📅 " + " · ".join(f"{news.jam_wib(e['t'])} {e['nama']}" for e in ev[:3]))
+            ing = news.pengingat(now.timestamp())
+            if ing:
+                lines.append("⏰ " + ing)
         if t1:
             lines.append("\n⭐ TIER 1 — Prime setup")
             for r in t1[:8]:

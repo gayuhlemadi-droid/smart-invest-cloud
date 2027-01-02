@@ -37,6 +37,14 @@ FEEDS = (
     ("i_id", "id", ("idx",), "(IHSG OR rupiah) when:1d", 900),
     ("u_en", "en", ("us", "gold"), '("Wall Street" OR "S&P 500" OR "Federal Reserve") when:1d', 900),
 )
+# Cadangan langsung dari media, tanpa Google News (bila salah satu mati, yang lain tetap jalan): (kunci, media, bahasa, pasar, url)
+LANGSUNG = (
+    ("d_cd", "CoinDesk", "en", ("crypto",), "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"),
+    ("d_ct", "Cointelegraph", "en", ("crypto",), "https://cointelegraph.com/rss"),
+    ("d_cn", "CNBC", "en", ("us", "gold", "idx"), "https://www.cnbc.com/id/10000664/device/rss/rss.html"),
+    ("d_ci", "CNBC Indonesia", "id", ("idx", "gold"), "https://www.cnbcindonesia.com/market/rss"),
+    ("d_an", "ANTARA", "id", ("idx",), "https://www.antaranews.com/rss/ekonomi.xml"),
+)
 KATEGORI = (  # urutan = prioritas
     ("perang", "Perang / geopolitik", r"\b(war|wars|air ?strikes?|missiles?|invasion|invades?|bomb(s|ed|ing)?|retaliat\w*|military|perang(?! (harga|dagang|tarif|diskon))|rudal|invasi|militer|serangan (udara|as|israel|iran|rusia)|(us|u\.s\.|israel|iran|russia|trump)\b.{0,40}\b(strikes?(?! (a )?(deal|agreement|record))|attacks?)|(as|israel|iran|rusia|amerika|trump)\b.{0,40}\b(serang|menyerang|gempur|bombardir))\b"),
     ("hack", "Peretasan / kebangkrutan", r"\b(hack(s|ed|ers?|ing)?|exploit(s|ed)?|breach|stolen|drained|bankrupt\w*|insolven\w*|diretas|peretas\w*|dibobol|bangkrut|pailit)\b"),
@@ -55,10 +63,10 @@ def kategori(title: str) -> str:
     return next((k for k, _, r in RX if r.search(title)), "pasar")
 
 
-def parse(xml: bytes, lang: str, mk) -> list[dict]:
+def parse(xml: bytes, lang: str, mk, media: str = "") -> list[dict]:
     out = []
     for it in ET.fromstring(xml).iter("item"):
-        title, src = (it.findtext("title") or "").strip(), (it.findtext("source") or "").strip()
+        title, src = (it.findtext("title") or "").strip(), (it.findtext("source") or media).strip()
         if src and title.endswith(" - " + src):
             title = title[: -len(src) - 3]
         try:
@@ -66,8 +74,9 @@ def parse(xml: bytes, lang: str, mk) -> list[dict]:
         except Exception:  # noqa: BLE001
             continue
         url = (it.findtext("link") or "")[:500]
-        if title and url.startswith("https://"):
-            out.append({"title": title[:180], "src": src[:40], "t": ts, "url": url, "lang": lang, "m": list(mk), "k": kategori(title), "p": bool(PASAR.search(title))})
+        k, p = kategori(title), bool(PASAR.search(title))
+        if title and url.startswith("https://") and (not media or p or k != "pasar"):
+            out.append({"title": title[:180], "src": src[:40], "t": ts, "url": url, "lang": lang, "m": list(mk), "k": k, "p": p})
     return out
 
 
@@ -78,15 +87,17 @@ def ambil(state: dict, now: float, get=None) -> list[str]:
         get = lambda u: httpx.get(u, timeout=12, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (SmartInvest RSS)"})  # noqa: E731
     st = state.setdefault("berita", {})
     last, items, errs = st.setdefault("last", {}), {i["url"]: i for i in st.get("items") or []}, []
-    for key, lang, mk, q, every in FEEDS:
+    loc = {"id": "hl=id&gl=ID&ceid=ID:id", "en": "hl=en-US&gl=US&ceid=US:en"}
+    semua = [(k, "", lg, mk, f"https://news.google.com/rss/search?q={quote_plus(q)}&{loc[lg]}", ev) for k, lg, mk, q, ev in FEEDS]
+    semua += [(k, md, lg, mk, u, 600) for k, md, lg, mk, u in LANGSUNG]
+    for key, media, lang, mk, url, every in semua:
         if now - last.get(key, 0) < every:
             continue
-        loc = "hl=id&gl=ID&ceid=ID:id" if lang == "id" else "hl=en-US&gl=US&ceid=US:en"
         try:
-            r = get(f"https://news.google.com/rss/search?q={quote_plus(q)}&{loc}")
+            r = get(url)
             if r.status_code != 200:
                 raise RuntimeError(f"HTTP {r.status_code}")
-            for i in parse(r.content, lang, mk):
+            for i in parse(r.content, lang, mk, media):
                 old = items.get(i["url"])
                 if old:
                     i["m"] = sorted(set(old["m"]) | set(i["m"]))
@@ -171,6 +182,18 @@ def melonjak(items: list[dict], m: str, now: float) -> dict | None:
         b = {i["src"] for i in v if 6 * 3600 < now - i["t"] <= 24 * 3600}
         if len(a) >= 6 and len(a) >= 2 * len(b) / 3:
             return {"k": k, "nama": NAMA[k], "media": len(a)}
+    return None
+
+
+def pengingat(now: float) -> str | None:
+    """Hal yang harus dijaga agar data & berita terus berjalan (ditampilkan di ringkasan pagi/sore)."""
+    d = datetime.fromtimestamp(now, WIB)
+    if (d.year, d.month) == (2027, 3) and d.day <= 15 and d.day in (1, 5, 8, 11, 13, 14, 15):
+        return "Token GitHub di VPS habis 15 Maret. Buat ulang tokennya agar dashboard tetap diperbarui."
+    if d.day in (10, 12, 13, 14):
+        return "Sewa VPS habis sekitar tanggal 15. Perpanjang di DomaiNesia agar berita, harga, dan alert terus berjalan (abaikan bila sudah)."
+    if (d.year, d.month) == (2027, 12) and d.day in (1, 15, 28):
+        return "Kalender ekonomi di aplikasi baru sampai akhir 2027; jadwal 2028 perlu diisi."
     return None
 
 

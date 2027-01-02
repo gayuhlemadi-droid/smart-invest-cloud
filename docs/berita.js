@@ -28,8 +28,9 @@ function bar(m) {
   const k = kondisi(m); if (!k) return ""; const [c, ic, nm, bd, bg] = LV[k.level], a = k.N.agenda.find((e) => e.m.includes(m) && e.t > Date.now() / 1000);
   const top = TAB === "home" ? list(m, 4) : "";
   return `<div id="bbar" style="background:${bg};border:1px solid ${bd};border-radius:12px;padding:11px 13px;margin-bottom:12px;cursor:pointer"><div class="row"><b class="${c}">${ic} Berita & pasar ${PS[m].toLowerCase()}: ${nm}</b><span class="tiny mute" style="white-space:nowrap">Lihat ›</span></div>
-  ${k.why.map((w) => `<div class="small" style="margin-top:5px">${esc(w)}</div>`).join("")}${a ? `<div class="tiny mute" style="margin-top:5px">📅 Berikutnya: ${esc(a.nama)}, ${jw(a.t)}</div>` : ""}${top}</div>`;
+  ${k.why.map((w) => `<div class="small" style="margin-top:5px">${esc(w)}</div>`).join("")}${a ? `<div class="tiny mute" style="margin-top:5px">📅 Berikutnya: ${esc(a.nama)}, ${jw(a.t)}</div>` : ""}${N_lama(k.N)}${top}</div>`;
 }
+const N_lama = (N) => Date.now() / 1000 - (N.ok || 0) > 2700 ? `<div class="tiny warn" style="margin-top:5px">Berita terakhir berhasil diambil ${N.ok ? lalu(N.ok) : "–"}. Cek juga sumber lain.</div>` : "";
 function list(m, n) {
   const N = D.sop.news, v = N.items.filter((i) => i.m.includes(m)).slice(0, n); if (!v.length) return `<div class="small mute" style="margin-top:8px">Berita belum bisa diambil.</div>`;
   return `<ul class="clean small" style="margin:8px 0 0">${v.map((i) => `<li style="margin:7px 0"><a href="${aman(i.url)}" target="_blank" rel="noopener noreferrer" data-blink>${esc(i.title)}</a> <span class="tiny mute">— ${esc(i.src)}, ${lalu(i.t)}${i.k !== "pasar" ? ` · <b class="${i.k === "perang" || i.k === "hack" ? "down" : "warn"}">${KAT[i.k]}</b>` : ""}</span></li>`).join("")}</ul>`;

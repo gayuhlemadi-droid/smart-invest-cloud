@@ -107,7 +107,7 @@ def inject_sync(out: Path) -> str:
         for a, b in TEKS:
             h = h.replace(a, b)
         h = h.replace("</body>", tags + "</body>", 1)
-        h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) + "".join(" " + x for x in ("https://ntfy.sh", "wss://fstream.binance.com", "wss://ws.okx.com:8443", "https://www.okx.com", "wss://stream.bybit.com") if x not in m.group(1)), h, 1)
+        h = re.sub(r"(connect-src [^;]*)", lambda m: m.group(1) + "".join(" " + x for x in ("https://ntfy.sh", "wss://fstream.binance.com", "wss://ws.okx.com:8443", "https://www.okx.com", "wss://stream.bybit.com", "https://www.antaranews.com", "https://rss.nytimes.com", "https://cryptopotato.com") if x not in m.group(1)), h, 1)
         h = re.sub(r'const VER = "([^"+]+)";', lambda m: f'const VER = "{m.group(1)}+{tag}";', h, 1)
         idx.write_text(h, encoding="utf-8")
     return "ok: " + ", ".join(js)

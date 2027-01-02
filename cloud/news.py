@@ -39,14 +39,14 @@ FEEDS = (
 )
 # Cadangan langsung dari media, tanpa Google News (bila salah satu mati, yang lain tetap jalan): (kunci, media, bahasa, pasar, url)
 LANGSUNG = (
-    ("d_cd", "CoinDesk", "en", ("crypto",), "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"),
+    ("d_cd", "CoinDesk", "en", ("crypto",), "https://feeds.feedburner.com/CoinDesk"),
     ("d_ct", "Cointelegraph", "en", ("crypto",), "https://cointelegraph.com/rss"),
     ("d_cn", "CNBC", "en", ("us", "gold", "idx"), "https://www.cnbc.com/id/10000664/device/rss/rss.html"),
     ("d_ci", "CNBC Indonesia", "id", ("idx", "gold"), "https://www.cnbcindonesia.com/market/rss"),
     ("d_an", "ANTARA", "id", ("idx",), "https://www.antaranews.com/rss/ekonomi.xml"),
 )
 KATEGORI = (  # urutan = prioritas
-    ("perang", "Perang / geopolitik", r"\b(war|wars|air ?strikes?|missiles?|invasion|invades?|bomb(s|ed|ing)?|retaliat\w*|military|perang(?! (harga|dagang|tarif|diskon))|rudal|invasi|militer|serangan (udara|as|israel|iran|rusia)|(us|u\.s\.|israel|iran|russia|trump)\b.{0,40}\b(strikes?(?! (a )?(deal|agreement|record))|attacks?)|(as|israel|iran|rusia|amerika|trump)\b.{0,40}\b(serang|menyerang|gempur|bombardir))\b"),
+    ("perang", "Perang / geopolitik", r"\b(war|wars|air ?strikes?|missiles?|invasion|invades?|bomb(s|ed|ing)?|retaliat\w*|military|perang(?! (harga|dagang|tarif|diskon))|rudal|invasi|militer|serangan (udara|as|israel|iran|rusia)|((us|israel|iran|russia|trump)\b|u\.s\.).{0,40}\b(strikes?(?! (a )?(deal|agreement|record))|attacks?)|(as|israel|iran|rusia|amerika|trump)\b.{0,40}\b(serang|menyerang|gempur|bombardir))\b"),
     ("hack", "Peretasan / kebangkrutan", r"\b(hack(s|ed|ers?|ing)?|exploit(s|ed)?|breach|stolen|drained|bankrupt\w*|insolven\w*|diretas|peretas\w*|dibobol|bangkrut|pailit)\b"),
     ("fed", "The Fed / suku bunga", r"\b(fed|fomc|federal reserve|rate (hikes?|cuts?)|interest rates?|suku bunga|bi[- ]rate|bank indonesia|hawkish|dovish)\b"),
     ("inflasi", "Inflasi / data ekonomi", r"\b(inflation|cpi|pce|payrolls?|jobs report|inflasi|data tenaga kerja|resesi|recession)\b"),
@@ -191,7 +191,7 @@ def pengingat(now: float) -> str | None:
     if (d.year, d.month) == (2027, 3) and d.day <= 15 and d.day in (1, 5, 8, 11, 13, 14, 15):
         return "Token GitHub di VPS habis 15 Maret. Buat ulang tokennya agar dashboard tetap diperbarui."
     if d.day in (10, 12, 13, 14):
-        return "Sewa VPS habis sekitar tanggal 15. Perpanjang di DomaiNesia agar berita, harga, dan alert terus berjalan (abaikan bila sudah)."
+        return "Sewa VPS habis sekitar tanggal 15. Perpanjang di DomaiNesia agar alert tetap dalam hitungan detik; tanpa VPS, GitHub memperbarui data dan berita ±1 jam sekali (abaikan bila sudah)."
     if (d.year, d.month) == (2027, 12) and d.day in (1, 15, 28):
         return "Kalender ekonomi di aplikasi baru sampai akhir 2027; jadwal 2028 perlu diisi."
     return None
